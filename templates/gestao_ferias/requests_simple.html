@@ -1,0 +1,1204 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Solicitações de Férias - Sistema de RH{% endblock %}
+
+{% csrf_token %}
+
+{% block extra_css %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+    /* DESIGN MODERNO E PROFISSIONAL */
+    :root {
+        --primary-color: #2196F3;
+        --primary-dark: #1976D2;
+        --success-color: #4CAF50;
+        --warning-color: #FF9800;
+        --danger-color: #F44336;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-500: #6b7280;
+        --gray-700: #374151;
+        --gray-900: #111827;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        --radius-lg: 0.75rem;
+        --radius-xl: 1rem;
+        --radius-2xl: 1.5rem;
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--gray-50) 0%, #e3f2fd 50%, var(--gray-100) 100%);
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+
+    .vacation-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+        color: white;
+        padding: 3rem 2rem;
+        margin: -1rem -1rem 2rem -1rem;
+        border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
+        box-shadow: var(--shadow-xl);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .vacation-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background:
+            radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 60%),
+            radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+        opacity: 0.8;
+    }
+
+    .vacation-header .content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+    }
+
+    .vacation-header h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: 2.5rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+    }
+
+    .vacation-header p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 1.1rem;
+        font-weight: 400;
+    }
+
+
+
+    .filters-container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        padding: 2rem;
+        border-radius: var(--radius-2xl);
+        box-shadow: var(--shadow-lg);
+        margin-bottom: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .filters-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        align-items: end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filter-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--gray-700);
+        font-size: 0.9rem;
+    }
+
+    .filter-group select,
+    .filter-group input {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius-lg);
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background: white;
+        color: var(--gray-900);
+    }
+
+    .filter-group select:focus,
+    .filter-group input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .btn-filter {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        border: none;
+        padding: 0.875rem 2rem;
+        border-radius: var(--radius-lg);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-md);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-filter:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-xl);
+    }
+
+    .btn-new-request {
+        background: linear-gradient(135deg, var(--success-color), #45a049);
+        color: white;
+        border: none;
+        padding: 0.875rem 1.5rem;
+        border-radius: var(--radius-lg);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        text-decoration: none;
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-new-request:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-xl);
+        color: white;
+        text-decoration: none;
+    }
+
+    .simple-table-container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: var(--radius-2xl);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        margin: 2rem auto;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .simple-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        min-width: 1000px;
+    }
+
+    .simple-table th {
+        background: linear-gradient(135deg, var(--gray-50), #e3f2fd);
+        padding: 1.25rem 1rem;
+        text-align: left;
+        font-weight: 700;
+        font-size: 0.875rem;
+        color: var(--gray-700);
+        border-bottom: 2px solid var(--gray-200);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .simple-table td {
+        padding: 1.25rem 1rem;
+        border-bottom: 1px solid var(--gray-100);
+        vertical-align: middle;
+        transition: all 0.3s ease;
+    }
+
+    .simple-table tbody tr {
+        transition: all 0.3s ease;
+    }
+
+    .simple-table tbody tr:hover {
+        background: linear-gradient(135deg, var(--gray-50), rgba(33, 150, 243, 0.02));
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    /* LARGURAS FIXAS */
+    .simple-table th:nth-child(1),
+    .simple-table td:nth-child(1) {
+        width: 280px;
+    }
+
+    .simple-table th:nth-child(2),
+    .simple-table td:nth-child(2) {
+        width: 180px;
+    }
+
+    .simple-table th:nth-child(3),
+    .simple-table td:nth-child(3) {
+        width: 80px;
+        text-align: center;
+    }
+
+    .simple-table th:nth-child(4),
+    .simple-table td:nth-child(4) {
+        width: 100px;
+        text-align: center;
+    }
+
+    .simple-table th:nth-child(5),
+    .simple-table td:nth-child(5) {
+        width: 120px;
+        text-align: center;
+    }
+
+    .simple-table th:nth-child(6),
+    .simple-table td:nth-child(6) {
+        width: 140px;
+        text-align: center;
+    }
+
+    .simple-table th:nth-child(7),
+    .simple-table td:nth-child(7) {
+        width: 100px;
+        text-align: center;
+    }
+
+    /* COMPONENTES MODERNOS */
+    .emp-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .emp-avatar {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.875rem;
+        flex-shrink: 0;
+        box-shadow: var(--shadow-md);
+        transition: all 0.3s ease;
+    }
+
+    .emp-avatar:hover {
+        transform: scale(1.1);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .emp-details {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .emp-name {
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin: 0 0 0.25rem 0;
+        color: var(--gray-900);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .emp-code {
+        font-size: 0.8rem;
+        color: var(--gray-500);
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .days-big {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        display: block;
+        line-height: 1;
+    }
+
+    .days-small {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.3s ease;
+    }
+
+    .status-badge:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .status-aprovada {
+        background: linear-gradient(135deg, #d4edda, #c3e6cb);
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .status-pendente {
+        background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+        color: #856404;
+        border: 1px solid #ffeaa7;
+    }
+
+    .status-rejeitada {
+        background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    .status-em_andamento {
+        background: linear-gradient(135deg, #d1ecf1, #bee5eb);
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+    }
+
+    .action-btns {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+    }
+
+    .btn-sm {
+        width: 36px;
+        height: 36px;
+        border: none;
+        border-radius: var(--radius-lg);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+        color: white;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-sm);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-sm::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .btn-sm:hover::before {
+        left: 100%;
+    }
+
+    .btn-sm:hover {
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-view {
+        background: linear-gradient(135deg, #17a2b8, #138496);
+    }
+
+    .btn-approve {
+        background: linear-gradient(135deg, var(--success-color), #45a049);
+    }
+
+    .btn-reject {
+        background: linear-gradient(135deg, var(--danger-color), #d32f2f);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--gray-500);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: var(--gray-300);
+        margin-bottom: 1.5rem;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        color: var(--gray-700);
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+    .empty-state p {
+        color: var(--gray-500);
+        font-size: 1rem;
+        margin: 0;
+    }
+
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+
+    .pagination {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: var(--radius-xl);
+        padding: 0.5rem;
+        display: flex;
+        gap: 0.25rem;
+        box-shadow: var(--shadow-md);
+    }
+
+    .page-link {
+        background: transparent;
+        border: none;
+        color: var(--gray-700);
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-lg);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.9375rem;
+        transition: all 0.3s ease;
+        min-width: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .page-link:hover {
+        background: var(--gray-100);
+        color: var(--primary-color);
+        text-decoration: none;
+        transform: translateY(-1px);
+    }
+
+    .page-link.active {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .responsive-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: var(--radius-2xl);
+    }
+
+    /* RESPONSIVIDADE MODERNA */
+    @media (max-width: 1200px) {
+        .vacation-header {
+            padding: 2rem 1.5rem;
+        }
+
+        .filters-container {
+            padding: 1.5rem;
+        }
+
+        .filters-row {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .vacation-header {
+            padding: 1.5rem 1rem;
+            margin: -1rem -1rem 1.5rem -1rem;
+        }
+
+        .vacation-header h1 {
+            font-size: 2rem;
+        }
+
+
+
+        .filters-container {
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filters-row {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .simple-table {
+            min-width: 1000px;
+        }
+
+        .responsive-wrapper {
+            margin: 0 -1rem;
+            padding: 0 1rem;
+        }
+
+        .simple-table th,
+        .simple-table td {
+            padding: 1rem 0.75rem;
+        }
+
+        .action-btns {
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .btn-sm {
+            width: 32px;
+            height: 32px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .vacation-header {
+            padding: 1rem;
+        }
+
+        .vacation-header h1 {
+            font-size: 1.75rem;
+        }
+
+        .filters-container {
+            padding: 0.75rem;
+            border-radius: var(--radius-xl);
+        }
+
+        .simple-table-container {
+            border-radius: var(--radius-xl);
+        }
+
+        .btn-new-request {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    /* ANIMAÇÕES */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .simple-table-container,
+    .filters-container {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    /* LOADING STATES */
+    .loading {
+        opacity: 0.6;
+        pointer-events: none;
+        position: relative;
+    }
+
+    .loading::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 20px;
+        height: 20px;
+        margin: -10px 0 0 -10px;
+        border: 2px solid var(--primary-color);
+        border-top: 2px solid transparent;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="vacation-header">
+
+    <div class="content">
+        <h1>Solicitações de Férias</h1>
+        <p>Gerencie e acompanhe todas as solicitações</p>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <a href="#" class="btn-new-request">
+        <i class="fas fa-plus"></i>
+        Nova Solicitação
+    </a>
+
+    <div class="filters-container">
+        <form method="get" class="filters-row">
+            <div class="filter-group">
+                <label><i class="fas fa-filter"></i> Status</label>
+                <select name="status">
+                    <option value="">Todos</option>
+                    <option value="pendente">Pendente</option>
+                    <option value="aprovada">Aprovada</option>
+                    <option value="rejeitada">Rejeitada</option>
+                    <option value="em_andamento">Em Andamento</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label><i class="fas fa-user"></i> Funcionário</label>
+                <select name="employee">
+                    <option value="">Todos</option>
+                    <option value="1">João Silva</option>
+                    <option value="2">Maria Santos</option>
+                    <option value="3">Pedro Costa</option>
+                    <option value="4">Ana Oliveira</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label><i class="fas fa-search"></i> Buscar</label>
+                <input type="text" name="search" placeholder="Nome do funcionário..." value="">
+            </div>
+
+            <div class="filter-group">
+                <button type="submit" class="btn-filter">
+                    <i class="fas fa-search"></i>
+                    Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="simple-table-container">
+        <div class="responsive-wrapper">
+            <table class="simple-table">
+                <colgroup>
+                    <col style="width: 280px;">
+                    <col style="width: 180px;">
+                    <col style="width: 80px;">
+                    <col style="width: 100px;">
+                    <col style="width: 120px;">
+                    <col style="width: 140px;">
+                    <col style="width: 100px;">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-user"></i> Funcionário</th>
+                        <th><i class="fas fa-calendar"></i> Período</th>
+                        <th><i class="fas fa-clock"></i> Dias</th>
+                        <th><i class="fas fa-tag"></i> Tipo</th>
+                        <th><i class="fas fa-info-circle"></i> Status</th>
+                        <th><i class="fas fa-calendar-plus"></i> Solicitado em</th>
+                        <th><i class="fas fa-cogs"></i> Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for request in requests %}
+                    <tr data-request-id="{{ request.id }}">
+                        <td>
+                            <div class="emp-info">
+                                <div class="emp-avatar">{{ request.employee_name|first|upper }}</div>
+                                <div class="emp-details">
+                                    <div class="emp-name">{{ request.employee_name }}</div>
+                                    <div class="emp-code">{{ request.employee_position|default:"N/A" }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if request.start_date and request.end_date %}
+                            {{ request.start_date|date:"d/m/Y" }} - {{ request.end_date|date:"d/m/Y" }}
+                            {% else %}
+                            {{ request.start_date|date:"d/m/Y"|default:"Não definido" }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="days-big">{{ request.days_requested|default:0 }}</span>
+                            <span class="days-small">dias</span>
+                        </td>
+                        <td>{{ request.request_type|default:"Férias" }}</td>
+                        <td>
+                            <span class="status-badge status-{{ request.status_key }}">
+                                {{ request.status }}
+                            </span>
+                        </td>
+                        <td>
+                            {{ request.created_at|date:"d/m/Y" }}<br>
+                            <small>{{ request.created_at|date:"H:i" }}</small>
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-sm btn-view" onclick="viewRequest('{{ request.id }}')"
+                                    title="Visualizar">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                {% if request.can_approve %}
+                                <button class="btn-sm btn-approve" onclick="approveRequest('{{ request.id }}')"
+                                    title="Aprovar">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button class="btn-sm btn-reject" onclick="rejectRequest('{{ request.id }}')"
+                                    title="Rejeitar">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">
+                            <div class="empty-state">
+                                <i class="fas fa-calendar-times fa-3x"></i>
+                                <h3>Nenhuma solicitação encontrada</h3>
+                                <p>Não há solicitações de férias com os filtros aplicados.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="pagination-container">
+        <div class="pagination">
+            <a href="#" class="page-link">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+            <a href="#" class="page-link active">1</a>
+            <a href="#" class="page-link">2</a>
+            <a href="#" class="page-link">3</a>
+            <a href="#" class="page-link">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Configurar filtros automáticos
+        const filterInputs = document.querySelectorAll('select, input[type="text"]');
+        filterInputs.forEach(input => {
+            input.addEventListener('change', function () {
+                if (this.type !== 'submit') {
+                    console.log('Filtro aplicado:', this.name, this.value);
+                    // Em produção, aqui seria feito o submit do formulário
+                }
+            });
+        });
+
+        // Adicionar loading state aos botões
+        const actionButtons = document.querySelectorAll('.btn-sm');
+        actionButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                this.classList.add('loading');
+                setTimeout(() => {
+                    this.classList.remove('loading');
+                }, 2000);
+            });
+        });
+
+        // Animação de entrada
+        const tableContainer = document.querySelector('.simple-table-container');
+        const filtersContainer = document.querySelector('.filters-container');
+
+        setTimeout(() => {
+            if (tableContainer) tableContainer.style.opacity = '1';
+            if (filtersContainer) filtersContainer.style.opacity = '1';
+        }, 100);
+    });
+
+    function viewRequest(id) {
+        showLoadingModal('Carregando detalhes...');
+
+        fetch(`/ferias/solicitacoes/${id}/`)
+            .then(response => response.json())
+            .then(data => {
+                hideLoadingModal();
+                if (data.success) {
+                    showRequestDetailsModal(data.data);
+                } else {
+                    showAlert('Erro ao carregar detalhes: ' + data.message, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoadingModal();
+                showAlert('Erro ao carregar detalhes da solicitação', 'error');
+                console.error('Error:', error);
+            });
+    }
+
+    function approveRequest(id) {
+        const comments = prompt('Comentários sobre a aprovação (opcional):');
+        if (comments === null) return; // Usuário cancelou
+
+        if (confirm('Tem certeza que deseja aprovar esta solicitação?')) {
+            showLoadingModal('Aprovando solicitação...');
+
+            fetch(`/ferias/solicitacoes/${id}/aprovar/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                },
+                body: JSON.stringify({
+                    comments: comments
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoadingModal();
+                    if (data.success) {
+                        showAlert(data.message, 'success');
+                        updateRequestStatus(id, 'aprovada', 'Aprovada');
+                    } else {
+                        showAlert('Erro: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    hideLoadingModal();
+                    showAlert('Erro ao aprovar solicitação', 'error');
+                    console.error('Error:', error);
+                });
+        }
+    }
+
+    function rejectRequest(id) {
+        const comments = prompt('Motivo da rejeição (obrigatório):');
+        if (!comments || comments.trim() === '') {
+            showAlert('É obrigatório informar o motivo da rejeição', 'error');
+            return;
+        }
+
+        if (confirm('Tem certeza que deseja rejeitar esta solicitação?')) {
+            showLoadingModal('Rejeitando solicitação...');
+
+            fetch(`/ferias/solicitacoes/${id}/rejeitar/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                },
+                body: JSON.stringify({
+                    comments: comments
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoadingModal();
+                    if (data.success) {
+                        showAlert(data.message, 'success');
+                        updateRequestStatus(id, 'rejeitada', 'Rejeitada');
+                    } else {
+                        showAlert('Erro: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    hideLoadingModal();
+                    showAlert('Erro ao rejeitar solicitação', 'error');
+                    console.error('Error:', error);
+                });
+        }
+    }
+
+    function getCsrfToken() {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+            const [name, value] = cookie.trim().split('=');
+            if (name === 'csrftoken') {
+                return value;
+            }
+        }
+        // Fallback: procurar no meta tag
+        const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+        return csrfMeta ? csrfMeta.getAttribute('content') : '';
+    }
+
+    function updateRequestStatus(requestId, statusKey, statusDisplay) {
+        const row = document.querySelector(`tr[data-request-id="${requestId}"]`);
+        if (row) {
+            const statusBadge = row.querySelector('.status-badge');
+            if (statusBadge) {
+                statusBadge.className = `status-badge status-${statusKey}`;
+                statusBadge.textContent = statusDisplay;
+            }
+
+            // Remover botões de ação se não for mais pendente
+            if (statusKey !== 'pendente') {
+                const actionBtns = row.querySelector('.action-btns');
+                const approveBtn = actionBtns.querySelector('.btn-approve');
+                const rejectBtn = actionBtns.querySelector('.btn-reject');
+                if (approveBtn) approveBtn.remove();
+                if (rejectBtn) rejectBtn.remove();
+            }
+        }
+    }
+
+    function showLoadingModal(message) {
+        const modal = document.createElement('div');
+        modal.id = 'loadingModal';
+        modal.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        `;
+
+        modal.innerHTML = `
+            <div style="
+                background: white;
+                padding: 2rem;
+                border-radius: 12px;
+                text-align: center;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            ">
+                <div style="
+                    width: 40px;
+                    height: 40px;
+                    border: 4px solid #f3f3f3;
+                    border-top: 4px solid #2196F3;
+                    border-radius: 50%;
+                    animation: spin 1s linear infinite;
+                    margin: 0 auto 1rem;
+                "></div>
+                <p style="margin: 0; font-weight: 600; color: #333;">${message}</p>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+    }
+
+    function hideLoadingModal() {
+        const modal = document.getElementById('loadingModal');
+        if (modal) {
+            modal.remove();
+        }
+    }
+
+    function showRequestDetailsModal(data) {
+        const modal = document.createElement('div');
+        modal.id = 'detailsModal';
+        modal.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 1rem;
+        `;
+
+        modal.innerHTML = `
+            <div style="
+                background: white;
+                padding: 2rem;
+                border-radius: 12px;
+                max-width: 600px;
+                width: 100%;
+                max-height: 80vh;
+                overflow-y: auto;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            ">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h3 style="margin: 0; color: #333;">Detalhes da Solicitação</h3>
+                    <button onclick="closeDetailsModal()" style="
+                        background: none;
+                        border: none;
+                        font-size: 1.5rem;
+                        cursor: pointer;
+                        color: #666;
+                    ">&times;</button>
+                </div>
+                
+                <div style="display: grid; gap: 1rem;">
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #2196F3;">👤 Funcionário</h4>
+                        <p><strong>Nome:</strong> ${data.employee.name}</p>
+                        <p><strong>Código:</strong> ${data.employee.code}</p>
+                        <p><strong>Departamento:</strong> ${data.employee.department}</p>
+                        <p><strong>Cargo:</strong> ${data.employee.position}</p>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #2196F3;">📅 Período Solicitado</h4>
+                        <p><strong>Início:</strong> ${data.period.start_date}</p>
+                        <p><strong>Fim:</strong> ${data.period.end_date}</p>
+                        <p><strong>Dias:</strong> ${data.period.days_requested} dias</p>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #2196F3;">🏖️ Período Aquisitivo</h4>
+                        <p><strong>Ano de Referência:</strong> ${data.vacation_period.reference_year}</p>
+                        <p><strong>Dias Adquiridos:</strong> ${data.vacation_period.days_earned}</p>
+                        <p><strong>Dias Utilizados:</strong> ${data.vacation_period.days_used}</p>
+                        <p><strong>Dias Restantes:</strong> ${data.vacation_period.days_remaining}</p>
+                        <p><strong>Vencimento:</strong> ${data.vacation_period.expiry_date}</p>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #2196F3;">📋 Detalhes da Solicitação</h4>
+                        <p><strong>Tipo:</strong> ${data.request_details.type}</p>
+                        <p><strong>Status:</strong> <span class="status-badge status-${data.request_details.status_key}">${data.request_details.status}</span></p>
+                        <p><strong>Adiantamento 13º:</strong> ${data.request_details.advance_payment ? 'Sim' : 'Não'}</p>
+                        ${data.request_details.reason ? `<p><strong>Motivo:</strong> ${data.request_details.reason}</p>` : ''}
+                        <p><strong>Criado em:</strong> ${data.request_details.created_at}</p>
+                        <p><strong>Criado por:</strong> ${data.request_details.created_by}</p>
+                    </div>
+                    
+                    ${data.approval ? `
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #2196F3;">✅ Aprovação</h4>
+                        <p><strong>Ação:</strong> ${data.approval.action}</p>
+                        <p><strong>Aprovado por:</strong> ${data.approval.approved_by}</p>
+                        <p><strong>Data:</strong> ${data.approval.approved_at}</p>
+                        ${data.approval.comments ? `<p><strong>Comentários:</strong> ${data.approval.comments}</p>` : ''}
+                        ${data.approval.total_amount > 0 ? `<p><strong>Valor Total:</strong> R$ ${data.approval.total_amount.toFixed(2)}</p>` : ''}
+                    </div>
+                    ` : ''}
+                </div>
+                
+                <div style="margin-top: 1.5rem; text-align: right;">
+                    <button onclick="closeDetailsModal()" style="
+                        background: #6c757d;
+                        color: white;
+                        border: none;
+                        padding: 0.75rem 1.5rem;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-weight: 600;
+                    ">Fechar</button>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+    }
+
+    function closeDetailsModal() {
+        const modal = document.getElementById('detailsModal');
+        if (modal) {
+            modal.remove();
+        }
+    }
+
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 300px;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        backdrop-filter: blur(10px);
+        animation: slideIn 0.3s ease-out;
+    `;
+
+        switch (type) {
+            case 'success':
+                alertDiv.style.background = 'linear-gradient(135deg, #4CAF50, #45a049)';
+                break;
+            case 'error':
+                alertDiv.style.background = 'linear-gradient(135deg, #F44336, #d32f2f)';
+                break;
+            case 'info':
+                alertDiv.style.background = 'linear-gradient(135deg, #2196F3, #1976D2)';
+                break;
+            default:
+                alertDiv.style.background = 'linear-gradient(135deg, #6b7280, #4b5563)';
+        }
+
+        alertDiv.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            ${message}
+        </div>
+    `;
+
+        document.body.appendChild(alertDiv);
+
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => {
+                    alertDiv.parentNode.removeChild(alertDiv);
+                }, 300);
+            }
+        }, 3000);
+    }
+
+    // Adicionar estilos para animações
+    const style = document.createElement('style');
+    style.textContent = `
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    @keyframes slideOut {
+        from {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+    }
+`;
+    document.head.appendChild(style);
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{
+  "name": "Sistema de Gestão de RH",
+  "short_name": "RH System",
+  "description": "Sistema completo de gestão de recursos humanos",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3B82F6",
+  "icons": []
+}

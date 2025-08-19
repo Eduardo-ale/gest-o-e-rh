@@ -1,0 +1,672 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Relatórios Financeiros - Sistema de RH{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/folha-modern.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Chart.js library loaded -->
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        --warning-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        --danger-gradient: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        --info-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        
+        --glass-bg: rgba(255, 255, 255, 0.25);
+        --glass-border: rgba(255, 255, 255, 0.18);
+        --shadow-light: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        --shadow-heavy: 0 20px 40px 0 rgba(31, 38, 135, 0.5);
+        
+        --text-primary: #1a202c;
+        --text-secondary: #4a5568;
+        --text-muted: #718096;
+    }
+
+    * {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        min-height: 100vh;
+    }
+
+    .page-container {
+        background: transparent;
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+
+    .page-header {
+        background: var(--primary-gradient);
+        color: white;
+        padding: 3rem 0;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="chart-pattern" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23chart-pattern)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 20px;
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-light);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .glass-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-heavy);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--primary-gradient);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-heavy);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .filters-section {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        align-items: end;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-control {
+        background: rgba(255, 255, 255, 0.9);
+        border: 2px solid transparent;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+        background: rgba(255, 255, 255, 1);
+    }
+
+    .btn {
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+        color: white;
+        text-decoration: none;
+    }
+
+    .chart-container {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        position: relative;
+        height: 400px;
+    }
+
+    .chart-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .variation-positive {
+        color: #10b981;
+        font-weight: 600;
+    }
+
+    .variation-negative {
+        color: #ef4444;
+        font-weight: 600;
+    }
+
+    .variation-neutral {
+        color: #6b7280;
+        font-weight: 600;
+    }
+
+    .department-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .department-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .department-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(5px);
+    }
+
+    .employee-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .employee-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .employee-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(5px);
+    }
+
+    .currency {
+        font-weight: 700;
+        color: #10b981;
+        font-family: 'Courier New', monospace;
+    }
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .filter-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .chart-container {
+            height: 300px;
+        }
+    }
+
+    .fade-in {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .slide-up {
+        animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from { 
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block page_header %}
+<div class="page-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <div class="bg-white bg-opacity-20 rounded-full p-4 mr-4">
+                    <i class="fas fa-chart-line text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-white sm:text-4xl">
+                        Relatórios Financeiros
+                    </h1>
+                    <p class="mt-2 text-lg text-white text-opacity-90">
+                        Análises detalhadas e métricas da folha de pagamento
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Filtros -->
+        <div class="filters-section fade-in">
+            <h3 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fas fa-filter mr-2"></i>Filtros de Análise
+            </h3>
+            <form method="get" class="filter-grid">
+                <div class="form-group">
+                    <label class="form-label">Ano</label>
+                    <select name="year" class="form-control">
+                        {% for year in available_years %}
+                        <option value="{{ year }}" {% if current_filters.year == year %}selected{% endif %}>
+                            {{ year }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Mês</label>
+                    <select name="month" class="form-control">
+                        <option value="">Todos os meses</option>
+                        {% for month_num, month_name in months %}
+                        <option value="{{ month_num }}" {% if current_filters.month == month_num %}selected{% endif %}>
+                            {{ month_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Departamento</label>
+                    <select name="department" class="form-control">
+                        <option value="">Todos os departamentos</option>
+                        {% for department in available_departments %}
+                        <option value="{{ department }}" {% if current_filters.department == department %}selected{% endif %}>
+                            {{ department }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn">
+                        <i class="fas fa-chart-bar"></i>
+                        Gerar Relatório
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Estatísticas Principais -->
+        <div class="stats-grid fade-in">
+            <div class="stat-card">
+                <div class="stat-number currency">R$ {{ financial_summary.total_gross|floatformat:2 }}</div>
+                <div class="stat-label">Total Bruto</div>
+                {% if variation.gross != 0 %}
+                <div class="mt-2">
+                    <span class="{% if variation.gross > 0 %}variation-positive{% elif variation.gross < 0 %}variation-negative{% else %}variation-neutral{% endif %}">
+                        {% if variation.gross > 0 %}+{% endif %}{{ variation.gross|floatformat:1 }}%
+                    </span>
+                    <span class="text-sm text-gray-500 ml-1">vs período anterior</span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-number currency">R$ {{ financial_summary.total_net|floatformat:2 }}</div>
+                <div class="stat-label">Total Líquido</div>
+                {% if variation.net != 0 %}
+                <div class="mt-2">
+                    <span class="{% if variation.net > 0 %}variation-positive{% elif variation.net < 0 %}variation-negative{% else %}variation-neutral{% endif %}">
+                        {% if variation.net > 0 %}+{% endif %}{{ variation.net|floatformat:1 }}%
+                    </span>
+                    <span class="text-sm text-gray-500 ml-1">vs período anterior</span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-number currency">R$ {{ financial_summary.total_deductions|floatformat:2 }}</div>
+                <div class="stat-label">Total Descontos</div>
+                <div class="mt-2">
+                    <span class="text-sm text-gray-500">
+                        {{ cost_percentages.tax_pct|floatformat:1 }}% do total
+                    </span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-number">{{ total_calculations }}</div>
+                <div class="stat-label">Funcionários</div>
+                <div class="mt-2">
+                    <span class="text-sm text-gray-500">
+                        Média: R$ {{ financial_summary.avg_net|floatformat:2 }}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-number currency">R$ {{ financial_summary.total_inss|floatformat:2 }}</div>
+                <div class="stat-label">INSS</div>
+                <div class="mt-2">
+                    <span class="text-sm text-gray-500">
+                        Contribuição previdenciária
+                    </span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-number currency">R$ {{ financial_summary.total_fgts|floatformat:2 }}</div>
+                <div class="stat-label">FGTS</div>
+                <div class="mt-2">
+                    <span class="text-sm text-gray-500">
+                        8% sobre salário
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Gráfico Mensal -->
+            <div class="chart-container slide-up">
+                <h3 class="chart-title">Evolução Mensal - {{ current_filters.year }}</h3>
+                <canvas id="monthlyChart"></canvas>
+            </div>
+            
+            <!-- Gráfico de Custos -->
+            <div class="chart-container slide-up" style="animation-delay: 0.2s;">
+                <h3 class="chart-title">Distribuição de Custos</h3>
+                <canvas id="costsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Análises Detalhadas -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Departamentos -->
+            <div class="glass-card slide-up" style="animation-delay: 0.4s;">
+                <div class="p-6">
+                    <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center">
+                        <i class="fas fa-building mr-2 text-orange-500"></i>
+                        Análise por Departamento
+                    </h3>
+                    <div class="department-list">
+                        {% for dept in department_data %}
+                        <div class="department-item">
+                            <div>
+                                <div class="font-semibold text-gray-900">{{ dept.employee__department }}</div>
+                                <div class="text-sm text-gray-500">{{ dept.count }} funcionário{{ dept.count|pluralize }}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="currency">R$ {{ dept.total_net|floatformat:2 }}</div>
+                                <div class="text-sm text-gray-500">Média: R$ {{ dept.avg_salary|floatformat:2 }}</div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center text-gray-500 py-8">
+                            <i class="fas fa-info-circle mr-2"></i>Nenhum dado encontrado
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Top Funcionários -->
+            <div class="glass-card slide-up" style="animation-delay: 0.6s;">
+                <div class="p-6">
+                    <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center">
+                        <i class="fas fa-trophy mr-2 text-orange-500"></i>
+                        Top Funcionários
+                    </h3>
+                    <div class="employee-list">
+                        {% for employee in top_employees %}
+                        <div class="employee-item">
+                            <div>
+                                <div class="font-semibold text-gray-900">{{ employee.employee.full_name }}</div>
+                                <div class="text-sm text-gray-500">{{ employee.employee.department }} • {{ employee.employee.position }}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="currency">R$ {{ employee.net_amount|floatformat:2 }}</div>
+                                <div class="text-sm text-gray-500">{{ employee.period.name }}</div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center text-gray-500 py-8">
+                            <i class="fas fa-info-circle mr-2"></i>Nenhum dado encontrado
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumo de Custos -->
+        <div class="glass-card slide-up" style="animation-delay: 0.8s;">
+            <div class="p-6">
+                <h3 class="text-lg font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-calculator mr-2 text-orange-500"></i>
+                    Análise de Custos Detalhada
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-blue-600 mb-2">
+                            R$ {{ cost_analysis.payroll_cost|floatformat:2 }}
+                        </div>
+                        <div class="text-sm text-gray-600 mb-1">Custo da Folha</div>
+                        <div class="text-xs text-gray-500">{{ cost_percentages.payroll_pct|floatformat:1 }}% do total</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-red-600 mb-2">
+                            R$ {{ cost_analysis.tax_cost|floatformat:2 }}
+                        </div>
+                        <div class="text-sm text-gray-600 mb-1">Impostos</div>
+                        <div class="text-xs text-gray-500">{{ cost_percentages.tax_pct|floatformat:1 }}% do total</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-yellow-600 mb-2">
+                            R$ {{ cost_analysis.fgts_cost|floatformat:2 }}
+                        </div>
+                        <div class="text-sm text-gray-600 mb-1">FGTS</div>
+                        <div class="text-xs text-gray-500">{{ cost_percentages.fgts_pct|floatformat:1 }}% do total</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600 mb-2">
+                            R$ {{ cost_analysis.total_cost|floatformat:2 }}
+                        </div>
+                        <div class="text-sm text-gray-600 mb-1">Custo Total</div>
+                        <div class="text-xs text-gray-500">Empresa</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Dados para os gráficos
+const monthlyData = {{ monthly_data|safe }};
+const costData = {
+    payroll: {{ cost_analysis.payroll_cost|default:0 }},
+    tax: {{ cost_analysis.tax_cost|default:0 }},
+    fgts: {{ cost_analysis.fgts_cost|default:0 }}
+};
+
+// Gráfico Mensal
+const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+new Chart(monthlyCtx, {
+    type: 'line',
+    data: {
+        labels: monthlyData.map(d => d.month_short),
+        datasets: [{
+            label: 'Valor Bruto',
+            data: monthlyData.map(d => d.total_gross),
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+            tension: 0.4,
+            fill: true
+        }, {
+            label: 'Valor Líquido',
+            data: monthlyData.map(d => d.total_net),
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'top',
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return 'R$ ' + value.toLocaleString('pt-BR');
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Gráfico de Custos
+const costsCtx = document.getElementById('costsChart').getContext('2d');
+new Chart(costsCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Folha de Pagamento', 'Impostos', 'FGTS'],
+        datasets: [{
+            data: [costData.payroll, costData.tax, costData.fgts],
+            backgroundColor: [
+                '#3b82f6',
+                '#ef4444',
+                '#f59e0b'
+            ],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,2175 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Cálculos de Folha de Pagamento - Sistema de RH{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/folha-modern.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --danger-gradient: linear-gradient(135deg, #fc466b 0%, #3f5efb 100%);
+        --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        
+        --primary-color: #667eea;
+        --success-color: #38ef7d;
+        --warning-color: #f5576c;
+        --danger-color: #fc466b;
+        --info-color: #4facfe;
+        
+        --glass-bg: rgba(255, 255, 255, 0.25);
+        --glass-border: rgba(255, 255, 255, 0.18);
+        --shadow-light: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        --shadow-heavy: 0 20px 40px 0 rgba(31, 38, 135, 0.5);
+        
+        --text-primary: #1a202c;
+        --text-secondary: #4a5568;
+        --text-muted: #718096;
+    }
+
+    * {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    .page-container {
+        background: transparent;
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+
+    .page-header {
+        background: var(--primary-gradient);
+        color: white;
+        padding: 3rem 0;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="calc-pattern" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23calc-pattern)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 20px;
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-light);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .glass-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-heavy);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--primary-gradient);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-heavy);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .filters-section {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        align-items: end;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-control {
+        background: rgba(255, 255, 255, 0.9);
+        border: 2px solid transparent;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        background: rgba(255, 255, 255, 1);
+    }
+
+    .btn {
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-secondary {
+        background: var(--glass-bg);
+        color: var(--text-primary);
+        border: 2px solid var(--glass-border);
+        backdrop-filter: blur(15px);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.4);
+        color: var(--text-primary);
+    }
+
+    .calculations-table {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+        overflow: hidden;
+        box-shadow: var(--shadow-light);
+    }
+
+    .table {
+        width: 100%;
+        margin: 0;
+        background: transparent;
+    }
+
+    .table thead {
+        background: rgba(102, 126, 234, 0.1);
+    }
+
+    .table thead th {
+        background: transparent;
+        border: none;
+        padding: 1.5rem 1rem;
+        font-weight: 700;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-primary);
+    }
+
+    .table tbody tr {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: scale(1.01);
+    }
+
+    .table tbody td {
+        padding: 1.25rem 1rem;
+        border: none;
+        vertical-align: middle;
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-calculando {
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        color: white;
+    }
+
+    .status-calculado {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: white;
+    }
+
+    .status-aprovado {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+    }
+
+    .status-pago {
+        background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        color: white;
+    }
+
+    .status-erro {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+    }
+
+    .currency {
+        font-weight: 700;
+        color: var(--success-color);
+    }
+
+    .employee-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .employee-name {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .employee-details {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+
+    .pagination {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        border-radius: 12px;
+        border: 1px solid var(--glass-border);
+        padding: 0.5rem;
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .page-link {
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .page-link:hover {
+        background: rgba(102, 126, 234, 0.1);
+        color: var(--primary-color);
+        text-decoration: none;
+    }
+
+    .page-link.active {
+        background: var(--primary-gradient);
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-muted);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .filter-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        .table {
+            min-width: 800px;
+        }
+    }
+
+    .fade-in {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .slide-up {
+        animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from { 
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .calculation-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-sm {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
+        border-radius: 8px;
+    }
+
+    .btn-outline {
+        background: transparent;
+        border: 2px solid currentColor;
+    }
+
+    .btn-outline:hover {
+        background: currentColor;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block page_header %}
+<div class="page-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <div class="bg-white bg-opacity-20 rounded-full p-4 mr-4">
+                    <i class="fas fa-calculator text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-white sm:text-4xl">
+                        Cálculos de Folha de Pagamento
+                    </h1>
+                    <p class="mt-2 text-lg text-white text-opacity-90">
+                        Gerencie e monitore todos os cálculos de folha de pagamento
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Estatísticas -->
+        <div class="stats-grid fade-in">
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_calculations }}</div>
+                <div class="stat-label">Total de Cálculos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.this_month }}</div>
+                <div class="stat-label">Este Mês</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.calculating }}</div>
+                <div class="stat-label">Calculando</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.approved }}</div>
+                <div class="stat-label">Aprovados</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">R$ {{ stats.total_gross|floatformat:2 }}</div>
+                <div class="stat-label">Total Bruto</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">R$ {{ stats.avg_salary|floatformat:2 }}</div>
+                <div class="stat-label">Salário Médio</div>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filters-section slide-up">
+            <h3 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fas fa-filter mr-2"></i>Filtros
+            </h3>
+            <form method="get" class="filter-grid">
+                <div class="form-group">
+                    <label class="form-label">Período</label>
+                    <select name="period" class="form-control">
+                        <option value="">Todos os períodos</option>
+                        {% for period in periods %}
+                        <option value="{{ period.id }}" {% if current_filters.period == period.id|stringformat:"s" %}selected{% endif %}>
+                            {{ period.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Funcionário</label>
+                    <select name="employee" class="form-control">
+                        <option value="">Todos os funcionários</option>
+                        {% for employee in employees %}
+                        <option value="{{ employee.id }}" {% if current_filters.employee == employee.id|stringformat:"s" %}selected{% endif %}>
+                            {{ employee.full_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-control">
+                        <option value="">Todos os status</option>
+                        {% for status_key, status_name in status_choices %}
+                        <option value="{{ status_key }}" {% if current_filters.status == status_key %}selected{% endif %}>
+                            {{ status_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Departamento</label>
+                    <select name="department" class="form-control">
+                        <option value="">Todos os departamentos</option>
+                        {% for department in departments %}
+                        <option value="{{ department }}" {% if current_filters.department == department %}selected{% endif %}>
+                            {{ department }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Buscar</label>
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Nome ou código do funcionário..." 
+                           value="{{ current_filters.search }}">
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn">
+                        <i class="fas fa-search"></i>
+                        Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabela de Cálculos -->
+        <div class="calculations-table slide-up">
+            {% if calculations %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Funcionário</th>
+                            <th>Período</th>
+                            <th>Salário Base</th>
+                            <th>Horas Trabalhadas</th>
+                            <th>Valor Bruto</th>
+                            <th>Valor Líquido</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for calc in calculations %}
+                        <tr>
+                            <td>
+                                <div class="employee-info">
+                                    <div class="employee-name">{{ calc.employee_name }}</div>
+                                    <div class="employee-details">
+                                        {{ calc.employee_code }} • {{ calc.employee_department }}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <div class="font-medium">{{ calc.period_name }}</div>
+                                    <div class="text-sm text-gray-500">
+                                        {{ calc.period_month }}/{{ calc.period_year }}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="currency">R$ {{ calc.base_salary|floatformat:2 }}</span>
+                            </td>
+                            <td>
+                                <div>
+                                    <div>{{ calc.worked_hours }}h</div>
+                                    {% if calc.overtime_hours > 0 %}
+                                    <div class="text-sm text-blue-600">
+                                        +{{ calc.overtime_hours }}h extras
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="currency">R$ {{ calc.gross_amount|floatformat:2 }}</span>
+                            </td>
+                            <td>
+                                <div>
+                                    <span class="currency">R$ {{ calc.net_amount|floatformat:2 }}</span>
+                                    {% if calc.discount_percentage > 0 %}
+                                    <div class="text-sm text-red-600">
+                                        -{{ calc.discount_percentage }}%
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ calc.status_key }}">
+                                    {% if calc.status_key == 'calculando' %}
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    {% elif calc.status_key == 'calculado' %}
+                                        <i class="fas fa-check-circle"></i>
+                                    {% elif calc.status_key == 'aprovado' %}
+                                        <i class="fas fa-thumbs-up"></i>
+                                    {% elif calc.status_key == 'pago' %}
+                                        <i class="fas fa-money-check"></i>
+                                    {% elif calc.status_key == 'erro' %}
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    {% endif %}
+                                    {{ calc.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="calculation-actions">
+                                    <button class="btn btn-sm btn-outline view-details-btn" 
+                                            title="Ver Detalhes" 
+                                            data-calculation-id="{{ calc.id }}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    {% if calc.status_key == 'calculado' %}
+                                    <button class="btn btn-sm btn-outline approve-btn" 
+                                            title="Aprovar Cálculo" 
+                                            data-calculation-id="{{ calc.id }}"
+                                            data-employee-name="{{ calc.employee_name }}">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    {% endif %}
+                                    {% if calc.status_key == 'erro' %}
+                                    <button class="btn btn-sm btn-outline" title="Recalcular">
+                                        <i class="fas fa-redo"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Paginação -->
+            {% if calculations_page.has_other_pages %}
+            <div class="pagination-container">
+                <div class="pagination">
+                    {% if calculations_page.has_previous %}
+                        <a href="?page=1{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                        <a href="?page={{ calculations_page.previous_page_number }}{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    {% endif %}
+                    
+                    {% for num in calculations_page.paginator.page_range %}
+                        {% if calculations_page.number == num %}
+                            <span class="page-link active">{{ num }}</span>
+                        {% elif num > calculations_page.number|add:'-3' and num < calculations_page.number|add:'3' %}
+                            <a href="?page={{ num }}{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">{{ num }}</a>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if calculations_page.has_next %}
+                        <a href="?page={{ calculations_page.next_page_number }}{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                        <a href="?page={{ calculations_page.paginator.num_pages }}{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-calculator"></i>
+                <h3 class="text-xl font-bold text-gray-700 mb-2">Nenhum cálculo encontrado</h3>
+                <p class="text-gray-500 mb-4">
+                    {% if current_filters.period or current_filters.employee or current_filters.status or current_filters.department or current_filters.search %}
+                        Não foram encontrados cálculos com os filtros aplicados.
+                    {% else %}
+                        Ainda não há cálculos de folha de pagamento cadastrados no sistema.
+                    {% endif %}
+                </p>
+                <a href="{% url 'folha_pagamento:dashboard' %}" class="btn">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Voltar ao Dashboard
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Detalhes do Cálculo -->
+<div id="calculationModal" class="modal" style="display: none;">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-header-content">
+                <div class="modal-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <div class="modal-title-section">
+                    <h3 class="modal-title">Detalhes do Cálculo</h3>
+                    <p class="modal-subtitle" id="calculationSubtitle">Carregando informações...</p>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-action-btn" id="printBtn" title="Imprimir" style="display: none;">
+                    <i class="fas fa-print"></i>
+                </button>
+                <button class="modal-action-btn" id="downloadBtn" title="Baixar PDF" style="display: none;">
+                    <i class="fas fa-download"></i>
+                </button>
+                <button class="modal-close" onclick="closeCalculationModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="modal-body" id="calculationDetails">
+            <div class="loading-container">
+                <div class="loading-spinner">
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                </div>
+                <p class="loading-text">Carregando detalhes do cálculo...</p>
+            </div>
+        </div>
+        <div class="modal-footer" id="calculationFooter" style="display: none;">
+            <div class="footer-info">
+                <i class="fas fa-info-circle"></i>
+                <span>Dados atualizados em tempo real</span>
+            </div>
+            <div class="footer-actions">
+                <button class="btn btn-secondary" onclick="closeCalculationModal()">
+                    <i class="fas fa-times mr-2"></i>Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmação de Aprovação -->
+<div id="approveModal" class="modal" style="display: none;">
+    <div class="modal-overlay"></div>
+    <div class="modal-content" style="max-width: 500px;">
+        <div class="modal-header">
+            <div class="modal-header-content">
+                <div class="modal-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="modal-title-section">
+                    <h3 class="modal-title">Aprovar Cálculo</h3>
+                    <p class="modal-subtitle" id="approveSubtitle">Confirme a aprovação do cálculo</p>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-close" onclick="closeApproveModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="modal-body" id="approveDetails">
+            <div class="approve-confirmation">
+                <div class="confirmation-icon">
+                    <i class="fas fa-question-circle"></i>
+                </div>
+                <div class="confirmation-text">
+                    <h4>Tem certeza que deseja aprovar este cálculo?</h4>
+                    <p id="approveEmployeeName">Funcionário: Carregando...</p>
+                    <div class="warning-box">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Esta ação não pode ser desfeita. O cálculo será marcado como aprovado.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <div class="footer-actions" style="width: 100%; justify-content: space-between;">
+                <button class="btn btn-secondary" onclick="closeApproveModal()">
+                    <i class="fas fa-times mr-2"></i>Cancelar
+                </button>
+                <button class="btn btn-success" id="confirmApproveBtn">
+                    <i class="fas fa-check mr-2"></i>Aprovar Cálculo
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Modal Styles */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.modal-content {
+    background: white;
+    border-radius: 24px;
+    box-shadow: 
+        0 32px 64px rgba(0, 0, 0, 0.2),
+        0 16px 32px rgba(0, 0, 0, 0.1),
+        0 0 0 1px rgba(255, 255, 255, 0.1);
+    max-width: 900px;
+    width: 95%;
+    max-height: 95vh;
+    overflow: hidden;
+    position: relative;
+    z-index: 1001;
+    transform: scale(0.9) translateY(20px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal.show .modal-content {
+    transform: scale(1) translateY(0);
+}
+
+/* Modal Header */
+.modal-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.modal-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="modal-pattern" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23modal-pattern)"/></svg>');
+    opacity: 0.3;
+}
+
+.modal-header-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: relative;
+    z-index: 1;
+}
+
+.modal-icon {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.modal-icon i {
+    font-size: 1.5rem;
+    color: white;
+}
+
+.modal-title-section {
+    flex: 1;
+}
+
+.modal-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.modal-subtitle {
+    margin: 0.25rem 0 0 0;
+    font-size: 0.9rem;
+    opacity: 0.9;
+    font-weight: 400;
+}
+
+.modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+.modal-action-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    border-radius: 12px;
+    padding: 0.75rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-action-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.modal-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    border-radius: 12px;
+    padding: 0.75rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-close:hover {
+    background: rgba(255, 0, 0, 0.3);
+    transform: translateY(-2px);
+}
+
+/* Modal Body */
+.modal-body {
+    padding: 2rem;
+    max-height: 60vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary-color) transparent;
+}
+
+.modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 3px;
+}
+
+/* Loading Animation */
+.loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.loading-spinner {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 1.5rem;
+}
+
+.spinner-ring {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 3px solid transparent;
+    border-top: 3px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1.2s linear infinite;
+}
+
+.spinner-ring:nth-child(2) {
+    width: 80%;
+    height: 80%;
+    top: 10%;
+    left: 10%;
+    border-top-color: var(--success-color);
+    animation-delay: -0.4s;
+}
+
+.spinner-ring:nth-child(3) {
+    width: 60%;
+    height: 60%;
+    top: 20%;
+    left: 20%;
+    border-top-color: var(--info-color);
+    animation-delay: -0.8s;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    font-weight: 500;
+    margin: 0;
+}
+
+/* Detail Sections */
+.detail-section {
+    margin-bottom: 2rem;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+    border-radius: 16px;
+    padding: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.detail-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--primary-gradient);
+    border-radius: 16px 16px 0 0;
+}
+
+.detail-section:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.detail-section h4 {
+    margin: 0 0 1.5rem 0;
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.detail-section h4 i {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 0.5rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.detail-item {
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 12px;
+    padding: 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.detail-item:hover {
+    background: rgba(255, 255, 255, 0.8);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.detail-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.detail-value {
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.detail-value.currency {
+    color: var(--success-color);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.detail-value.negative {
+    color: var(--danger-color);
+    font-weight: 700;
+}
+
+.detail-value.highlight {
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 1.4rem;
+    font-weight: 900;
+}
+
+/* Status Badge */
+.status-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 25px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Summary Cards */
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.summary-card {
+    background: var(--glass-bg);
+    border-radius: 16px;
+    padding: 1.5rem;
+    text-align: center;
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+}
+
+.summary-card-icon {
+    background: var(--primary-gradient);
+    color: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem auto;
+    font-size: 1.2rem;
+}
+
+.summary-card-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.summary-card-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Modal Footer */
+.modal-footer {
+    background: rgba(248, 250, 252, 0.8);
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(10px);
+}
+
+.footer-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+.footer-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .modal-content {
+        width: 98%;
+        max-height: 98vh;
+        border-radius: 16px;
+    }
+    
+    .modal-header {
+        padding: 1.5rem;
+    }
+    
+    .modal-body {
+        padding: 1.5rem;
+        max-height: 70vh;
+    }
+    
+    .detail-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .modal-header-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .modal-actions {
+        margin-top: 1rem;
+    }
+    
+    .summary-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Animation Classes */
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.slide-in-right {
+    animation: slideInRight 0.6s ease-out;
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Approve Modal Styles */
+.approve-confirmation {
+    text-align: center;
+    padding: 2rem 1rem;
+}
+
+.confirmation-icon {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: white;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem auto;
+    font-size: 2rem;
+    box-shadow: 0 8px 32px rgba(251, 191, 36, 0.3);
+}
+
+.confirmation-text h4 {
+    color: var(--text-primary);
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.confirmation-text p {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.warning-box {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.1));
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #92400e;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.warning-box i {
+    color: #f59e0b;
+    font-size: 1.1rem;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-success:hover {
+    background: linear-gradient(135deg, #059669, #047857);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+    color: white;
+}
+
+.btn-success:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Success Notification */
+.success-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+    z-index: 10000;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    animation: slideInRight 0.3s ease-out;
+    max-width: 400px;
+}
+
+.success-notification.hide {
+    animation: slideOutRight 0.3s ease-out;
+}
+
+@keyframes slideOutRight {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+}
+
+/* Error Notification */
+.error-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(239, 68, 68, 0.3);
+    z-index: 10000;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    animation: slideInRight 0.3s ease-out;
+    max-width: 400px;
+}
+
+.error-notification.hide {
+    animation: slideOutRight 0.3s ease-out;
+}
+
+/* Loading state for approve button */
+.approve-btn.loading {
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.approve-btn.loading i {
+    animation: spin 1s linear infinite;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animações de entrada
+    const elements = document.querySelectorAll('.fade-in, .slide-up');
+    elements.forEach((el, index) => {
+        el.style.animationDelay = `${index * 0.1}s`;
+    });
+    
+    // Auto-submit do formulário de filtros
+    const filterForm = document.querySelector('form');
+    const filterInputs = filterForm.querySelectorAll('select, input');
+    
+    filterInputs.forEach(input => {
+        if (input.type !== 'text') {
+            input.addEventListener('change', () => {
+                filterForm.submit();
+            });
+        }
+    });
+    
+    // Busca com delay
+    const searchInput = document.querySelector('input[name="search"]');
+    if (searchInput) {
+        let searchTimeout;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                filterForm.submit();
+            }, 500);
+        });
+    }
+    
+    // Event listeners para botões de ver detalhes
+    document.querySelectorAll('.view-details-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const calculationId = this.getAttribute('data-calculation-id');
+            showCalculationDetails(calculationId);
+        });
+    });
+    
+    // Event listeners para botões de aprovar
+    document.querySelectorAll('.approve-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const calculationId = this.getAttribute('data-calculation-id');
+            const employeeName = this.getAttribute('data-employee-name');
+            showApproveModal(calculationId, employeeName);
+        });
+    });
+});
+
+function showCalculationDetails(calculationId) {
+    const modal = document.getElementById('calculationModal');
+    const modalBody = document.getElementById('calculationDetails');
+    const modalSubtitle = document.getElementById('calculationSubtitle');
+    const modalFooter = document.getElementById('calculationFooter');
+    
+    // Mostrar modal com animação
+    modal.style.display = 'flex';
+    setTimeout(() => modal.classList.add('show'), 10);
+    
+    // Reset do conteúdo
+    modalSubtitle.textContent = 'Carregando informações...';
+    modalFooter.style.display = 'none';
+    
+    modalBody.innerHTML = `
+        <div class="loading-container">
+            <div class="loading-spinner">
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+            </div>
+            <p class="loading-text">Carregando detalhes do cálculo...</p>
+        </div>
+    `;
+    
+    // Fazer requisição AJAX
+    fetch(`/folha/calculos/${calculationId}/`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        renderCalculationDetails(data);
+        modalSubtitle.textContent = `${data.employee.name} • ${data.period.name}`;
+        modalFooter.style.display = 'flex';
+        
+        // Mostrar botões de ação
+        document.getElementById('printBtn').style.display = 'block';
+        document.getElementById('downloadBtn').style.display = 'block';
+    })
+    .catch(error => {
+        console.error('Erro ao carregar detalhes:', error);
+        modalSubtitle.textContent = 'Erro ao carregar dados';
+        modalBody.innerHTML = `
+            <div class="loading-container">
+                <div style="text-align: center; color: var(--danger-color);">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <h3 style="margin-bottom: 0.5rem;">Erro ao carregar detalhes</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        Não foi possível carregar os detalhes do cálculo. Tente novamente.
+                    </p>
+                    <button class="btn btn-primary" onclick="showCalculationDetails('${calculationId}')">
+                        <i class="fas fa-redo mr-2"></i>Tentar Novamente
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+}
+
+function renderCalculationDetails(data) {
+    const modalBody = document.getElementById('calculationDetails');
+    
+    const statusColors = {
+        'calculando': 'background: linear-gradient(135deg, #fbbf24, #f59e0b); color: white;',
+        'calculado': 'background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white;',
+        'aprovado': 'background: linear-gradient(135deg, #10b981, #059669); color: white;',
+        'pago': 'background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white;',
+        'erro': 'background: linear-gradient(135deg, #ef4444, #dc2626); color: white;'
+    };
+    
+    const statusIcons = {
+        'calculando': 'fas fa-spinner fa-spin',
+        'calculado': 'fas fa-check-circle',
+        'aprovado': 'fas fa-thumbs-up',
+        'pago': 'fas fa-money-check',
+        'erro': 'fas fa-exclamation-triangle'
+    };
+    
+    modalBody.innerHTML = `
+        <!-- Cards de Resumo -->
+        <div class="summary-cards fade-in-up">
+            <div class="summary-card">
+                <div class="summary-card-icon">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="summary-card-value currency">R$ ${data.values.net_amount.toFixed(2).replace('.', ',')}</div>
+                <div class="summary-card-label">Valor Líquido</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-card-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <div class="summary-card-value currency">R$ ${data.values.gross_amount.toFixed(2).replace('.', ',')}</div>
+                <div class="summary-card-label">Valor Bruto</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-card-icon">
+                    <i class="fas fa-minus-circle"></i>
+                </div>
+                <div class="summary-card-value negative">R$ ${data.values.total_deductions.toFixed(2).replace('.', ',')}</div>
+                <div class="summary-card-label">Total Descontos</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-card-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="summary-card-value">${data.values.worked_hours}h</div>
+                <div class="summary-card-label">Horas Trabalhadas</div>
+            </div>
+        </div>
+        
+        <!-- Informações do Funcionário -->
+        <div class="detail-section fade-in-up" style="animation-delay: 0.1s;">
+            <h4><i class="fas fa-user"></i> Informações do Funcionário</h4>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Nome Completo</span>
+                    <span class="detail-value highlight">${data.employee.name}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Código do Funcionário</span>
+                    <span class="detail-value">${data.employee.code}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Departamento</span>
+                    <span class="detail-value">${data.employee.department}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Cargo/Função</span>
+                    <span class="detail-value">${data.employee.position}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">E-mail Corporativo</span>
+                    <span class="detail-value">${data.employee.email}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Data de Admissão</span>
+                    <span class="detail-value">${data.employee.hire_date}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Status e Período -->
+        <div class="detail-section slide-in-right" style="animation-delay: 0.2s;">
+            <h4><i class="fas fa-calendar-alt"></i> Período e Status</h4>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Período de Referência</span>
+                    <span class="detail-value highlight">${data.period.name}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Mês/Ano</span>
+                    <span class="detail-value">${String(data.period.month).padStart(2, '0')}/${data.period.year}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Período Trabalhado</span>
+                    <span class="detail-value">${data.period.start_date} a ${data.period.end_date}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Data de Pagamento</span>
+                    <span class="detail-value ${!data.period.payment_date ? 'negative' : ''}">${data.period.payment_date || 'Não definida'}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Status do Cálculo</span>
+                    <span class="status-detail" style="${statusColors[data.status.key] || 'background: #6b7280; color: white;'}">
+                        <i class="${statusIcons[data.status.key] || 'fas fa-question-circle'}"></i>
+                        ${data.status.name}
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Detalhamento de Horas -->
+        <div class="detail-section fade-in-up" style="animation-delay: 0.3s;">
+            <h4><i class="fas fa-clock"></i> Detalhamento de Horas</h4>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Horas Normais Trabalhadas</span>
+                    <span class="detail-value">${data.values.worked_hours}h</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Horas Extras</span>
+                    <span class="detail-value ${data.values.overtime_hours > 0 ? 'currency' : ''}">${data.values.overtime_hours}h</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Valor Hora Normal</span>
+                    <span class="detail-value currency">R$ ${data.values.hourly_rate.toFixed(2).replace('.', ',')}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Valor Hora Extra (50%)</span>
+                    <span class="detail-value currency">R$ ${data.values.overtime_rate.toFixed(2).replace('.', ',')}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Total Horas Extras</span>
+                    <span class="detail-value currency">R$ ${data.values.overtime_value.toFixed(2).replace('.', ',')}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Total de Horas</span>
+                    <span class="detail-value highlight">${(parseFloat(data.values.worked_hours) + parseFloat(data.values.overtime_hours)).toFixed(1)}h</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Composição Salarial -->
+        <div class="detail-section slide-in-right" style="animation-delay: 0.4s;">
+            <h4><i class="fas fa-coins"></i> Composição Salarial</h4>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Salário Base</span>
+                    <span class="detail-value currency">R$ ${data.values.base_salary.toFixed(2).replace('.', ',')}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Adicional Horas Extras</span>
+                    <span class="detail-value currency">+ R$ ${data.values.overtime_value.toFixed(2).replace('.', ',')}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Total de Proventos</span>
+                    <span class="detail-value currency">R$ ${data.values.total_earnings.toFixed(2).replace('.', ',')}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Valor Bruto</span>
+                    <span class="detail-value highlight">R$ ${data.values.gross_amount.toFixed(2).replace('.', ',')}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Descontos e Impostos -->
+        <div class="detail-section fade-in-up" style="animation-delay: 0.5s;">
+            <h4><i class="fas fa-receipt"></i> Descontos e Impostos</h4>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">INSS (Previdência)</span>
+                    <span class="detail-value negative">- R$ ${data.values.inss_amount.toFixed(2).replace('.', ',')}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">IRRF (Imposto de Renda)</span>
+                    <span class="detail-value negative">- R$ ${data.values.irrf_amount.toFixed(2).replace('.', ',')}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">FGTS (8%)</span>
+                    <span class="detail-value">R$ ${data.values.fgts_amount.toFixed(2).replace('.', ',')}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Total de Descontos</span>
+                    <span class="detail-value negative">- R$ ${data.values.total_deductions.toFixed(2).replace('.', ',')}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Percentual de Desconto</span>
+                    <span class="detail-value">${data.values.discount_percentage}%</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Valor Líquido Final</span>
+                    <span class="detail-value highlight">R$ ${data.values.net_amount.toFixed(2).replace('.', ',')}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Informações de Auditoria -->
+        <div class="detail-section slide-in-right" style="animation-delay: 0.6s;">
+            <h4><i class="fas fa-history"></i> Informações de Auditoria</h4>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Data de Criação</span>
+                    <span class="detail-value">${data.dates.created_at}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Última Atualização</span>
+                    <span class="detail-value">${data.dates.updated_at}</span>
+                </div>
+                ${data.dates.calculated_at ? `
+                <div class="detail-item">
+                    <span class="detail-label">Data do Cálculo</span>
+                    <span class="detail-value">${data.dates.calculated_at}</span>
+                </div>
+                ` : ''}
+                <div class="detail-item">
+                    <span class="detail-label">ID do Cálculo</span>
+                    <span class="detail-value" style="font-family: monospace; font-size: 0.9rem;">${data.id}</span>
+                </div>
+                ${data.error_message ? `
+                <div class="detail-item" style="grid-column: 1 / -1;">
+                    <span class="detail-label">Mensagem de Erro</span>
+                    <span class="detail-value negative" style="word-break: break-word;">${data.error_message}</span>
+                </div>
+                ` : ''}
+            </div>
+        </div>
+    `;
+    
+    // Adicionar event listeners para os botões de ação
+    setupActionButtons(data);
+}
+
+function closeCalculationModal() {
+    const modal = document.getElementById('calculationModal');
+    modal.classList.remove('show');
+    
+    setTimeout(() => {
+        modal.style.display = 'none';
+        // Reset dos botões de ação
+        document.getElementById('printBtn').style.display = 'none';
+        document.getElementById('downloadBtn').style.display = 'none';
+    }, 300);
+}
+
+function setupActionButtons(data) {
+    // Botão de imprimir
+    document.getElementById('printBtn').onclick = function() {
+        printCalculationDetails(data);
+    };
+    
+    // Botão de download
+    document.getElementById('downloadBtn').onclick = function() {
+        downloadCalculationPDF(data);
+    };
+}
+
+function printCalculationDetails(data) {
+    const printWindow = window.open('', '_blank');
+    const printContent = generatePrintableContent(data);
+    
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Detalhes do Cálculo - ${data.employee.name}</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 20px; }
+                .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 20px; }
+                .section { margin-bottom: 25px; }
+                .section h3 { background: #f0f0f0; padding: 10px; margin: 0 0 15px 0; }
+                .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+                .item { padding: 8px; border: 1px solid #ddd; }
+                .label { font-weight: bold; color: #555; }
+                .value { margin-top: 5px; }
+                .currency { color: #10b981; font-weight: bold; }
+                .negative { color: #ef4444; font-weight: bold; }
+                @media print { body { margin: 0; } }
+            </style>
+        </head>
+        <body>
+            ${printContent}
+        </body>
+        </html>
+    `);
+    
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => printWindow.print(), 500);
+}
+
+function generatePrintableContent(data) {
+    return `
+        <div class="header">
+            <h1>Detalhes do Cálculo de Folha</h1>
+            <h2>${data.employee.name} - ${data.period.name}</h2>
+            <p>Gerado em: ${new Date().toLocaleString('pt-BR')}</p>
+        </div>
+        
+        <div class="section">
+            <h3>Resumo Financeiro</h3>
+            <div class="grid">
+                <div class="item">
+                    <div class="label">Valor Bruto:</div>
+                    <div class="value currency">R$ ${data.values.gross_amount.toFixed(2).replace('.', ',')}</div>
+                </div>
+                <div class="item">
+                    <div class="label">Total Descontos:</div>
+                    <div class="value negative">R$ ${data.values.total_deductions.toFixed(2).replace('.', ',')}</div>
+                </div>
+                <div class="item">
+                    <div class="label">Valor Líquido:</div>
+                    <div class="value currency">R$ ${data.values.net_amount.toFixed(2).replace('.', ',')}</div>
+                </div>
+                <div class="item">
+                    <div class="label">Status:</div>
+                    <div class="value">${data.status.name}</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3>Informações do Funcionário</h3>
+            <div class="grid">
+                <div class="item">
+                    <div class="label">Nome:</div>
+                    <div class="value">${data.employee.name}</div>
+                </div>
+                <div class="item">
+                    <div class="label">Código:</div>
+                    <div class="value">${data.employee.code}</div>
+                </div>
+                <div class="item">
+                    <div class="label">Departamento:</div>
+                    <div class="value">${data.employee.department}</div>
+                </div>
+                <div class="item">
+                    <div class="label">Cargo:</div>
+                    <div class="value">${data.employee.position}</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3>Detalhamento de Valores</h3>
+            <div class="grid">
+                <div class="item">
+                    <div class="label">Salário Base:</div>
+                    <div class="value currency">R$ ${data.values.base_salary.toFixed(2).replace('.', ',')}</div>
+                </div>
+                <div class="item">
+                    <div class="label">Horas Trabalhadas:</div>
+                    <div class="value">${data.values.worked_hours}h</div>
+                </div>
+                <div class="item">
+                    <div class="label">Horas Extras:</div>
+                    <div class="value">${data.values.overtime_hours}h</div>
+                </div>
+                <div class="item">
+                    <div class="label">Valor Horas Extras:</div>
+                    <div class="value currency">R$ ${data.values.overtime_value.toFixed(2).replace('.', ',')}</div>
+                </div>
+                <div class="item">
+                    <div class="label">INSS:</div>
+                    <div class="value negative">R$ ${data.values.inss_amount.toFixed(2).replace('.', ',')}</div>
+                </div>
+                <div class="item">
+                    <div class="label">IRRF:</div>
+                    <div class="value negative">R$ ${data.values.irrf_amount.toFixed(2).replace('.', ',')}</div>
+                </div>
+                <div class="item">
+                    <div class="label">FGTS:</div>
+                    <div class="value">R$ ${data.values.fgts_amount.toFixed(2).replace('.', ',')}</div>
+                </div>
+                <div class="item">
+                    <div class="label">% Desconto:</div>
+                    <div class="value">${data.values.discount_percentage}%</div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function downloadCalculationPDF(data) {
+    // Simular download (em uma implementação real, seria uma requisição para gerar PDF)
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        z-index: 10000;
+        font-weight: 600;
+        animation: slideInRight 0.3s ease-out;
+    `;
+    
+    notification.innerHTML = `
+        <i class="fas fa-download mr-2"></i>
+        Download iniciado para ${data.employee.name}
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.3s ease-out';
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+    
+    // Aqui seria implementada a lógica real de download do PDF
+    console.log('Download PDF para:', data.employee.name, data.period.name);
+}
+
+// Funções para aprovação de cálculos
+function showApproveModal(calculationId, employeeName) {
+    const modal = document.getElementById('approveModal');
+    const subtitle = document.getElementById('approveSubtitle');
+    const employeeNameEl = document.getElementById('approveEmployeeName');
+    const confirmBtn = document.getElementById('confirmApproveBtn');
+    
+    // Configurar modal
+    subtitle.textContent = 'Confirme a aprovação do cálculo';
+    employeeNameEl.textContent = `Funcionário: ${employeeName}`;
+    
+    // Configurar botão de confirmação
+    confirmBtn.onclick = function() {
+        approveCalculation(calculationId, employeeName);
+    };
+    
+    // Mostrar modal
+    modal.style.display = 'flex';
+    setTimeout(() => modal.classList.add('show'), 10);
+}
+
+function closeApproveModal() {
+    const modal = document.getElementById('approveModal');
+    modal.classList.remove('show');
+    
+    setTimeout(() => {
+        modal.style.display = 'none';
+    }, 300);
+}
+
+function approveCalculation(calculationId, employeeName) {
+    const confirmBtn = document.getElementById('confirmApproveBtn');
+    const originalText = confirmBtn.innerHTML;
+    
+    // Mostrar loading
+    confirmBtn.disabled = true;
+    confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Aprovando...';
+    
+    // Fazer requisição AJAX
+    fetch(`/folha/calculos/${calculationId}/aprovar/`, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCsrfToken()
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Fechar modal
+            closeApproveModal();
+            
+            // Mostrar notificação de sucesso
+            showNotification(data.message, 'success');
+            
+            // Atualizar a linha da tabela
+            updateCalculationRow(calculationId, data.new_status);
+            
+            // Recarregar página após 2 segundos para atualizar estatísticas
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+            
+        } else {
+            throw new Error(data.error || 'Erro desconhecido');
+        }
+    })
+    .catch(error => {
+        console.error('Erro ao aprovar cálculo:', error);
+        showNotification(error.message || 'Erro ao aprovar cálculo', 'error');
+        
+        // Restaurar botão
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = originalText;
+    });
+}
+
+function updateCalculationRow(calculationId, newStatus) {
+    // Encontrar a linha da tabela
+    const approveBtn = document.querySelector(`[data-calculation-id="${calculationId}"]`);
+    if (!approveBtn) return;
+    
+    const row = approveBtn.closest('tr');
+    if (!row) return;
+    
+    // Atualizar o status na tabela
+    const statusCell = row.querySelector('.status-badge');
+    if (statusCell) {
+        statusCell.className = `status-badge status-${newStatus.key}`;
+        statusCell.innerHTML = `
+            <i class="fas fa-thumbs-up"></i>
+            ${newStatus.name}
+        `;
+    }
+    
+    // Remover o botão de aprovar
+    approveBtn.remove();
+    
+    // Adicionar efeito visual de sucesso
+    row.style.background = 'linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1))';
+    setTimeout(() => {
+        row.style.background = '';
+    }, 3000);
+}
+
+function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.className = `${type}-notification`;
+    
+    const icon = type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-triangle';
+    
+    notification.innerHTML = `
+        <i class="${icon}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Remover após 5 segundos
+    setTimeout(() => {
+        notification.classList.add('hide');
+        setTimeout(() => notification.remove(), 300);
+    }, 5000);
+}
+
+function getCsrfToken() {
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (csrfToken) {
+        return csrfToken.value;
+    }
+    
+    // Tentar pegar do cookie
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+        const [name, value] = cookie.trim().split('=');
+        if (name === 'csrftoken') {
+            return value;
+        }
+    }
+    
+    return '';
+}
+
+// Fechar modal ao clicar no overlay
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('modal-overlay')) {
+        closeCalculationModal();
+    }
+});
+
+// Fechar modal com ESC
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeCalculationModal();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{
+  "codigo_funcionario": "employee_id",
+  "data_hora_registro": "timestamp",
+  "tipo_marcacao": "record_type",
+  "localizacao": "location",
+  "dispositivo": "device_id",
+  "observacoes": "metadata.notes",
+  "ip_origem": "metadata.ip_address",
+  "latitude": "metadata.latitude",
+  "longitude": "metadata.longitude"
+}

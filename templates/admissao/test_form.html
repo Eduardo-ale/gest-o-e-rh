@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste - Novo Processo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto py-8">
+        <div class="max-w-2xl mx-auto bg-white rounded-lg shadow-md p-6">
+            <h1 class="text-2xl font-bold text-gray-800 mb-6">
+                <i class="fas fa-user-plus text-green-600 mr-2"></i>
+                Teste - Novo Processo de Contratação
+            </h1>
+            
+            <form method="post" class="space-y-4">
+                <div>
+                    <label for="full_name" class="block text-sm font-medium text-gray-700 mb-2">
+                        Nome Completo *
+                    </label>
+                    <input type="text" 
+                           name="full_name" 
+                           id="full_name" 
+                           required
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                </div>
+                
+                <div>
+                    <label for="cpf" class="block text-sm font-medium text-gray-700 mb-2">
+                        CPF *
+                    </label>
+                    <input type="text" 
+                           name="cpf" 
+                           id="cpf" 
+                           required
+                           placeholder="000.000.000-00"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                </div>
+                
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                        E-mail *
+                    </label>
+                    <input type="email" 
+                           name="email" 
+                           id="email" 
+                           required
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                </div>
+                
+                <div class="flex space-x-4 pt-4">
+                    <button type="submit" 
+                            class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+                        Criar Processo
+                    </button>
+                    <a href="/admissao/" 
+                       class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        console.log('Teste: JavaScript carregado');
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Teste: DOM carregado');
+        });
+    </script>
+</body>
+</html>

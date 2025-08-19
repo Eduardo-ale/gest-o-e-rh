@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard de Auditoria{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+.stat-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-left: 4px solid #3b82f6;
+}
+
+.stat-card.danger {
+    border-left-color: #ef4444;
+}
+
+.stat-card.success {
+    border-left-color: #10b981;
+}
+
+.stat-card.warning {
+    border-left-color: #f59e0b;
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+    margin: 1rem 0;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.alert-item {
+    padding: 0.75rem;
+    margin: 0.5rem 0;
+    border-radius: 4px;
+    border-left: 4px solid;
+}
+
+.alert-critical {
+    border-left-color: #dc2626;
+    background-color: #fef2f2;
+}
+
+.alert-high {
+    border-left-color: #ea580c;
+    background-color: #fff7ed;
+}
+
+.alert-medium {
+    border-left-color: #d97706;
+    background-color: #fffbeb;
+}
+
+.alert-low {
+    border-left-color: #65a30d;
+    background-color: #f7fee7;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Dashboard de Auditoria</h1>
+        <div class="d-flex gap-2">
+            <input type="date" id="startDate" class="form-control" value="{{ start_date }}">
+            <input type="date" id="endDate" class="form-control" value="{{ end_date }}">
+            <button class="btn btn-primary" onclick="updateDashboard()">Atualizar</button>
+        </div>
+    </div>
+
+    <!-- Estatísticas Gerais -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-1">Total de Ações</p>
+                        <h3 class="mb-0">{{ total_actions|floatformat:0 }}</h3>
+                    </div>
+                    <div class="text-primary">
+                        <i class="fas fa-chart-line fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card danger">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-1">Ações Falharam</p>
+                        <h3 class="mb-0">{{ failed_actions|floatformat:0 }}</h3>
+                    </div>
+                    <div class="text-danger">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card success">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-1">Taxa de Sucesso</p>
+                        <h3 class="mb-0">{{ success_rate }}%</h3>
+                    </div>
+                    <div class="text-success">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card warning">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-1">Alertas Abertos</p>
+                        <h3 class="mb-0">{{ open_alerts|floatformat:0 }}</h3>
+                    </div>
+                    <div class="text-warning">
+                        <i class="fas fa-shield-alt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráficos -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Atividade por Hora (Últimas 24h)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="hourlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Ações por Tipo</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="actionsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabelas de Dados -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Usuários Mais Ativos</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Usuário</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in top_users %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'user_activity_detail' user.user__id %}">
+                                            {{ user.user__first_name }} {{ user.user__last_name }}
+                                            <small class="text-muted">({{ user.user__username }})</small>
+                                        </a>
+                                    </td>
+                                    <td>{{ user.count }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted">Nenhum dado disponível</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">IPs Mais Ativos</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Endereço IP</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ip in top_ips %}
+                                <tr>
+                                    <td>{{ ip.ip_address }}</td>
+                                    <td>{{ ip.count }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted">Nenhum dado disponível</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertas Recentes -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between">
+                    <h5 class="card-title mb-0">Alertas de Segurança Recentes</h5>
+                    <a href="{% url 'security_alerts' %}" class="btn btn-sm btn-outline-primary">Ver Todos</a>
+                </div>
+                <div class="card-body">
+                    {% for alert in recent_alerts %}
+                    <div class="alert-item alert-{{ alert.severity|lower }}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ alert.alert_type }}</strong>
+                                <p class="mb-1">{{ alert.description }}</p>
+                                <small class="text-muted">
+                                    {{ alert.created_at|date:"d/m/Y H:i" }}
+                                    {% if alert.user %} - {{ alert.user.username }}{% endif %}
+                                    {% if alert.ip_address %} - {{ alert.ip_address }}{% endif %}
+                                </small>
+                            </div>
+                            <span class="badge bg-{{ alert.severity|lower }}">{{ alert.get_severity_display }}</span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-center text-muted">Nenhum alerta recente</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Links Rápidos -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Ações Rápidas</h6>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="{% url 'audit_logs' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-list"></i> Ver Logs Detalhados
+                        </a>
+                        <a href="{% url 'security_alerts' %}" class="btn btn-outline-warning">
+                            <i class="fas fa-shield-alt"></i> Gerenciar Alertas
+                        </a>
+                        <button class="btn btn-outline-info" onclick="exportAuditData()">
+                            <i class="fas fa-download"></i> Exportar Dados
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Dados para os gráficos
+const hourlyData = {{ hourly_activity|safe }};
+const actionsData = {{ actions_by_type|safe }};
+
+// Gráfico de atividade por hora
+const hourlyCtx = document.getElementById('hourlyChart').getContext('2d');
+new Chart(hourlyCtx, {
+    type: 'line',
+    data: {
+        labels: hourlyData.map(item => item.hour),
+        datasets: [{
+            label: 'Ações',
+            data: hourlyData.map(item => item.count),
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Gráfico de ações por tipo
+const actionsCtx = document.getElementById('actionsChart').getContext('2d');
+new Chart(actionsCtx, {
+    type: 'doughnut',
+    data: {
+        labels: actionsData.map(item => item.action),
+        datasets: [{
+            data: actionsData.map(item => item.count),
+            backgroundColor: [
+                '#3b82f6', '#ef4444', '#10b981', '#f59e0b',
+                '#8b5cf6', '#06b6d4', '#84cc16', '#f97316'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+
+function updateDashboard() {
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    
+    const url = new URL(window.location);
+    url.searchParams.set('start_date', startDate);
+    url.searchParams.set('end_date', endDate);
+    
+    window.location.href = url.toString();
+}
+
+function exportAuditData() {
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    
+    const url = `{% url 'export_audit_data' %}?start_date=${startDate}&end_date=${endDate}`;
+    window.open(url, '_blank');
+}
+</script>
+{% endblock %}

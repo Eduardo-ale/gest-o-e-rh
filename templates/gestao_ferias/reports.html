@@ -1,0 +1,869 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Relatórios de Férias - Sistema de RH{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/reports-ultra-modern.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="reports-container">
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <div class="spinner-ring"></div>
+            <div class="loading-text">Carregando relatórios...</div>
+        </div>
+    </div>
+
+    <!-- Hero Section Ultra Moderno -->
+    <div class="reports-hero">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-chart-line"></i>
+                Analytics Dashboard
+            </div>
+            <h1 class="hero-title">
+                Relatórios de Férias
+                <span class="hero-year">{{ current_year }}</span>
+            </h1>
+            <p class="hero-subtitle">
+                Análises avançadas e insights estratégicos sobre a gestão de férias corporativa
+            </p>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span class="hero-stat-number">{{ stats.total_employees }}</span>
+                    <span class="hero-stat-label">Funcionários</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">{{ stats.total_requests }}</span>
+                    <span class="hero-stat-label">Solicitações</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">{{ stats.total_days_requested }}</span>
+                    <span class="hero-stat-label">Dias Solicitados</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-decoration">
+            <div class="floating-element element-1"></div>
+            <div class="floating-element element-2"></div>
+            <div class="floating-element element-3"></div>
+        </div>
+    </div>
+
+    <div class="container-fluid px-4">
+        <!-- Toolbar de Controles -->
+        <div class="reports-toolbar fade-in-up">
+            <div class="toolbar-section">
+                <div class="toolbar-title">
+                    <i class="fas fa-sliders-h"></i>
+                    Controles de Análise
+                </div>
+                <div class="toolbar-controls">
+                    <div class="control-group">
+                        <label class="control-label" for="yearFilter">
+                            <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                            Período
+                        </label>
+                        <select class="control-input" id="yearFilter" onchange="updateFilters()" aria-label="Selecionar ano para análise">
+                            {% for year in available_years %}
+                            <option value="{{ year }}" {% if year == current_year %}selected{% endif %}>{{ year }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="departmentFilter">
+                            <i class="fas fa-building" aria-hidden="true"></i>
+                            Departamento
+                        </label>
+                        <select class="control-input" id="departmentFilter" onchange="updateFilters()" aria-label="Selecionar departamento para filtrar">
+                            <option value="">Todos os Departamentos</option>
+                            {% for dept in departments %}
+                            <option value="{{ dept }}" {% if dept == current_department %}selected{% endif %}>{{ dept }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="fas fa-eye"></i>
+                            Visualização
+                        </label>
+                        <div class="view-toggle" role="tablist" aria-label="Alternar visualização">
+                            <button class="view-btn active" data-view="overview" role="tab" aria-selected="true" aria-controls="overview-panel">
+                                <i class="fas fa-th-large" aria-hidden="true"></i>
+                                Visão Geral
+                            </button>
+                            <button class="view-btn" data-view="detailed" role="tab" aria-selected="false" aria-controls="detailed-panel">
+                                <i class="fas fa-list" aria-hidden="true"></i>
+                                Detalhado
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="toolbar-actions">
+                <button class="action-btn refresh-btn" onclick="refreshData()" title="Atualizar dados" aria-label="Atualizar dados dos relatórios">
+                    <i class="fas fa-sync-alt" aria-hidden="true"></i>
+                </button>
+                <div class="export-dropdown">
+                    <button class="action-btn export-btn" onclick="toggleExportMenu()" aria-expanded="false" aria-haspopup="true" aria-label="Menu de exportação">
+                        <i class="fas fa-download" aria-hidden="true"></i>
+                        Exportar
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="export-menu" id="exportMenu" role="menu" aria-labelledby="export-btn">
+                        <a href="{% url 'gestao_ferias:reports_export' %}?type=csv&format=summary&year={{ current_year }}&department={{ current_department }}" class="export-option" role="menuitem" aria-label="Exportar resumo em formato CSV">
+                            <i class="fas fa-file-csv" aria-hidden="true"></i>
+                            <div>
+                                <strong>Resumo CSV</strong>
+                                <small>Dados consolidados</small>
+                            </div>
+                        </a>
+                        <a href="{% url 'gestao_ferias:reports_export' %}?type=csv&format=detailed&year={{ current_year }}&department={{ current_department }}" class="export-option" role="menuitem" aria-label="Exportar dados detalhados em formato CSV">
+                            <i class="fas fa-table" aria-hidden="true"></i>
+                            <div>
+                                <strong>Detalhado CSV</strong>
+                                <small>Dados completos</small>
+                            </div>
+                        </a>
+                        <a href="{% url 'gestao_ferias:reports_export' %}?type=json&year={{ current_year }}&department={{ current_department }}" class="export-option" role="menuitem" aria-label="Exportar dados em formato JSON">
+                            <i class="fas fa-code" aria-hidden="true"></i>
+                            <div>
+                                <strong>Dados JSON</strong>
+                                <small>Para integração</small>
+                            </div>
+                        </a>
+                        <button class="export-option" onclick="exportToPDF()" role="menuitem" aria-label="Gerar relatório em formato PDF">
+                            <i class="fas fa-file-pdf" aria-hidden="true"></i>
+                            <div>
+                                <strong>Relatório PDF</strong>
+                                <small>Documento completo</small>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Métricas Principais -->
+        <div class="metrics-grid fade-in-up">
+            <div class="metric-card primary">
+                <div class="metric-header">
+                    <div class="metric-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="metric-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                        +5.2%
+                    </div>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-number">{{ stats.total_employees }}</div>
+                    <div class="metric-label">Funcionários Ativos</div>
+                    <div class="metric-description">Total de colaboradores no sistema</div>
+                </div>
+                <div class="metric-chart">
+                    <canvas id="employeesChart" width="100" height="40"></canvas>
+                </div>
+            </div>
+
+            <div class="metric-card success">
+                <div class="metric-header">
+                    <div class="metric-icon">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <div class="metric-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                        +12.8%
+                    </div>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-number">{{ stats.approved_requests }}</div>
+                    <div class="metric-label">Solicitações Aprovadas</div>
+                    <div class="metric-description">Taxa de aprovação: {{ stats.approved_requests|floatformat:0 }}%</div>
+                </div>
+                <div class="metric-chart">
+                    <canvas id="approvedChart" width="100" height="40"></canvas>
+                </div>
+            </div>
+
+            <div class="metric-card warning">
+                <div class="metric-header">
+                    <div class="metric-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="metric-trend neutral">
+                        <i class="fas fa-minus"></i>
+                        0.0%
+                    </div>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-number">{{ stats.pending_requests }}</div>
+                    <div class="metric-label">Pendentes de Análise</div>
+                    <div class="metric-description">Aguardando aprovação</div>
+                </div>
+                <div class="metric-chart">
+                    <canvas id="pendingChart" width="100" height="40"></canvas>
+                </div>
+            </div>
+
+            <div class="metric-card info">
+                <div class="metric-header">
+                    <div class="metric-icon">
+                        <i class="fas fa-calendar-days"></i>
+                    </div>
+                    <div class="metric-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                        +8.4%
+                    </div>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-number">{{ stats.total_days_requested }}</div>
+                    <div class="metric-label">Total de Dias</div>
+                    <div class="metric-description">Média: {{ stats.average_days_per_request|floatformat:1 }} dias/solicitação</div>
+                </div>
+                <div class="metric-chart">
+                    <canvas id="daysChart" width="100" height="40"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid de Gráficos Ultra Modernos -->
+        <div class="charts-grid">
+            <div class="chart-container fade-in-up">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-calendar-alt"></i>
+                        Distribuição Mensal
+                    </h3>
+                    <div class="chart-actions">
+                        <button class="chart-action-btn" title="Expandir">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                        <button class="chart-action-btn" title="Baixar">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="chart-canvas">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container fade-in-up">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-building"></i>
+                        Análise Departamental
+                    </h3>
+                    <div class="chart-actions">
+                        <button class="chart-action-btn" title="Expandir">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                        <button class="chart-action-btn" title="Baixar">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="chart-canvas">
+                    <canvas id="departmentChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container fade-in-up">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-chart-pie"></i>
+                        Status das Solicitações
+                    </h3>
+                    <div class="chart-actions">
+                        <button class="chart-action-btn" title="Expandir">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                        <button class="chart-action-btn" title="Baixar">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="chart-canvas">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container fade-in-up">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-clock"></i>
+                        Volume de Dias
+                    </h3>
+                    <div class="chart-actions">
+                        <button class="chart-action-btn" title="Expandir">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                        <button class="chart-action-btn" title="Baixar">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="chart-canvas">
+                    <canvas id="daysChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabelas Ultra Modernas -->
+        <div class="tables-grid">
+            <div class="table-container fade-in-up">
+                <div class="table-header">
+                    <h3 class="table-title">
+                        <i class="fas fa-building"></i>
+                        Análise por Departamento
+                    </h3>
+                </div>
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Departamento</th>
+                            <th>Funcionários</th>
+                            <th>Solicitações</th>
+                            <th>Aprovadas</th>
+                            <th>Total Dias</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dept in department_stats %}
+                        <tr>
+                            <td>
+                                <strong>{{ dept.name }}</strong>
+                                <div class="progress-container">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: {{ dept.total_requests|default:0 }}%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="metric-badge info">{{ dept.total_employees }}</span>
+                            </td>
+                            <td>{{ dept.total_requests }}</td>
+                            <td>
+                                <span class="metric-badge success">{{ dept.approved_requests }}</span>
+                            </td>
+                            <td>
+                                <strong>{{ dept.total_days }}</strong>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-container fade-in-up">
+                <div class="table-header">
+                    <h3 class="table-title">
+                        <i class="fas fa-trophy"></i>
+                        Top Funcionários
+                    </h3>
+                </div>
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Funcionário</th>
+                            <th>Departamento</th>
+                            <th>Solicitações</th>
+                            <th>Total Dias</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for emp in top_employees %}
+                        <tr>
+                            <td>
+                                <strong>{{ emp.employee__full_name }}</strong>
+                                <div class="progress-container">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: {{ emp.total_days|default:0 }}%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ emp.employee__department }}</td>
+                            <td>
+                                <span class="metric-badge warning">{{ emp.total_requests }}</span>
+                            </td>
+                            <td>
+                                <strong>{{ emp.total_days }}</strong>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Dados para os gráficos
+const monthlyData = JSON.parse('{{ monthly_stats|escapejs }}');
+const departmentData = JSON.parse('{{ department_stats|escapejs }}');
+const statusData = JSON.parse('{{ status_stats|escapejs }}');
+
+// Configuração global dos gráficos
+Chart.defaults.font.family = 'Inter';
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#4a5568';
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.plugins.legend.labels.padding = 20;
+
+// Paleta de cores moderna
+const colorPalette = {
+    primary: '#667eea',
+    success: '#38ef7d',
+    warning: '#f093fb',
+    info: '#4facfe',
+    danger: '#fc466b',
+    secondary: '#764ba2'
+};
+
+const gradientColors = [
+    'rgba(102, 126, 234, 0.8)',
+    'rgba(56, 239, 125, 0.8)',
+    'rgba(240, 147, 251, 0.8)',
+    'rgba(79, 172, 254, 0.8)',
+    'rgba(252, 70, 107, 0.8)',
+    'rgba(118, 75, 162, 0.8)',
+    'rgba(255, 193, 7, 0.8)'
+];
+
+// Gráfico mensal com gradiente
+const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+const monthlyGradient1 = monthlyCtx.createLinearGradient(0, 0, 0, 300);
+monthlyGradient1.addColorStop(0, 'rgba(102, 126, 234, 0.3)');
+monthlyGradient1.addColorStop(1, 'rgba(102, 126, 234, 0.05)');
+
+const monthlyGradient2 = monthlyCtx.createLinearGradient(0, 0, 0, 300);
+monthlyGradient2.addColorStop(0, 'rgba(56, 239, 125, 0.3)');
+monthlyGradient2.addColorStop(1, 'rgba(56, 239, 125, 0.05)');
+
+new Chart(monthlyCtx, {
+    type: 'line',
+    data: {
+        labels: monthlyData.map(item => item.month_abbr),
+        datasets: [{
+            label: 'Total de Solicitações',
+            data: monthlyData.map(item => item.total_requests),
+            borderColor: colorPalette.primary,
+            backgroundColor: monthlyGradient1,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            pointBackgroundColor: colorPalette.primary,
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2
+        }, {
+            label: 'Solicitações Aprovadas',
+            data: monthlyData.map(item => item.approved_requests),
+            borderColor: colorPalette.success,
+            backgroundColor: monthlyGradient2,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            pointBackgroundColor: colorPalette.success,
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+            intersect: false,
+            mode: 'index'
+        },
+        plugins: {
+            legend: {
+                position: 'top',
+                labels: {
+                    padding: 20,
+                    font: {
+                        weight: '600'
+                    }
+                }
+            },
+            tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                titleColor: '#fff',
+                bodyColor: '#fff',
+                borderColor: colorPalette.primary,
+                borderWidth: 1,
+                cornerRadius: 8,
+                displayColors: true
+            }
+        },
+        scales: {
+            x: {
+                grid: {
+                    display: false
+                },
+                ticks: {
+                    font: {
+                        weight: '500'
+                    }
+                }
+            },
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(0, 0, 0, 0.05)'
+                },
+                ticks: {
+                    font: {
+                        weight: '500'
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Gráfico por departamento com gradientes
+const departmentCtx = document.getElementById('departmentChart').getContext('2d');
+new Chart(departmentCtx, {
+    type: 'bar',
+    data: {
+        labels: departmentData.map(item => item.name),
+        datasets: [{
+            label: 'Solicitações por Departamento',
+            data: departmentData.map(item => item.total_requests),
+            backgroundColor: gradientColors,
+            borderColor: gradientColors.map(color => color.replace('0.8', '1')),
+            borderWidth: 2,
+            borderRadius: 8,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            },
+            tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                titleColor: '#fff',
+                bodyColor: '#fff',
+                cornerRadius: 8
+            }
+        },
+        scales: {
+            x: {
+                grid: {
+                    display: false
+                },
+                ticks: {
+                    maxRotation: 45,
+                    font: {
+                        weight: '500'
+                    }
+                }
+            },
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(0, 0, 0, 0.05)'
+                },
+                ticks: {
+                    font: {
+                        weight: '500'
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Gráfico de status moderno
+const statusCtx = document.getElementById('statusChart').getContext('2d');
+new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+        labels: statusData.map(item => item.status_name),
+        datasets: [{
+            data: statusData.map(item => item.count),
+            backgroundColor: [
+                colorPalette.primary,
+                colorPalette.success,
+                colorPalette.warning,
+                colorPalette.info,
+                colorPalette.danger,
+                colorPalette.secondary
+            ],
+            borderWidth: 3,
+            borderColor: '#fff',
+            hoverBorderWidth: 5
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '60%',
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 20,
+                    font: {
+                        weight: '600'
+                    }
+                }
+            },
+            tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                titleColor: '#fff',
+                bodyColor: '#fff',
+                cornerRadius: 8,
+                callbacks: {
+                    label: function(context) {
+                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        const percentage = ((context.parsed / total) * 100).toFixed(1);
+                        return `${context.label}: ${context.parsed} (${percentage}%)`;
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Gráfico de dias com gradiente
+const daysCtx = document.getElementById('daysChart').getContext('2d');
+const daysGradient = daysCtx.createLinearGradient(0, 0, 0, 300);
+daysGradient.addColorStop(0, colorPalette.info);
+daysGradient.addColorStop(1, 'rgba(79, 172, 254, 0.3)');
+
+new Chart(daysCtx, {
+    type: 'bar',
+    data: {
+        labels: monthlyData.map(item => item.month_abbr),
+        datasets: [{
+            label: 'Dias Solicitados',
+            data: monthlyData.map(item => item.total_days),
+            backgroundColor: daysGradient,
+            borderColor: colorPalette.info,
+            borderWidth: 2,
+            borderRadius: 8,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            },
+            tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                titleColor: '#fff',
+                bodyColor: '#fff',
+                cornerRadius: 8
+            }
+        },
+        scales: {
+            x: {
+                grid: {
+                    display: false
+                },
+                ticks: {
+                    font: {
+                        weight: '500'
+                    }
+                }
+            },
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(0, 0, 0, 0.05)'
+                },
+                ticks: {
+                    font: {
+                        weight: '500'
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Função para atualizar filtros com loading
+function updateFilters() {
+    const year = document.getElementById('yearFilter').value;
+    const department = document.getElementById('departmentFilter').value;
+    
+    // Mostrar loading overlay
+    showLoading();
+    
+    const url = new URL(window.location);
+    url.searchParams.set('year', year);
+    if (department) {
+        url.searchParams.set('department', department);
+    } else {
+        url.searchParams.delete('department');
+    }
+    
+    window.location.href = url.toString();
+}
+
+// Função para mostrar loading
+function showLoading() {
+    const overlay = document.getElementById('loadingOverlay');
+    overlay.classList.add('active');
+}
+
+// Função para esconder loading
+function hideLoading() {
+    const overlay = document.getElementById('loadingOverlay');
+    overlay.classList.remove('active');
+}
+
+// Função para atualizar dados
+function refreshData() {
+    showLoading();
+    setTimeout(() => {
+        window.location.reload();
+    }, 500);
+}
+
+// Função para toggle do menu de exportação
+function toggleExportMenu() {
+    const menu = document.getElementById('exportMenu');
+    menu.classList.toggle('active');
+}
+
+// Fechar menu de exportação ao clicar fora
+document.addEventListener('click', function(event) {
+    const dropdown = document.querySelector('.export-dropdown');
+    const menu = document.getElementById('exportMenu');
+    
+    if (!dropdown.contains(event.target)) {
+        menu.classList.remove('active');
+    }
+});
+
+// Função para exportar para PDF
+function exportToPDF() {
+    showLoading();
+    
+    // Simular exportação
+    setTimeout(() => {
+        hideLoading();
+        
+        // Criar elemento temporário para download
+        const link = document.createElement('a');
+        link.href = '#'; // Aqui seria a URL real do PDF
+        link.download = `relatorio-ferias-${new Date().getFullYear()}.pdf`;
+        
+        // Mostrar notificação de sucesso
+        showNotification('Relatório PDF gerado com sucesso!', 'success');
+    }, 2000);
+}
+
+// Função para mostrar notificações
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+        <button onclick="this.parentElement.remove()">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Remover após 5 segundos
+    setTimeout(() => {
+        if (notification.parentElement) {
+            notification.remove();
+        }
+    }, 5000);
+}
+
+// Toggle de visualização
+document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        const view = this.dataset.view;
+        // Aqui você pode implementar a lógica para alternar entre visualizações
+        console.log('Mudando para visualização:', view);
+    });
+});
+
+// Animações de entrada escalonadas
+document.addEventListener('DOMContentLoaded', function() {
+    // Animações dos cards
+    const elements = document.querySelectorAll('.fade-in-up');
+    elements.forEach((el, index) => {
+        el.style.animationDelay = `${index * 0.1}s`;
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(30px)';
+        
+        setTimeout(() => {
+            el.style.transition = 'all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+    
+    // Animação das barras de progresso
+    setTimeout(() => {
+        const progressBars = document.querySelectorAll('.progress-fill');
+        progressBars.forEach(bar => {
+            const width = bar.style.width;
+            bar.style.width = '0%';
+            setTimeout(() => {
+                bar.style.width = width;
+            }, 500);
+        });
+    }, 1000);
+    
+    // Hover effects nos cards de estatísticas
+    const statCards = document.querySelectorAll('.stat-card-report');
+    statCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px) scale(1.02)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+});
+
+// Função para expandir gráficos (placeholder)
+document.querySelectorAll('.chart-action-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const icon = this.querySelector('i');
+        if (icon.classList.contains('fa-expand')) {
+            // Placeholder para expandir gráfico
+            console.log('Expandir gráfico');
+        } else if (icon.classList.contains('fa-download')) {
+            // Placeholder para download
+            console.log('Download gráfico');
+        }
+    });
+});
+</script>
+{% endblock %}

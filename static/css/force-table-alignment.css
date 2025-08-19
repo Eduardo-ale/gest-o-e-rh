@@ -1,0 +1,246 @@
+/* FORÇA ALINHAMENTO DA TABELA - NÃO REMOVER */
+
+/* RESET COMPLETO DA TABELA */
+.vacation-table,
+.vacation-table * {
+    box-sizing: border-box !important;
+}
+
+/* TABELA PRINCIPAL */
+.vacation-table {
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    min-width: 1020px !important;
+    margin: 0 !important;
+}
+
+/* CONTAINER RESPONSIVO */
+.table-container {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    width: 100% !important;
+}
+
+/* LARGURAS ABSOLUTAS DAS COLUNAS */
+.vacation-table colgroup col:nth-child(1),
+.vacation-table th:nth-child(1),
+.vacation-table td:nth-child(1) {
+    width: 280px !important;
+    min-width: 280px !important;
+    max-width: 280px !important;
+}
+
+.vacation-table colgroup col:nth-child(2),
+.vacation-table th:nth-child(2),
+.vacation-table td:nth-child(2) {
+    width: 200px !important;
+    min-width: 200px !important;
+    max-width: 200px !important;
+}
+
+.vacation-table colgroup col:nth-child(3),
+.vacation-table th:nth-child(3),
+.vacation-table td:nth-child(3) {
+    width: 80px !important;
+    min-width: 80px !important;
+    max-width: 80px !important;
+    text-align: center !important;
+}
+
+.vacation-table colgroup col:nth-child(4),
+.vacation-table th:nth-child(4),
+.vacation-table td:nth-child(4) {
+    width: 100px !important;
+    min-width: 100px !important;
+    max-width: 100px !important;
+    text-align: center !important;
+}
+
+.vacation-table colgroup col:nth-child(5),
+.vacation-table th:nth-child(5),
+.vacation-table td:nth-child(5) {
+    width: 120px !important;
+    min-width: 120px !important;
+    max-width: 120px !important;
+    text-align: center !important;
+}
+
+.vacation-table colgroup col:nth-child(6),
+.vacation-table th:nth-child(6),
+.vacation-table td:nth-child(6) {
+    width: 140px !important;
+    min-width: 140px !important;
+    max-width: 140px !important;
+    text-align: center !important;
+}
+
+.vacation-table colgroup col:nth-child(7),
+.vacation-table th:nth-child(7),
+.vacation-table td:nth-child(7) {
+    width: 100px !important;
+    min-width: 100px !important;
+    max-width: 100px !important;
+    text-align: center !important;
+}
+
+/* CÉLULAS */
+.vacation-table th,
+.vacation-table td {
+    padding: 12px 8px !important;
+    vertical-align: middle !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    position: relative !important;
+}
+
+/* COMPONENTE FUNCIONÁRIO */
+.vacation-table .employee-info {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.vacation-table .employee-avatar {
+    width: 32px !important;
+    height: 32px !important;
+    flex-shrink: 0 !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+
+.vacation-table .employee-details {
+    flex: 1 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+}
+
+.vacation-table .employee-details h4 {
+    margin: 0 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    line-height: 1.2 !important;
+}
+
+.vacation-table .employee-details p {
+    margin: 2px 0 0 0 !important;
+    font-size: 11px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    opacity: 0.7 !important;
+}
+
+/* COMPONENTE DIAS */
+.vacation-table .days-info {
+    text-align: center !important;
+    width: 100% !important;
+}
+
+.vacation-table .days-number {
+    display: block !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    margin-bottom: 2px !important;
+}
+
+.vacation-table .days-label {
+    font-size: 10px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    font-weight: 600 !important;
+    opacity: 0.7 !important;
+}
+
+/* COMPONENTE STATUS */
+.vacation-table .status-badge {
+    padding: 4px 8px !important;
+    border-radius: 12px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    display: inline-block !important;
+    white-space: nowrap !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+/* COMPONENTE AÇÕES */
+.vacation-table .action-buttons {
+    display: flex !important;
+    gap: 2px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+}
+
+.vacation-table .btn-action {
+    width: 24px !important;
+    height: 24px !important;
+    border: none !important;
+    border-radius: 4px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 10px !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+}
+
+/* FORÇA RECÁLCULO */
+.vacation-table[data-aligned="true"] {
+    table-layout: fixed !important;
+}
+
+.vacation-table[data-aligned="true"] th,
+.vacation-table[data-aligned="true"] td {
+    box-sizing: border-box !important;
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 1200px) {
+    .table-container {
+        overflow-x: auto !important;
+        margin: 0 -1rem !important;
+        padding: 0 1rem !important;
+    }
+    
+    .vacation-table {
+        min-width: 1020px !important;
+    }
+}
+
+/* FORÇA APLICAÇÃO EM QUALQUER SITUAÇÃO */
+body .vacation-table {
+    table-layout: fixed !important;
+    width: 100% !important;
+}
+
+body .vacation-table th:nth-child(1),
+body .vacation-table td:nth-child(1) { width: 280px !important; }
+body .vacation-table th:nth-child(2),
+body .vacation-table td:nth-child(2) { width: 200px !important; }
+body .vacation-table th:nth-child(3),
+body .vacation-table td:nth-child(3) { width: 80px !important; }
+body .vacation-table th:nth-child(4),
+body .vacation-table td:nth-child(4) { width: 100px !important; }
+body .vacation-table th:nth-child(5),
+body .vacation-table td:nth-child(5) { width: 120px !important; }
+body .vacation-table th:nth-child(6),
+body .vacation-table td:nth-child(6) { width: 140px !important; }
+body .vacation-table th:nth-child(7),
+body .vacation-table td:nth-child(7) { width: 100px !important; }

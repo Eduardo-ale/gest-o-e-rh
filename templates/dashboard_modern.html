@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema de Gestão de RH</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    {% load static %}
+    <link href="{% static 'css/dashboard-modern.css' %}" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==">
+</head>
+
+<body>
+    <!-- Navbar Moderna -->
+    <nav class="modern-navbar">
+        <div class="dashboard-container" style="padding: 1rem 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <a href="/" class="navbar-brand">
+                    <i class="fas fa-users"></i>
+                    Sistema de Gestão de RH
+                </a>
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown" style="position: relative;">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" id="userMenuButton"
+                            style="cursor: pointer; display: flex; align-items: center; padding: 0.5rem 1rem; border-radius: 0.5rem; transition: background 0.2s;">
+                            <i class="fas fa-user" style="margin-right: 0.5rem;"></i>
+                            {{ user.first_name|default:user.username }}
+                            <i class="fas fa-chevron-down" style="margin-left: 0.5rem; font-size: 0.75rem;"></i>
+                        </a>
+                        <ul class="dropdown-menu" id="userDropdown" style="
+                            position: absolute;
+                            top: 100%;
+                            right: 0;
+                            background: white;
+                            border-radius: 0.5rem;
+                            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+                            padding: 0.5rem 0;
+                            min-width: 180px;
+                            display: none;
+                            z-index: 1000;
+                            border: 1px solid #e2e8f0;
+                        ">
+                            <li><a class="dropdown-item" href="/admin/" style="
+                                display: block;
+                                padding: 0.75rem 1rem;
+                                color: #4a5568;
+                                text-decoration: none;
+                                transition: background 0.2s;
+                                border-radius: 0.25rem;
+                                margin: 0 0.25rem;
+                            " onmouseover="this.style.background='#f7fafc'"
+                                    onmouseout="this.style.background='transparent'">
+                                    <i class="fas fa-cog" style="margin-right: 0.5rem; color: #667eea;"></i> Administrador
+                                </a></li>
+                            <li>
+                                <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #e2e8f0;">
+                            </li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}" style="
+                                display: block;
+                                padding: 0.75rem 1rem;
+                                color: #4a5568;
+                                text-decoration: none;
+                                transition: background 0.2s;
+                                border-radius: 0.25rem;
+                                margin: 0 0.25rem;
+                            " onmouseover="this.style.background='#fef2f2'; this.style.color='#dc2626'"
+                                    onmouseout="this.style.background='transparent'; this.style.color='#4a5568'">
+                                    <i class="fas fa-sign-out-alt" style="margin-right: 0.5rem; color: #dc2626;"></i> Sair
+                                </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Header de Boas-vindas -->
+        <div class="welcome-header fade-in-up">
+            <h1 class="welcome-title">
+                <i class="fas fa-tachometer-alt"></i>
+                <span class="welcome-title-text">Bem-vindo, {{ user.first_name|default:user.username }}!</span>
+            </h1>
+            <p class="welcome-subtitle">Sistema de Gestão de RH - Dashboard Principal</p>
+        </div>
+
+        <!-- Cards de Estatísticas -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-info">
+                        <h3>Funcionários Ativos</h3>
+                        <div class="stat-number" data-target="{{ stats.total_employees }}">0</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Ativos no sistema</span>
+                        </div>
+                    </div>
+                    <div class="stat-icon employees">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-info">
+                        <h3>Registros Hoje</h3>
+                        <div class="stat-number" data-target="{{ stats.today_records }}">0</div>
+                        <div class="stat-change neutral">
+                            <i class="fas fa-clock"></i>
+                            <span>Pontos registrados</span>
+                        </div>
+                    </div>
+                    <div class="stat-icon records">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-info">
+                        <h3>Férias Pendentes</h3>
+                        <div class="stat-number" data-target="{{ stats.pending_vacations }}">0</div>
+                        <div class="stat-change neutral">
+                            <i class="fas fa-hourglass-half"></i>
+                            <span>Aguardando aprovação</span>
+                        </div>
+                    </div>
+                    <div class="stat-icon vacations">
+                        <i class="fas fa-umbrella-beach"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-info">
+                        <h3>Status da Folha</h3>
+                        <div class="stat-number">OK</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-check"></i>
+                            <span>Sistema operacional</span>
+                        </div>
+                    </div>
+                    <div class="stat-icon payroll">
+                        <img src="{% static 'dollar.png' %}" alt="Dollar" class="w-8 h-8" style="filter: brightness(0) saturate(100%) invert(100%);">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Acesso Rápido -->
+        <div class="quick-access">
+            <h2 class="section-title">
+                <i class="fas fa-rocket"></i>
+                Acesso Rápido
+            </h2>
+            <div class="quick-grid">
+                <a href="/admin/" class="quick-item">
+                    <div class="quick-icon admin">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <div class="quick-label">Admin</div>
+                </a>
+
+                <a href="/admissao/" class="quick-item">
+                    <div class="quick-icon admissao">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="quick-label">Admissão</div>
+                </a>
+
+                <a href="/ponto/" class="quick-item">
+                    <div class="quick-icon ponto">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="quick-label">Ponto</div>
+                </a>
+
+                <a href="/folha/" class="quick-item">
+                    <div class="quick-icon folha">
+                        <img src="{% static 'dollar.png' %}" alt="Dollar" class="w-6 h-6" style="filter: brightness(0) saturate(100%) invert(100%);">
+                    </div>
+                    <div class="quick-label">Folha</div>
+                </a>
+
+                <a href="/ferias/" class="quick-item">
+                    <div class="quick-icon ferias">
+                        <i class="fas fa-umbrella-beach"></i>
+                    </div>
+                    <div class="quick-label">Férias</div>
+                </a>
+
+                <a href="/relatorios/" class="quick-item">
+                    <div class="quick-icon relatorios">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="quick-label">Relatórios</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Informações do Sistema -->
+        <div class="info-grid">
+            <div class="info-card">
+                <h2 class="section-title">
+                    <i class="fas fa-bell"></i>
+                    Notificações
+                </h2>
+                {% for notification in notifications %}
+                <div class="notification-item">
+                    <div class="notification-icon">
+                        <i class="{{ notification.icon }}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <h4>{{ notification.title }}</h4>
+                        <p>{{ notification.message }}</p>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="notification-item">
+                    <div class="notification-icon">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <div class="notification-content">
+                        <h4>Sistema Operacional</h4>
+                        <p>Todos os módulos estão funcionando corretamente.</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="info-card">
+                <h2 class="section-title">
+                    <i class="fas fa-info-circle"></i>
+                    Informações do Sistema
+                </h2>
+                <ul class="system-info-list">
+                    <li class="system-info-item">
+                        <i class="fas fa-check system-info-icon success"></i>
+                        <span>Sistema iniciado com sucesso</span>
+                    </li>
+                    <li class="system-info-item">
+                        <i class="fas fa-check system-info-icon success"></i>
+                        <span>Banco de dados conectado</span>
+                    </li>
+                    <li class="system-info-item">
+                        <i class="fas fa-check system-info-icon success"></i>
+                        <span>Usuário autenticado</span>
+                    </li>
+                    <li class="system-info-item">
+                        <i class="fas fa-info system-info-icon info"></i>
+                        <span>Versão: 1.0.0</span>
+                    </li>
+                </ul>
+                <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid #e2e8f0;">
+                <p style="color: #718096; font-size: 0.875rem; margin: 0;">
+                    <i class="fas fa-book"></i>
+                    Consulte a <a href="/docs/" style="color: #667eea; text-decoration: none;">documentação</a> para
+                    mais informações.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Script inline simplificado
+        console.log('Dashboard: Template carregado com sucesso');
+    </script>
+
+    <script src="{% static 'js/dashboard-simple.js' %}"></script>
+</body>
+
+</html>

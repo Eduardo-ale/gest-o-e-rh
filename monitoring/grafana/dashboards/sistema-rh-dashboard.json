@@ -1,0 +1,83 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Sistema RH - Dashboard Principal",
+    "tags": ["sistema-rh"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Requisições HTTP por Minuto",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(django_http_requests_total[1m])",
+            "legendFormat": "{{method}} {{handler}}"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+      },
+      {
+        "id": 2,
+        "title": "Tempo de Resposta",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "django_http_requests_latency_seconds",
+            "legendFormat": "Latência"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+      },
+      {
+        "id": 3,
+        "title": "Status das Aplicações",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "up{job=\"sistema-rh\"}",
+            "legendFormat": "Sistema RH"
+          },
+          {
+            "expr": "up{job=\"postgres\"}",
+            "legendFormat": "PostgreSQL"
+          },
+          {
+            "expr": "up{job=\"redis\"}",
+            "legendFormat": "Redis"
+          }
+        ],
+        "gridPos": {"h": 4, "w": 24, "x": 0, "y": 8}
+      },
+      {
+        "id": 4,
+        "title": "Uso de Memória",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "process_resident_memory_bytes",
+            "legendFormat": "Memória Residente"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12}
+      },
+      {
+        "id": 5,
+        "title": "Conexões de Banco",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "django_db_connections_total",
+            "legendFormat": "Conexões Ativas"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12}
+      }
+    ],
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "refresh": "30s"
+  }
+}

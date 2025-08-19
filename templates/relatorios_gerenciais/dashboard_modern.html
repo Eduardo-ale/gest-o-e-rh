@@ -1,0 +1,443 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Gerencial - Sistema RH{% endblock %}
+
+{% block extra_css %}
+<!-- Chart.js CSS -->
+<link href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.css" rel="stylesheet">
+<!-- Font Awesome Icons -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<!-- Professional Reports CSS -->
+<link href="{% static 'css/reports-professional.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header Section -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1 class="dashboard-title">
+                    <i class="fas fa-chart-line"></i>
+                    Dashboard Gerencial
+                </h1>
+                <p class="dashboard-subtitle">Análise completa dos indicadores de RH</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="abrirModalSalvar()">
+                    <i class="fas fa-save"></i>
+                    Salvar Relatório
+                </button>
+                <div class="export-dropdown">
+                    <button class="btn btn-primary dropdown-toggle">
+                        <i class="fas fa-download"></i>
+                        Exportar
+                    </button>
+                    <div class="dropdown-menu">
+                        <a href="#" onclick="exportarRelatorio('excel')">
+                            <i class="fas fa-file-excel"></i>
+                            Excel
+                        </a>
+                        <a href="#" onclick="exportarRelatorio('pdf')">
+                            <i class="fas fa-file-pdf"></i>
+                            PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-section">
+        <div class="filters-card">
+            <div class="filters-header">
+                <h3><i class="fas fa-filter"></i> Filtros</h3>
+                <button class="btn-collapse" onclick="toggleFilters()">
+                    <i class="fas fa-chevron-up"></i>
+                </button>
+            </div>
+            <div class="filters-content" id="filtersContent">
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label>Período</label>
+                        <div class="date-range">
+                            <input type="date" id="dataInicio" class="form-control" 
+                                   value="{{ dados_dashboard.periodo_atual.inicio|date:'Y-m-d' }}">
+                            <span class="date-separator">até</span>
+                            <input type="date" id="dataFim" class="form-control"
+                                   value="{{ dados_dashboard.periodo_atual.fim|date:'Y-m-d' }}">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label>Departamento</label>
+                        <select id="departamento" class="form-control">
+                            <option value="">Todos os departamentos</option>
+                            {% for dept in departamentos %}
+                            <option value="{{ dept }}">{{ dept }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Comparação</label>
+                        <select id="tipoComparacao" class="form-control">
+                            <option value="mensal">Mês anterior</option>
+                            <option value="trimestral">Trimestre anterior</option>
+                            <option value="anual">Ano anterior</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn btn-primary" onclick="atualizarDashboard()">
+                            <i class="fas fa-sync-alt"></i>
+                            Atualizar
+                        </button>
+                        <button class="btn btn-outline" onclick="limparFiltros()">
+                            <i class="fas fa-eraser"></i>
+                            Limpar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Cards Section -->
+    <div class="kpi-section">
+        <div class="kpi-grid">
+            <!-- Absenteísmo -->
+            <div class="kpi-card absenteismo">
+                <div class="kpi-header">
+                    <div class="kpi-icon">
+                        <i class="fas fa-user-clock"></i>
+                    </div>
+                    <div class="kpi-trend" id="trend-absenteismo">
+                        {% if dados_dashboard.variacoes.absenteismo > 0 %}
+                        <i class="fas fa-arrow-up trend-up"></i>
+                        {% else %}
+                        <i class="fas fa-arrow-down trend-down"></i>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="kpi-content">
+                    <h3>Absenteísmo</h3>
+                    <div class="kpi-value" id="valor-absenteismo">
+                        {{ dados_dashboard.periodo_atual.indicadores.absenteismo.percentual|default:0 }}%
+                    </div>
+                    <div class="kpi-change">
+                        <span class="change-value" id="change-absenteismo">
+                            {{ dados_dashboard.variacoes.absenteismo|default:0|floatformat:1 }}%
+                        </span>
+                        <span class="change-label">vs período anterior</span>
+                    </div>
+                </div>
+                <div class="kpi-footer">
+                    <div class="kpi-detail">
+                        <span>{{ dados_dashboard.periodo_atual.indicadores.absenteismo.horas_perdidas|default:0 }}h perdidas</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Turnover -->
+            <div class="kpi-card turnover">
+                <div class="kpi-header">
+                    <div class="kpi-icon">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <div class="kpi-trend" id="trend-turnover">
+                        {% if dados_dashboard.variacoes.turnover > 0 %}
+                        <i class="fas fa-arrow-up trend-up"></i>
+                        {% else %}
+                        <i class="fas fa-arrow-down trend-down"></i>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="kpi-content">
+                    <h3>Turnover</h3>
+                    <div class="kpi-value" id="valor-turnover">
+                        {{ dados_dashboard.periodo_atual.indicadores.turnover.percentual|default:0 }}%
+                    </div>
+                    <div class="kpi-change">
+                        <span class="change-value" id="change-turnover">
+                            {{ dados_dashboard.variacoes.turnover|default:0|floatformat:1 }}%
+                        </span>
+                        <span class="change-label">vs período anterior</span>
+                    </div>
+                </div>
+                <div class="kpi-footer">
+                    <div class="kpi-detail">
+                        <span>{{ dados_dashboard.periodo_atual.indicadores.turnover.admissoes|default:0 }} admissões | {{ dados_dashboard.periodo_atual.indicadores.turnover.demissoes|default:0 }} saídas</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Produtividade -->
+            <div class="kpi-card produtividade">
+                <div class="kpi-header">
+                    <div class="kpi-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="kpi-trend">
+                        <i class="fas fa-arrow-up trend-up"></i>
+                    </div>
+                </div>
+                <div class="kpi-content">
+                    <h3>Produtividade</h3>
+                    <div class="kpi-value" id="valor-produtividade">
+                        {{ dados_dashboard.periodo_atual.indicadores.produtividade.produtividade_media|default:0 }}h
+                    </div>
+                    <div class="kpi-change">
+                        <span class="change-value">+2.3%</span>
+                        <span class="change-label">vs período anterior</span>
+                    </div>
+                </div>
+                <div class="kpi-footer">
+                    <div class="kpi-detail">
+                        <span>Média por funcionário</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custo da Folha -->
+            <div class="kpi-card custo-folha">
+                <div class="kpi-header">
+                    <div class="kpi-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="kpi-trend">
+                        <i class="fas fa-arrow-up trend-up"></i>
+                    </div>
+                </div>
+                <div class="kpi-content">
+                    <h3>Custo da Folha</h3>
+                    <div class="kpi-value" id="valor-custo">
+                        R$ {{ dados_dashboard.periodo_atual.indicadores.custo_folha.custo_total_bruto|default:0|floatformat:0 }}
+                    </div>
+                    <div class="kpi-change">
+                        <span class="change-value">+1.8%</span>
+                        <span class="change-label">vs período anterior</span>
+                    </div>
+                </div>
+                <div class="kpi-footer">
+                    <div class="kpi-detail">
+                        <span>R$ {{ dados_dashboard.periodo_atual.indicadores.custo_folha.custo_medio_funcionario|default:0|floatformat:0 }} por funcionário</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-section">
+        <div class="charts-grid">
+            <!-- Tendência Temporal -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3><i class="fas fa-line-chart"></i> Tendência dos Indicadores</h3>
+                    <div class="chart-controls">
+                        <select id="periodoGrafico" class="form-control-sm">
+                            <option value="6m">Últimos 6 meses</option>
+                            <option value="12m">Últimos 12 meses</option>
+                            <option value="24m">Últimos 24 meses</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="graficoTendencia"></canvas>
+                </div>
+            </div>
+
+            <!-- Comparativo por Departamento -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-bar"></i> Comparativo por Departamento</h3>
+                    <div class="chart-controls">
+                        <select id="indicadorComparativo" class="form-control-sm">
+                            <option value="absenteismo">Absenteísmo</option>
+                            <option value="turnover">Turnover</option>
+                            <option value="produtividade">Produtividade</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="graficoComparativo"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Section -->
+    <div class="details-section">
+        <div class="details-grid">
+            <!-- Análise Detalhada -->
+            <div class="detail-card">
+                <div class="detail-header">
+                    <h3><i class="fas fa-microscope"></i> Análise Detalhada</h3>
+                </div>
+                <div class="detail-content">
+                    <div class="analysis-tabs">
+                        <button class="tab-btn active" onclick="showAnalysis('absenteismo')">Absenteísmo</button>
+                        <button class="tab-btn" onclick="showAnalysis('turnover')">Turnover</button>
+                        <button class="tab-btn" onclick="showAnalysis('produtividade')">Produtividade</button>
+                    </div>
+                    <div class="analysis-content" id="analysisContent">
+                        <div class="analysis-item">
+                            <div class="analysis-metric">
+                                <span class="metric-label">Horas Perdidas</span>
+                                <span class="metric-value">{{ dados_dashboard.periodo_atual.indicadores.absenteismo.horas_perdidas|default:0 }}h</span>
+                            </div>
+                            <div class="analysis-metric">
+                                <span class="metric-label">Funcionários Ativos</span>
+                                <span class="metric-value">{{ dados_dashboard.periodo_atual.indicadores.absenteismo.funcionarios_ativos|default:0 }}</span>
+                            </div>
+                            <div class="analysis-metric">
+                                <span class="metric-label">Dias Úteis</span>
+                                <span class="metric-value">{{ dados_dashboard.periodo_atual.indicadores.absenteismo.dias_uteis|default:0 }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metas e Alertas -->
+            <div class="detail-card">
+                <div class="detail-header">
+                    <h3><i class="fas fa-bullseye"></i> Metas e Alertas</h3>
+                </div>
+                <div class="detail-content">
+                    <div class="goals-list">
+                        <div class="goal-item">
+                            <div class="goal-info">
+                                <span class="goal-name">Absenteísmo</span>
+                                <span class="goal-target">Meta: ≤ 3%</span>
+                            </div>
+                            <div class="goal-status status-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                        <div class="goal-item">
+                            <div class="goal-info">
+                                <span class="goal-name">Turnover</span>
+                                <span class="goal-target">Meta: ≤ 5%</span>
+                            </div>
+                            <div class="goal-status status-success">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="goal-item">
+                            <div class="goal-info">
+                                <span class="goal-name">Produtividade</span>
+                                <span class="goal-target">Meta: ≥ 7.5h</span>
+                            </div>
+                            <div class="goal-status status-success">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Saved Reports Section -->
+    <div class="reports-section">
+        <div class="reports-card">
+            <div class="reports-header">
+                <h3><i class="fas fa-bookmark"></i> Relatórios Salvos</h3>
+                <button class="btn btn-outline btn-sm" onclick="abrirModalSalvar()">
+                    <i class="fas fa-plus"></i>
+                    Novo Relatório
+                </button>
+            </div>
+            <div class="reports-grid">
+                {% for relatorio in relatorios_salvos %}
+                <div class="report-item" onclick="carregarRelatorio('{{ relatorio.id }}')">
+                    <div class="report-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <div class="report-info">
+                        <h4>{{ relatorio.nome }}</h4>
+                        <p>{{ relatorio.descricao|truncatechars:60 }}</p>
+                        <div class="report-meta">
+                            <span><i class="fas fa-user"></i> {{ relatorio.usuario.get_full_name }}</span>
+                            <span><i class="fas fa-calendar"></i> {{ relatorio.atualizado_em|date:"d/m/Y" }}</span>
+                        </div>
+                    </div>
+                    <div class="report-actions">
+                        <button class="btn-icon" onclick="event.stopPropagation(); editarRelatorio('{{ relatorio.id }}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-icon" onclick="event.stopPropagation(); excluirRelatorio('{{ relatorio.id }}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <i class="fas fa-chart-line"></i>
+                    <h4>Nenhum relatório salvo</h4>
+                    <p>Crie seu primeiro relatório personalizado</p>
+                    <button class="btn btn-primary" onclick="abrirModalSalvar()">
+                        <i class="fas fa-plus"></i>
+                        Criar Relatório
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Salvar Relatório -->
+<div id="modalSalvarRelatorio" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-save"></i> Salvar Relatório</h3>
+            <button class="modal-close" onclick="fecharModalSalvar()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form id="formSalvarRelatorio" class="modal-body">
+            <div class="form-group">
+                <label>Nome do Relatório</label>
+                <input type="text" id="nomeRelatorio" class="form-control" placeholder="Ex: Relatório Mensal de RH" required>
+            </div>
+            <div class="form-group">
+                <label>Descrição</label>
+                <textarea id="descricaoRelatorio" class="form-control" rows="3" placeholder="Descreva o objetivo deste relatório..."></textarea>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="publicoRelatorio">
+                    <span class="checkmark"></span>
+                    Tornar público para outros usuários
+                </label>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="fecharModalSalvar()">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Salvar Relatório
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-spinner">
+        <i class="fas fa-spinner fa-spin"></i>
+        <p>Carregando dados...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+<!-- Simple Reports JavaScript -->
+<script src="{% static 'js/reports-simple.js' %}"></script>
+{% endblock %}

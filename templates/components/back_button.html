@@ -1,0 +1,221 @@
+{% load static %}
+
+<!-- Botão de Voltar Universal -->
+<div class="back-button-container">
+    <button onclick="goBack()" class="modern-back-button group relative bg-white hover:bg-gray-50 text-gray-700 font-medium py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200 hover:border-gray-300">
+        <div class="bg-green-400 rounded-xl h-12 w-12 flex items-center justify-center absolute left-1 top-[4px] group-hover:w-[calc(100%-8px)] z-10 duration-500">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" height="25px" width="25px" class="transition-transform group-hover:-translate-x-1">
+                <path d="M224 480h640a32 32 0 1 1 0 64H224a32 32 0 0 1 0-64z" fill="#000000"></path>
+                <path d="m237.248 512 265.408 265.344a32 32 0 0 1-45.312 45.312l-288-288a32 32 0 0 1 0-45.312l288-288a32 32 0 1 1 45.312 45.312L237.248 512z" fill="#000000"></path>
+            </svg>
+        </div>
+        <span class="translate-x-2 group-hover:text-white transition-colors duration-500">VOLTAR</span>
+    </button>
+</div>
+
+<style>
+.back-button-container {
+    position: fixed;
+    top: 100px;
+    right: 20px;
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+
+.modern-back-button {
+    min-width: 120px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.modern-back-button:hover {
+    transform: translateY(-2px);
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .back-button-container {
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        top: auto;
+    }
+    
+    .modern-back-button {
+        min-width: 100px;
+        padding: 12px 16px;
+        font-size: 14px;
+    }
+    
+    .modern-back-button .bg-green-400 {
+        height: 40px;
+        width: 40px;
+    }
+    
+    .modern-back-button svg {
+        height: 20px;
+        width: 20px;
+    }
+}
+
+/* Animação de entrada */
+@keyframes slideInRight {
+    from {
+        transform: translateX(100px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.back-button-container {
+    animation: slideInRight 0.5s ease-out;
+}
+</style>
+
+<script>
+function goBack() {
+    try {
+        // Funcionalidade inteligente de voltar
+        const currentPath = window.location.pathname;
+        
+        // Mapeamento de páginas específicas para seus dashboards
+        const moduleMapping = {
+            '/admissao/': {
+                dashboard: '/admissao/',
+                parent: '/'
+            },
+            '/ponto/': {
+                dashboard: '/ponto/',
+                parent: '/'
+            },
+            '/folha/': {
+                dashboard: '/folha/',
+                parent: '/'
+            },
+            '/ferias/': {
+                dashboard: '/ferias/',
+                parent: '/'
+            },
+            '/relatorios/': {
+                dashboard: '/relatorios/',
+                parent: '/'
+            },
+            '/auth/': {
+                dashboard: '/auth/',
+                parent: '/'
+            }
+        };
+        
+        // Verifica se é uma subpágina de um módulo específico
+        for (const [module, config] of Object.entries(moduleMapping)) {
+            if (currentPath.startsWith(module)) {
+                // Se estiver em uma subpágina do módulo, volta para o dashboard do módulo
+                if (currentPath !== module) {
+                    window.location.href = config.dashboard;
+                    return;
+                }
+                // Se já estiver no dashboard do módulo, volta para o dashboard principal
+                window.location.href = config.parent;
+                return;
+            }
+        }
+        
+        // Comportamento padrão: usar histórico do navegador
+        if (window.history.length > 1 && document.referrer && document.referrer !== window.location.href) {
+            window.history.back();
+        } else {
+            // Se não há histórico, vai para o dashboard principal
+            window.location.href = '/';
+        }
+    } catch (error) {
+        console.error('Erro no botão voltar:', error);
+        // Em caso de erro, sempre volta para o dashboard principal
+        window.location.href = '/';
+    }
+}
+
+// Adiciona funcionalidade de teclado (ESC para voltar)
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+        // Verifica se não há modal ou input focado
+        const activeElement = document.activeElement;
+        const isInputFocused = activeElement && (
+            activeElement.tagName === 'INPUT' || 
+            activeElement.tagName === 'TEXTAREA' || 
+            activeElement.tagName === 'SELECT' ||
+            activeElement.contentEditable === 'true'
+        );
+        
+        const hasModal = document.querySelector('.modal:not(.hidden)') || 
+                        document.querySelector('[role="dialog"]:not(.hidden)');
+        
+        if (!isInputFocused && !hasModal) {
+            goBack();
+        }
+    }
+});
+
+// Mostra/esconde o botão baseado no scroll (suave)
+let lastScrollTop = 0;
+let scrollTimeout;
+
+window.addEventListener('scroll', function() {
+    const backButton = document.querySelector('.back-button-container');
+    if (backButton) {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        
+        // Limpa timeout anterior
+        clearTimeout(scrollTimeout);
+        
+        // Define novo timeout para suavizar a animação
+        scrollTimeout = setTimeout(() => {
+            if (scrollTop > lastScrollTop && scrollTop > 150) {
+                // Scrolling down - esconde parcialmente
+                backButton.style.transform = 'translateX(60px)';
+                backButton.style.opacity = '0.6';
+            } else {
+                // Scrolling up - mostra completamente
+                backButton.style.transform = 'translateX(0)';
+                backButton.style.opacity = '1';
+            }
+            
+            lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+        }, 100);
+    }
+}, { passive: true });
+
+// Adiciona tooltip dinâmico
+document.addEventListener('DOMContentLoaded', function() {
+    const backButton = document.querySelector('.modern-back-button');
+    if (backButton) {
+        // Adiciona título para acessibilidade
+        backButton.setAttribute('title', 'Voltar (ESC)');
+        backButton.setAttribute('aria-label', 'Voltar para a página anterior');
+        
+        // Adiciona feedback visual ao clicar
+        backButton.addEventListener('click', function() {
+            this.style.transform = 'translateY(-1px) scale(0.98)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 150);
+        });
+    }
+});
+
+// Previne múltiplos cliques rápidos
+let isNavigating = false;
+const originalGoBack = goBack;
+goBack = function() {
+    if (isNavigating) return;
+    isNavigating = true;
+    
+    setTimeout(() => {
+        isNavigating = false;
+    }, 1000);
+    
+    originalGoBack();
+};
+</script>

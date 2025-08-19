@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Novo Processo de Contratação - Sistema de RH{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admissao-form-modern.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Barra de Progresso -->
+<div class="form-progress">
+    <div class="form-progress-bar"></div>
+</div>
+
+<div class="form-container">
+    <!-- Header do Formulário -->
+    <div class="form-header">
+        <div class="form-header-content">
+            <div>
+                <h1 class="form-title">
+                    <img src="{% static 'boneco.gif' %}" alt="Novo Funcionário" style="width: 80px; height: 80px; border-radius: 12px; background: rgba(255, 255, 255, 0.2); padding: 16px; backdrop-filter: blur(10px); margin-right: 20px;">
+                    Novo Processo de Contratação
+                </h1>
+                <p class="form-subtitle">
+                    Preencha os dados do novo funcionário para iniciar o processo de admissão
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Wrapper do Formulário -->
+    <div class="form-wrapper">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <!-- Dados Pessoais -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <h2 class="form-section-title">
+                        <i class="fas fa-user"></i>
+                        Dados Pessoais
+                    </h2>
+                    <p class="form-section-description">
+                        Informações básicas e pessoais do funcionário
+                    </p>
+                </div>
+                <div class="form-section-content">
+                    <div class="form-grid">
+                        <div class="form-field form-grid-full">
+                            <label for="full_name" class="form-label required">Nome Completo</label>
+                            <input type="text" name="full_name" id="full_name" class="form-input" required
+                                   placeholder="Digite o nome completo do funcionário">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="cpf" class="form-label required">CPF</label>
+                            <input type="text" name="cpf" id="cpf" class="form-input" required
+                                   placeholder="000.000.000-00">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="pis" class="form-label">PIS</label>
+                            <input type="text" name="pis" id="pis" class="form-input"
+                                   placeholder="000.00000.00-0">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="birth_date" class="form-label required">Data de Nascimento</label>
+                            <input type="date" name="birth_date" id="birth_date" class="form-input" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="email" class="form-label required">E-mail</label>
+                            <div class="form-input-with-icon">
+                                <i class="fas fa-envelope form-input-icon"></i>
+                                <input type="email" name="email" id="email" class="form-input" required
+                                       placeholder="funcionario@empresa.com">
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="phone" class="form-label">Telefone</label>
+                            <div class="form-input-with-icon">
+                                <i class="fas fa-phone form-input-icon"></i>
+                                <input type="tel" name="phone" id="phone" class="form-input"
+                                       placeholder="(00) 00000-0000">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dados Profissionais -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <h2 class="form-section-title">
+                        <i class="fas fa-briefcase"></i>
+                        Dados Profissionais
+                    </h2>
+                    <p class="form-section-description">
+                        Informações sobre cargo, departamento e remuneração
+                    </p>
+                </div>
+                <div class="form-section-content">
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="hire_date" class="form-label required">Data de Admissão</label>
+                            <input type="date" name="hire_date" id="hire_date" class="form-input" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="base_salary" class="form-label required">Salário Base</label>
+                            <div class="form-input-with-icon">
+                                <i class="fas fa-dollar-sign form-input-icon"></i>
+                                <input type="number" name="base_salary" id="base_salary" class="form-input" required
+                                       step="0.01" min="0" placeholder="0,00">
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="department" class="form-label required">Departamento</label>
+                            <select name="department" id="department" class="form-select" required>
+                                <option value="">Selecione o departamento...</option>
+                                <option value="RH">Recursos Humanos</option>
+                                <option value="TI">Tecnologia da Informação</option>
+                                <option value="Financeiro">Financeiro</option>
+                                <option value="Comercial">Comercial</option>
+                                <option value="Operacional">Operacional</option>
+                                <option value="Administrativo">Administrativo</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="position" class="form-label required">Cargo</label>
+                            <input type="text" name="position" id="position" class="form-input" required
+                                   placeholder="Ex: Analista, Desenvolvedor, Gerente...">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="work_schedule" class="form-label">Jornada de Trabalho</label>
+                            <select name="work_schedule" id="work_schedule" class="form-select">
+                                <option value="8h">8 horas diárias</option>
+                                <option value="6h">6 horas diárias</option>
+                                <option value="4h">4 horas diárias</option>
+                                <option value="44h">44 horas semanais</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Endereço -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <h2 class="form-section-title">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Endereço Residencial
+                    </h2>
+                    <p class="form-section-description">
+                        Endereço completo para correspondências e documentos
+                    </p>
+                </div>
+                <div class="form-section-content">
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="address_zip_code" class="form-label">CEP</label>
+                            <input type="text" name="address_zip_code" id="address_zip_code" class="form-input"
+                                   placeholder="00000-000">
+                            <i class="form-tooltip fas fa-info-circle" data-tooltip="O CEP preencherá automaticamente os outros campos"></i>
+                        </div>
+
+                        <div class="form-field form-grid-full">
+                            <label for="address_street" class="form-label">Rua/Avenida</label>
+                            <input type="text" name="address_street" id="address_street" class="form-input"
+                                   placeholder="Nome da rua ou avenida">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="address_number" class="form-label">Número</label>
+                            <input type="text" name="address_number" id="address_number" class="form-input"
+                                   placeholder="123">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="address_complement" class="form-label">Complemento</label>
+                            <input type="text" name="address_complement" id="address_complement" class="form-input"
+                                   placeholder="Apto, Bloco, etc.">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="address_neighborhood" class="form-label">Bairro</label>
+                            <input type="text" name="address_neighborhood" id="address_neighborhood" class="form-input"
+                                   placeholder="Nome do bairro">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="address_city" class="form-label">Cidade</label>
+                            <input type="text" name="address_city" id="address_city" class="form-input"
+                                   placeholder="Nome da cidade">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="address_state" class="form-label">Estado</label>
+                            <select name="address_state" id="address_state" class="form-select">
+                                <option value="">Selecione o estado...</option>
+                                <option value="AC">Acre</option>
+                                <option value="AL">Alagoas</option>
+                                <option value="AP">Amapá</option>
+                                <option value="AM">Amazonas</option>
+                                <option value="BA">Bahia</option>
+                                <option value="CE">Ceará</option>
+                                <option value="DF">Distrito Federal</option>
+                                <option value="ES">Espírito Santo</option>
+                                <option value="GO">Goiás</option>
+                                <option value="MA">Maranhão</option>
+                                <option value="MT">Mato Grosso</option>
+                                <option value="MS">Mato Grosso do Sul</option>
+                                <option value="MG">Minas Gerais</option>
+                                <option value="PA">Pará</option>
+                                <option value="PB">Paraíba</option>
+                                <option value="PR">Paraná</option>
+                                <option value="PE">Pernambuco</option>
+                                <option value="PI">Piauí</option>
+                                <option value="RJ">Rio de Janeiro</option>
+                                <option value="RN">Rio Grande do Norte</option>
+                                <option value="RS">Rio Grande do Sul</option>
+                                <option value="RO">Rondônia</option>
+                                <option value="RR">Roraima</option>
+                                <option value="SC">Santa Catarina</option>
+                                <option value="SP">São Paulo</option>
+                                <option value="SE">Sergipe</option>
+                                <option value="TO">Tocantins</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dados Bancários -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <h2 class="form-section-title">
+                        <i class="fas fa-university"></i>
+                        Dados Bancários
+                    </h2>
+                    <p class="form-section-description">
+                        Informações bancárias para pagamento do salário
+                    </p>
+                </div>
+                <div class="form-section-content">
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="bank_code" class="form-label">Banco</label>
+                            <select name="bank_code" id="bank_code" class="form-select">
+                                <option value="">Selecione o banco...</option>
+                                <option value="001">001 - Banco do Brasil</option>
+                                <option value="104">104 - Caixa Econômica Federal</option>
+                                <option value="237">237 - Bradesco</option>
+                                <option value="341">341 - Itaú</option>
+                                <option value="033">033 - Santander</option>
+                                <option value="260">260 - Nu Pagamentos</option>
+                                <option value="077">077 - Banco Inter</option>
+                                <option value="212">212 - Banco Original</option>
+                                <option value="290">290 - PagSeguro</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="agency" class="form-label">Agência</label>
+                            <input type="text" name="agency" id="agency" class="form-input"
+                                   placeholder="0000">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="account" class="form-label">Conta</label>
+                            <input type="text" name="account" id="account" class="form-input"
+                                   placeholder="00000-0">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="account_type" class="form-label">Tipo de Conta</label>
+                            <select name="account_type" id="account_type" class="form-select">
+                                <option value="">Selecione o tipo...</option>
+                                <option value="corrente">Conta Corrente</option>
+                                <option value="poupanca">Conta Poupança</option>
+                                <option value="salario">Conta Salário</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Observações -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <h2 class="form-section-title">
+                        <i class="fas fa-sticky-note"></i>
+                        Observações Adicionais
+                    </h2>
+                    <p class="form-section-description">
+                        Informações complementares sobre o funcionário ou processo
+                    </p>
+                </div>
+                <div class="form-section-content">
+                    <div class="form-field">
+                        <label for="notes" class="form-label">Observações</label>
+                        <textarea name="notes" id="notes" class="form-textarea"
+                                  placeholder="Digite aqui informações adicionais sobre o funcionário, requisitos especiais, observações sobre o processo de admissão, etc."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="form-actions">
+                <a href="{% url 'admissao:dashboard' %}" class="form-btn form-btn-cancel">
+                    <i class="fas fa-times"></i>
+                    Cancelar
+                </a>
+                <button type="submit" class="form-btn form-btn-submit">
+                    <i class="fas fa-save"></i>
+                    Criar Processo
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/admissao-form-modern.js' %}"></script>
+{% endblock %}

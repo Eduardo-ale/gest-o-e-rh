@@ -1,0 +1,397 @@
+/* NOVA TABELA DE FÉRIAS - CRIADA DO ZERO */
+
+/* Reset completo */
+.new-vacation-table * {
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Container principal */
+.new-vacation-table {
+    background: white !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+    overflow: hidden !important;
+    margin: 2rem auto !important;
+    max-width: 1200px !important;
+    border: 1px solid #e5e7eb !important;
+}
+
+/* Tabela */
+.vacation-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+/* Cabeçalho */
+.vacation-table thead {
+    background: #f8fafc !important;
+    border-bottom: 2px solid #e5e7eb !important;
+}
+
+.vacation-table thead th {
+    padding: 16px 12px !important;
+    text-align: left !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    color: #374151 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    border-right: 1px solid #e5e7eb !important;
+    vertical-align: middle !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.vacation-table thead th:last-child {
+    border-right: none !important;
+}
+
+/* Larguras das colunas - FIXAS */
+.vacation-table .col-employee { width: 280px !important; min-width: 280px !important; max-width: 280px !important; }
+.vacation-table .col-period { width: 200px !important; min-width: 200px !important; max-width: 200px !important; }
+.vacation-table .col-days { width: 80px !important; min-width: 80px !important; max-width: 80px !important; text-align: center !important; }
+.vacation-table .col-type { width: 100px !important; min-width: 100px !important; max-width: 100px !important; text-align: center !important; }
+.vacation-table .col-status { width: 120px !important; min-width: 120px !important; max-width: 120px !important; text-align: center !important; }
+.vacation-table .col-requested { width: 140px !important; min-width: 140px !important; max-width: 140px !important; text-align: center !important; }
+.vacation-table .col-actions { width: 100px !important; min-width: 100px !important; max-width: 100px !important; text-align: center !important; }
+
+/* Corpo da tabela */
+.vacation-table tbody tr {
+    border-bottom: 1px solid #f3f4f6 !important;
+    transition: background-color 0.2s ease !important;
+}
+
+.vacation-table tbody tr:hover {
+    background: #f9fafb !important;
+}
+
+.vacation-table tbody tr:last-child {
+    border-bottom: none !important;
+}
+
+.vacation-table tbody td {
+    padding: 16px 12px !important;
+    vertical-align: middle !important;
+    border-right: 1px solid #f3f4f6 !important;
+    font-size: 14px !important;
+    color: #111827 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.vacation-table tbody td:last-child {
+    border-right: none !important;
+}
+
+/* Componente do funcionário */
+.employee-cell {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+}
+
+.employee-avatar {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: white !important;
+    font-weight: 600 !important;
+    font-size: 16px !important;
+    flex-shrink: 0 !important;
+}
+
+.employee-info {
+    flex: 1 !important;
+    min-width: 0 !important;
+}
+
+.employee-name {
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    color: #111827 !important;
+    line-height: 1.4 !important;
+    margin-bottom: 2px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.employee-code {
+    font-size: 12px !important;
+    color: #6b7280 !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+/* Período */
+.period-cell {
+    font-size: 14px !important;
+    color: #111827 !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+/* Dias */
+.days-cell {
+    text-align: center !important;
+}
+
+.days-number {
+    display: block !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    color: #3b82f6 !important;
+    line-height: 1 !important;
+    margin-bottom: 2px !important;
+}
+
+.days-label {
+    font-size: 11px !important;
+    color: #6b7280 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    font-weight: 500 !important;
+}
+
+/* Tipo */
+.type-cell {
+    text-align: center !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #374151 !important;
+    text-transform: capitalize !important;
+}
+
+/* Status */
+.status-cell {
+    text-align: center !important;
+}
+
+.status-badge {
+    display: inline-block !important;
+    padding: 6px 12px !important;
+    border-radius: 20px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    white-space: nowrap !important;
+}
+
+.status-aprovada {
+    background: #dcfce7 !important;
+    color: #166534 !important;
+}
+
+.status-pendente {
+    background: #fef3c7 !important;
+    color: #92400e !important;
+}
+
+.status-rejeitada {
+    background: #fee2e2 !important;
+    color: #991b1b !important;
+}
+
+.status-em_andamento {
+    background: #dbeafe !important;
+    color: #1e40af !important;
+}
+
+/* Data solicitada */
+.requested-cell {
+    text-align: center !important;
+}
+
+.requested-date {
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #111827 !important;
+    line-height: 1.3 !important;
+    margin-bottom: 2px !important;
+}
+
+.requested-time {
+    font-size: 11px !important;
+    color: #6b7280 !important;
+    font-weight: 400 !important;
+}
+
+/* Ações */
+.actions-cell {
+    text-align: center !important;
+}
+
+.action-buttons {
+    display: flex !important;
+    justify-content: center !important;
+    gap: 4px !important;
+}
+
+.action-btn {
+    width: 28px !important;
+    height: 28px !important;
+    border: none !important;
+    border-radius: 6px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    font-size: 12px !important;
+}
+
+.action-btn:hover {
+    transform: scale(1.1) !important;
+}
+
+.btn-view {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+}
+
+.btn-view:hover {
+    background: #bfdbfe !important;
+}
+
+.btn-approve {
+    background: #dcfce7 !important;
+    color: #166534 !important;
+}
+
+.btn-approve:hover {
+    background: #bbf7d0 !important;
+}
+
+.btn-reject {
+    background: #fee2e2 !important;
+    color: #991b1b !important;
+}
+
+.btn-reject:hover {
+    background: #fecaca !important;
+}
+
+/* Estado vazio */
+.empty-state {
+    text-align: center !important;
+    padding: 60px 20px !important;
+    color: #6b7280 !important;
+}
+
+.empty-icon {
+    font-size: 48px !important;
+    color: #d1d5db !important;
+    margin-bottom: 16px !important;
+}
+
+.empty-title {
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    color: #374151 !important;
+    margin-bottom: 8px !important;
+}
+
+.empty-message {
+    font-size: 14px !important;
+    color: #6b7280 !important;
+    margin-bottom: 24px !important;
+    line-height: 1.5 !important;
+}
+
+/* Responsividade */
+@media (max-width: 1024px) {
+    .new-vacation-table {
+        margin: 1rem !important;
+        overflow-x: auto !important;
+    }
+    
+    .vacation-table {
+        min-width: 1020px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .vacation-table thead th,
+    .vacation-table tbody td {
+        padding: 12px 8px !important;
+        font-size: 12px !important;
+    }
+    
+    .employee-avatar {
+        width: 32px !important;
+        height: 32px !important;
+        font-size: 14px !important;
+    }
+    
+    .employee-name {
+        font-size: 13px !important;
+    }
+    
+    .employee-code {
+        font-size: 11px !important;
+    }
+    
+    .days-number {
+        font-size: 16px !important;
+    }
+    
+    .action-btn {
+        width: 24px !important;
+        height: 24px !important;
+        font-size: 10px !important;
+    }
+}
+
+/* Força aplicação dos estilos */
+.new-vacation-table .vacation-table,
+.new-vacation-table .vacation-table * {
+    box-sizing: border-box !important;
+}
+
+/* Remove qualquer interferência externa */
+.new-vacation-table {
+    all: initial !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+.new-vacation-table * {
+    all: unset !important;
+    display: revert !important;
+    box-sizing: border-box !important;
+}
+
+.new-vacation-table table {
+    display: table !important;
+}
+
+.new-vacation-table thead {
+    display: table-header-group !important;
+}
+
+.new-vacation-table tbody {
+    display: table-row-group !important;
+}
+
+.new-vacation-table tr {
+    display: table-row !important;
+}
+
+.new-vacation-table th,
+.new-vacation-table td {
+    display: table-cell !important;
+}

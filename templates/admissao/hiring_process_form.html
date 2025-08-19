@@ -1,0 +1,425 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Novo Processo de Contratação - Sistema de RH{% endblock %}
+
+{% block page_header %}
+<div class="bg-white shadow">
+    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <div class="md:flex md:items-center md:justify-between">
+            <div class="flex-1 min-w-0">
+                <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                    <i class="fas fa-user-plus text-green-600 mr-3"></i>
+                    Novo Processo de Contratação
+                </h2>
+                <p class="mt-1 text-sm text-gray-500">
+                    Preencha os dados do novo funcionário para iniciar o processo de admissão
+                </p>
+            </div>
+            <div class="mt-4 flex md:mt-0 md:ml-4">
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-6 sm:px-6 lg:px-8">
+    <form method="post" class="space-y-8">
+        {% csrf_token %}
+
+        <!-- Dados Pessoais -->
+        <div class="bg-white shadow px-4 py-5 sm:rounded-lg sm:p-6">
+            <div class="md:grid md:grid-cols-3 md:gap-6">
+                <div class="md:col-span-1">
+                    <h3 class="text-lg font-medium leading-6 text-gray-900">
+                        <i class="fas fa-user mr-2 text-blue-600"></i>
+                        Dados Pessoais
+                    </h3>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Informações básicas do funcionário
+                    </p>
+                </div>
+                <div class="mt-5 md:mt-0 md:col-span-2">
+                    <div class="grid grid-cols-6 gap-6">
+                        <div class="col-span-6">
+                            <label for="full_name" class="block text-sm font-medium text-gray-700">Nome Completo
+                                *</label>
+                            <input type="text" name="full_name" id="full_name" required
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="cpf" class="block text-sm font-medium text-gray-700">CPF *</label>
+                            <input type="text" name="cpf" id="cpf" required placeholder="000.000.000-00"
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="pis" class="block text-sm font-medium text-gray-700">PIS</label>
+                            <input type="text" name="pis" id="pis" placeholder="000.00000.00-0"
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="birth_date" class="block text-sm font-medium text-gray-700">Data de Nascimento
+                                *</label>
+                            <input type="date" name="birth_date" id="birth_date" required
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="email" class="block text-sm font-medium text-gray-700">E-mail *</label>
+                            <input type="email" name="email" id="email" required
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="phone" class="block text-sm font-medium text-gray-700">Telefone</label>
+                            <input type="tel" name="phone" id="phone" placeholder="(00) 00000-0000"
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dados Profissionais -->
+        <div class="bg-white shadow px-4 py-5 sm:rounded-lg sm:p-6">
+            <div class="md:grid md:grid-cols-3 md:gap-6">
+                <div class="md:col-span-1">
+                    <h3 class="text-lg font-medium leading-6 text-gray-900">
+                        <i class="fas fa-briefcase mr-2 text-green-600"></i>
+                        Dados Profissionais
+                    </h3>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Informações sobre o cargo e departamento
+                    </p>
+                </div>
+                <div class="mt-5 md:mt-0 md:col-span-2">
+                    <div class="grid grid-cols-6 gap-6">
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="hire_date" class="block text-sm font-medium text-gray-700">Data de Admissão
+                                *</label>
+                            <input type="date" name="hire_date" id="hire_date" required
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="base_salary" class="block text-sm font-medium text-gray-700">Salário Base
+                                *</label>
+                            <div class="mt-1 relative rounded-md shadow-sm">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <span class="text-gray-500 sm:text-sm">R$</span>
+                                </div>
+                                <input type="number" name="base_salary" id="base_salary" required step="0.01" min="0"
+                                    class="focus:ring-green-500 focus:border-green-500 block w-full pl-10 sm:text-sm border-gray-300 rounded-md">
+                            </div>
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="department" class="block text-sm font-medium text-gray-700">Departamento
+                                *</label>
+                            <select name="department" id="department" required
+                                class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm">
+                                <option value="">Selecione...</option>
+                                <option value="RH">Recursos Humanos</option>
+                                <option value="TI">Tecnologia da Informação</option>
+                                <option value="Financeiro">Financeiro</option>
+                                <option value="Comercial">Comercial</option>
+                                <option value="Operacional">Operacional</option>
+                                <option value="Administrativo">Administrativo</option>
+                            </select>
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="position" class="block text-sm font-medium text-gray-700">Cargo *</label>
+                            <input type="text" name="position" id="position" required
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="work_schedule" class="block text-sm font-medium text-gray-700">Jornada de
+                                Trabalho</label>
+                            <select name="work_schedule" id="work_schedule"
+                                class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm">
+                                <option value="8h">8 horas diárias</option>
+                                <option value="6h">6 horas diárias</option>
+                                <option value="4h">4 horas diárias</option>
+                                <option value="44h">44 horas semanais</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Endereço -->
+        <div class="bg-white shadow px-4 py-5 sm:rounded-lg sm:p-6">
+            <div class="md:grid md:grid-cols-3 md:gap-6">
+                <div class="md:col-span-1">
+                    <h3 class="text-lg font-medium leading-6 text-gray-900">
+                        <i class="fas fa-map-marker-alt mr-2 text-red-600"></i>
+                        Endereço
+                    </h3>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Endereço residencial do funcionário
+                    </p>
+                </div>
+                <div class="mt-5 md:mt-0 md:col-span-2">
+                    <div class="grid grid-cols-6 gap-6">
+                        <div class="col-span-6 sm:col-span-4">
+                            <label for="address_street"
+                                class="block text-sm font-medium text-gray-700">Rua/Avenida</label>
+                            <input type="text" name="address_street" id="address_street"
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-2">
+                            <label for="address_number" class="block text-sm font-medium text-gray-700">Número</label>
+                            <input type="text" name="address_number" id="address_number"
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="address_complement"
+                                class="block text-sm font-medium text-gray-700">Complemento</label>
+                            <input type="text" name="address_complement" id="address_complement"
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="address_neighborhood"
+                                class="block text-sm font-medium text-gray-700">Bairro</label>
+                            <input type="text" name="address_neighborhood" id="address_neighborhood"
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="address_city" class="block text-sm font-medium text-gray-700">Cidade</label>
+                            <input type="text" name="address_city" id="address_city"
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-2">
+                            <label for="address_state" class="block text-sm font-medium text-gray-700">Estado</label>
+                            <select name="address_state" id="address_state"
+                                class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm">
+                                <option value="">Selecione...</option>
+                                <option value="AC">Acre</option>
+                                <option value="AL">Alagoas</option>
+                                <option value="AP">Amapá</option>
+                                <option value="AM">Amazonas</option>
+                                <option value="BA">Bahia</option>
+                                <option value="CE">Ceará</option>
+                                <option value="DF">Distrito Federal</option>
+                                <option value="ES">Espírito Santo</option>
+                                <option value="GO">Goiás</option>
+                                <option value="MA">Maranhão</option>
+                                <option value="MT">Mato Grosso</option>
+                                <option value="MS">Mato Grosso do Sul</option>
+                                <option value="MG">Minas Gerais</option>
+                                <option value="PA">Pará</option>
+                                <option value="PB">Paraíba</option>
+                                <option value="PR">Paraná</option>
+                                <option value="PE">Pernambuco</option>
+                                <option value="PI">Piauí</option>
+                                <option value="RJ">Rio de Janeiro</option>
+                                <option value="RN">Rio Grande do Norte</option>
+                                <option value="RS">Rio Grande do Sul</option>
+                                <option value="RO">Rondônia</option>
+                                <option value="RR">Roraima</option>
+                                <option value="SC">Santa Catarina</option>
+                                <option value="SP">São Paulo</option>
+                                <option value="SE">Sergipe</option>
+                                <option value="TO">Tocantins</option>
+                            </select>
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-1">
+                            <label for="address_zip_code" class="block text-sm font-medium text-gray-700">CEP</label>
+                            <input type="text" name="address_zip_code" id="address_zip_code" placeholder="00000-000"
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dados Bancários -->
+        <div class="bg-white shadow px-4 py-5 sm:rounded-lg sm:p-6">
+            <div class="md:grid md:grid-cols-3 md:gap-6">
+                <div class="md:col-span-1">
+                    <h3 class="text-lg font-medium leading-6 text-gray-900">
+                        <i class="fas fa-university mr-2 text-blue-600"></i>
+                        Dados Bancários
+                    </h3>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Informações para pagamento do salário
+                    </p>
+                </div>
+                <div class="mt-5 md:mt-0 md:col-span-2">
+                    <div class="grid grid-cols-6 gap-6">
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="bank_code" class="block text-sm font-medium text-gray-700">Banco</label>
+                            <select name="bank_code" id="bank_code"
+                                class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm">
+                                <option value="">Selecione...</option>
+                                <option value="001">001 - Banco do Brasil</option>
+                                <option value="104">104 - Caixa Econômica Federal</option>
+                                <option value="237">237 - Bradesco</option>
+                                <option value="341">341 - Itaú</option>
+                                <option value="033">033 - Santander</option>
+                                <option value="260">260 - Nu Pagamentos</option>
+                                <option value="077">077 - Banco Inter</option>
+                            </select>
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="agency" class="block text-sm font-medium text-gray-700">Agência</label>
+                            <input type="text" name="agency" id="agency" placeholder="0000"
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="account" class="block text-sm font-medium text-gray-700">Conta</label>
+                            <input type="text" name="account" id="account" placeholder="00000-0"
+                                class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <label for="account_type" class="block text-sm font-medium text-gray-700">Tipo de
+                                Conta</label>
+                            <select name="account_type" id="account_type"
+                                class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm">
+                                <option value="">Selecione...</option>
+                                <option value="corrente">Conta Corrente</option>
+                                <option value="poupanca">Conta Poupança</option>
+                                <option value="salario">Conta Salário</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Observações -->
+        <div class="bg-white shadow px-4 py-5 sm:rounded-lg sm:p-6">
+            <div class="md:grid md:grid-cols-3 md:gap-6">
+                <div class="md:col-span-1">
+                    <h3 class="text-lg font-medium leading-6 text-gray-900">
+                        <i class="fas fa-sticky-note mr-2 text-yellow-600"></i>
+                        Observações
+                    </h3>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Informações adicionais sobre o processo
+                    </p>
+                </div>
+                <div class="mt-5 md:mt-0 md:col-span-2">
+                    <div>
+                        <label for="notes" class="block text-sm font-medium text-gray-700">Observações</label>
+                        <textarea name="notes" id="notes" rows="4"
+                            placeholder="Informações adicionais sobre o funcionário ou processo..."
+                            class="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botões de Ação -->
+        <div class="flex justify-end space-x-3">
+            <a href="{% url 'admissao:dashboard' %}"
+                class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded inline-flex items-center">
+                <i class="fas fa-times mr-2"></i>
+                Cancelar
+            </a>
+            <button type="submit"
+                class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded inline-flex items-center">
+                <i class="fas fa-save mr-2"></i>
+                Criar Processo
+            </button>
+        </div>
+    </form>
+</div>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Máscaras para campos
+        const cpfField = document.getElementById('cpf');
+        const pisField = document.getElementById('pis');
+        const phoneField = document.getElementById('phone');
+        const cepField = document.getElementById('address_zip_code');
+
+        // Máscara CPF
+        if (cpfField) {
+            cpfField.addEventListener('input', function (e) {
+                let value = e.target.value.replace(/\D/g, '');
+                value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                e.target.value = value;
+            });
+        }
+
+        // Máscara PIS
+        if (pisField) {
+            pisField.addEventListener('input', function (e) {
+                let value = e.target.value.replace(/\D/g, '');
+                value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                value = value.replace(/(\d{5})(\d)/, '$1.$2');
+                value = value.replace(/(\d{2})(\d{1})$/, '$1-$2');
+                e.target.value = value;
+            });
+        }
+
+        // Máscara Telefone
+        if (phoneField) {
+            phoneField.addEventListener('input', function (e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length <= 10) {
+                    value = value.replace(/(\d{2})(\d)/, '($1) $2');
+                    value = value.replace(/(\d{4})(\d)/, '$1-$2');
+                } else {
+                    value = value.replace(/(\d{2})(\d)/, '($1) $2');
+                    value = value.replace(/(\d{5})(\d)/, '$1-$2');
+                }
+                e.target.value = value;
+            });
+        }
+
+        // Máscara CEP
+        if (cepField) {
+            cepField.addEventListener('input', function (e) {
+                let value = e.target.value.replace(/\D/g, '');
+                value = value.replace(/(\d{5})(\d)/, '$1-$2');
+                e.target.value = value;
+            });
+        }
+
+        // Validação do formulário
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                const requiredFields = form.querySelectorAll('[required]');
+                let isValid = true;
+
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        field.classList.add('border-red-500');
+                        isValid = false;
+                    } else {
+                        field.classList.remove('border-red-500');
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+                    alert('Por favor, preencha todos os campos obrigatórios.');
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

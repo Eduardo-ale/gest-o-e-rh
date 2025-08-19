@@ -1,0 +1,580 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Gerencial - RH{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css" rel="stylesheet">
+<style>
+    .card-indicador {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .card-indicador:hover {
+        transform: translateY(-5px);
+    }
+    
+    .valor-indicador {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin: 0.5rem 0;
+    }
+    
+    .variacao-positiva {
+        color: #10b981;
+    }
+    
+    .variacao-negativa {
+        color: #ef4444;
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 400px;
+        margin: 1rem 0;
+    }
+    
+    .filtros-container {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+    }
+    
+    .btn-export {
+        background: #059669;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        margin: 0.25rem;
+        cursor: pointer;
+    }
+    
+    .btn-export:hover {
+        background: #047857;
+    }
+    
+    .status-excelente { color: #10b981; }
+    .status-bom { color: #3b82f6; }
+    .status-atencao { color: #f59e0b; }
+    .status-critico { color: #ef4444; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <!-- Cabeçalho -->
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-gray-800">Dashboard Gerencial</h1>
+        <div class="flex space-x-2">
+            <button onclick="exportarRelatorio('excel')" class="btn-export">
+                📊 Exportar Excel
+            </button>
+            <button onclick="exportarRelatorio('pdf')" class="btn-export">
+                📄 Exportar PDF
+            </button>
+        </div>
+    </div>
+    
+    <!-- Filtros -->
+    <div class="filtros-container">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Data Início</label>
+                <input type="date" id="dataInicio" class="w-full p-2 border rounded-md" 
+                       value="{{ dados_dashboard.periodo_atual.inicio|date:'Y-m-d' }}">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Data Fim</label>
+                <input type="date" id="dataFim" class="w-full p-2 border rounded-md"
+                       value="{{ dados_dashboard.periodo_atual.fim|date:'Y-m-d' }}">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Departamento</label>
+                <select id="departamento" class="w-full p-2 border rounded-md">
+                    <option value="">Todos</option>
+                    {% for dept in departamentos %}
+                    <option value="{{ dept }}">{{ dept }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button onclick="atualizarDashboard()" 
+                        class="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700">
+                    🔄 Atualizar
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Cards de Indicadores -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Absenteísmo -->
+        <div class="card-indicador">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h3 class="text-lg font-semibold opacity-90">Absenteísmo</h3>
+                    <div class="valor-indicador" id="valor-absenteismo">
+                        {{ dados_dashboard.periodo_atual.indicadores.absenteismo.percentual }}%
+                    </div>
+                    <div class="text-sm opacity-75">
+                        {% if dados_dashboard.variacoes.absenteismo > 0 %}
+                        <span class="variacao-negativa">↑ {{ dados_dashboard.variacoes.absenteismo }}%</span>
+                        {% else %}
+                        <span class="variacao-positiva">↓ {{ dados_dashboard.variacoes.absenteismo|floatformat:1 }}%</span>
+                        {% endif %}
+                        vs mês anterior
+                    </div>
+                </div>
+                <div class="text-3xl opacity-60">📊</div>
+            </div>
+        </div>
+        
+        <!-- Turnover -->
+        <div class="card-indicador">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h3 class="text-lg font-semibold opacity-90">Turnover</h3>
+                    <div class="valor-indicador" id="valor-turnover">
+                        {{ dados_dashboard.periodo_atual.indicadores.turnover.percentual }}%
+                    </div>
+                    <div class="text-sm opacity-75">
+                        {% if dados_dashboard.variacoes.turnover > 0 %}
+                        <span class="variacao-negativa">↑ {{ dados_dashboard.variacoes.turnover }}%</span>
+                        {% else %}
+                        <span class="variacao-positiva">↓ {{ dados_dashboard.variacoes.turnover|floatformat:1 }}%</span>
+                        {% endif %}
+                        vs mês anterior
+                    </div>
+                </div>
+                <div class="text-3xl opacity-60">🔄</div>
+            </div>
+        </div>
+        
+        <!-- Produtividade -->
+        <div class="card-indicador">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h3 class="text-lg font-semibold opacity-90">Produtividade</h3>
+                    <div class="valor-indicador" id="valor-produtividade">
+                        {{ dados_dashboard.periodo_atual.indicadores.produtividade.produtividade_media }}h
+                    </div>
+                    <div class="text-sm opacity-75">
+                        Média por funcionário
+                    </div>
+                </div>
+                <div class="text-3xl opacity-60">⚡</div>
+            </div>
+        </div>
+        
+        <!-- Custo da Folha -->
+        <div class="card-indicador">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h3 class="text-lg font-semibold opacity-90">Custo da Folha</h3>
+                    <div class="valor-indicador" id="valor-custo">
+                        R$ {{ dados_dashboard.periodo_atual.indicadores.custo_folha.custo_total_bruto|floatformat:0 }}
+                    </div>
+                    <div class="text-sm opacity-75">
+                        Total bruto mensal
+                    </div>
+                </div>
+                <div class="text-3xl opacity-60">💰</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Gráficos -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Gráfico de Tendência -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h3 class="text-xl font-semibold mb-4">Tendência dos Indicadores</h3>
+            <div class="chart-container">
+                <canvas id="graficoTendencia"></canvas>
+            </div>
+        </div>
+        
+        <!-- Gráfico Comparativo -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h3 class="text-xl font-semibold mb-4">Comparativo por Departamento</h3>
+            <div class="chart-container">
+                <canvas id="graficoComparativo"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Detalhes dos Indicadores -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Detalhes Absenteísmo -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h3 class="text-xl font-semibold mb-4">Detalhes do Absenteísmo</h3>
+            <div id="detalhes-absenteismo">
+                <div class="space-y-2">
+                    <div class="flex justify-between">
+                        <span>Horas Perdidas:</span>
+                        <span class="font-semibold">{{ dados_dashboard.periodo_atual.indicadores.absenteismo.horas_perdidas }}h</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Funcionários Ativos:</span>
+                        <span class="font-semibold">{{ dados_dashboard.periodo_atual.indicadores.absenteismo.funcionarios_ativos }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Dias Úteis:</span>
+                        <span class="font-semibold">{{ dados_dashboard.periodo_atual.indicadores.absenteismo.dias_uteis }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Detalhes Turnover -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h3 class="text-xl font-semibold mb-4">Detalhes do Turnover</h3>
+            <div id="detalhes-turnover">
+                <div class="space-y-2">
+                    <div class="flex justify-between">
+                        <span>Admissões:</span>
+                        <span class="font-semibold">{{ dados_dashboard.periodo_atual.indicadores.turnover.admissoes }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Demissões:</span>
+                        <span class="font-semibold">{{ dados_dashboard.periodo_atual.indicadores.turnover.demissoes }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Funcionários Médio:</span>
+                        <span class="font-semibold">{{ dados_dashboard.periodo_atual.indicadores.turnover.funcionarios_medio|floatformat:0 }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Relatórios Salvos -->
+    <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
+        <h3 class="text-xl font-semibold mb-4">Relatórios Salvos</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {% for relatorio in relatorios_salvos %}
+            <div class="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
+                 onclick="carregarRelatorio('{{ relatorio.id }}')">
+                <h4 class="font-semibold">{{ relatorio.nome }}</h4>
+                <p class="text-sm text-gray-600">{{ relatorio.descricao|truncatechars:50 }}</p>
+                <p class="text-xs text-gray-500 mt-2">
+                    Por {{ relatorio.usuario.get_full_name }} - {{ relatorio.atualizado_em|date:"d/m/Y" }}
+                </p>
+            </div>
+            {% empty %}
+            <p class="text-gray-500 col-span-3">Nenhum relatório salvo encontrado.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Salvar Relatório -->
+<div id="modalSalvarRelatorio" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 class="text-lg font-semibold mb-4">Salvar Relatório</h3>
+            <form id="formSalvarRelatorio">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nome</label>
+                    <input type="text" id="nomeRelatorio" class="w-full p-2 border rounded-md" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
+                    <textarea id="descricaoRelatorio" class="w-full p-2 border rounded-md" rows="3"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="flex items-center">
+                        <input type="checkbox" id="publicoRelatorio" class="mr-2">
+                        <span class="text-sm">Tornar público para outros usuários</span>
+                    </label>
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="fecharModalSalvar()" 
+                            class="px-4 py-2 text-gray-600 border rounded-md hover:bg-gray-50">
+                        Cancelar
+                    </button>
+                    <button type="submit" 
+                            class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                        Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+let graficoTendencia, graficoComparativo;
+
+// Inicializar gráficos
+document.addEventListener('DOMContentLoaded', function() {
+    inicializarGraficos();
+});
+
+function inicializarGraficos() {
+    // Gráfico de Tendência
+    const ctxTendencia = document.getElementById('graficoTendencia').getContext('2d');
+    graficoTendencia = new Chart(ctxTendencia, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+            datasets: [{
+                label: 'Absenteísmo',
+                data: [3.2, 2.8, 3.5, 2.9, 3.1, {{ dados_dashboard.periodo_atual.indicadores.absenteismo.percentual }}],
+                borderColor: 'rgb(239, 68, 68)',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                tension: 0.4
+            }, {
+                label: 'Turnover',
+                data: [4.1, 3.8, 4.2, 3.5, 3.9, {{ dados_dashboard.periodo_atual.indicadores.turnover.percentual }}],
+                borderColor: 'rgb(59, 130, 246)',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Percentual (%)'
+                    }
+                }
+            }
+        }
+    });
+    
+    // Gráfico Comparativo (placeholder - será atualizado via AJAX)
+    const ctxComparativo = document.getElementById('graficoComparativo').getContext('2d');
+    graficoComparativo = new Chart(ctxComparativo, {
+        type: 'bar',
+        data: {
+            labels: ['Vendas', 'TI', 'RH', 'Financeiro'],
+            datasets: [{
+                label: 'Absenteísmo (%)',
+                data: [2.5, 1.8, 3.2, 2.1],
+                backgroundColor: 'rgba(239, 68, 68, 0.8)'
+            }, {
+                label: 'Turnover (%)',
+                data: [3.8, 2.2, 4.1, 2.9],
+                backgroundColor: 'rgba(59, 130, 246, 0.8)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Percentual (%)'
+                    }
+                }
+            }
+        }
+    });
+}
+
+function atualizarDashboard() {
+    const dataInicio = document.getElementById('dataInicio').value;
+    const dataFim = document.getElementById('dataFim').value;
+    const departamento = document.getElementById('departamento').value;
+    
+    const params = new URLSearchParams({
+        data_inicio: dataInicio,
+        data_fim: dataFim,
+        indicadores: ['absenteismo', 'turnover', 'produtividade', 'custo_folha']
+    });
+    
+    if (departamento) {
+        params.append('departamento', departamento);
+    }
+    
+    fetch(`/relatorios/api/indicadores/?${params}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                atualizarCards(data.data);
+                atualizarDetalhes(data.data);
+            } else {
+                alert('Erro ao carregar dados: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+            alert('Erro ao carregar dados');
+        });
+}
+
+function atualizarCards(dados) {
+    if (dados.absenteismo) {
+        document.getElementById('valor-absenteismo').textContent = dados.absenteismo.percentual + '%';
+    }
+    if (dados.turnover) {
+        document.getElementById('valor-turnover').textContent = dados.turnover.percentual + '%';
+    }
+    if (dados.produtividade) {
+        document.getElementById('valor-produtividade').textContent = dados.produtividade.produtividade_media + 'h';
+    }
+    if (dados.custo_folha) {
+        document.getElementById('valor-custo').textContent = 'R$ ' + 
+            new Intl.NumberFormat('pt-BR').format(dados.custo_folha.custo_total_bruto);
+    }
+}
+
+function atualizarDetalhes(dados) {
+    // Atualizar detalhes do absenteísmo
+    if (dados.absenteismo) {
+        const detalhesAbsenteismo = document.getElementById('detalhes-absenteismo');
+        detalhesAbsenteismo.innerHTML = `
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span>Horas Perdidas:</span>
+                    <span class="font-semibold">${dados.absenteismo.horas_perdidas}h</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Funcionários Ativos:</span>
+                    <span class="font-semibold">${dados.absenteismo.funcionarios_ativos}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Dias Úteis:</span>
+                    <span class="font-semibold">${dados.absenteismo.dias_uteis}</span>
+                </div>
+            </div>
+        `;
+    }
+    
+    // Atualizar detalhes do turnover
+    if (dados.turnover) {
+        const detalhesTurnover = document.getElementById('detalhes-turnover');
+        detalhesTurnover.innerHTML = `
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span>Admissões:</span>
+                    <span class="font-semibold">${dados.turnover.admissoes}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Demissões:</span>
+                    <span class="font-semibold">${dados.turnover.demissoes}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Funcionários Médio:</span>
+                    <span class="font-semibold">${Math.round(dados.turnover.funcionarios_medio)}</span>
+                </div>
+            </div>
+        `;
+    }
+}
+
+function exportarRelatorio(formato) {
+    const dataInicio = document.getElementById('dataInicio').value;
+    const dataFim = document.getElementById('dataFim').value;
+    const departamento = document.getElementById('departamento').value;
+    
+    const params = new URLSearchParams({
+        formato: formato,
+        data_inicio: dataInicio,
+        data_fim: dataFim,
+        indicadores: ['absenteismo', 'turnover', 'produtividade', 'custo_folha']
+    });
+    
+    if (departamento) {
+        params.append('departamento', departamento);
+    }
+    
+    window.open(`/relatorios/exportar/?${params}`, '_blank');
+}
+
+function carregarRelatorio(relatorioId) {
+    fetch(`/relatorios/carregar/${relatorioId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const relatorio = data.relatorio;
+                
+                // Aplicar filtros do relatório
+                if (relatorio.filtros.data_inicio) {
+                    document.getElementById('dataInicio').value = relatorio.filtros.data_inicio;
+                }
+                if (relatorio.filtros.data_fim) {
+                    document.getElementById('dataFim').value = relatorio.filtros.data_fim;
+                }
+                if (relatorio.filtros.departamento) {
+                    document.getElementById('departamento').value = relatorio.filtros.departamento;
+                }
+                
+                // Atualizar dashboard
+                atualizarDashboard();
+            } else {
+                alert('Erro ao carregar relatório: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+            alert('Erro ao carregar relatório');
+        });
+}
+
+function abrirModalSalvar() {
+    document.getElementById('modalSalvarRelatorio').classList.remove('hidden');
+}
+
+function fecharModalSalvar() {
+    document.getElementById('modalSalvarRelatorio').classList.add('hidden');
+    document.getElementById('formSalvarRelatorio').reset();
+}
+
+document.getElementById('formSalvarRelatorio').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const dados = {
+        nome: document.getElementById('nomeRelatorio').value,
+        descricao: document.getElementById('descricaoRelatorio').value,
+        publico: document.getElementById('publicoRelatorio').checked,
+        filtros: {
+            data_inicio: document.getElementById('dataInicio').value,
+            data_fim: document.getElementById('dataFim').value,
+            departamento: document.getElementById('departamento').value
+        },
+        indicadores: ['absenteismo', 'turnover', 'produtividade', 'custo_folha']
+    };
+    
+    fetch('/relatorios/salvar/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify(dados)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Relatório salvo com sucesso!');
+            fecharModalSalvar();
+            location.reload(); // Recarregar para mostrar o novo relatório
+        } else {
+            alert('Erro ao salvar relatório: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Erro:', error);
+        alert('Erro ao salvar relatório');
+    });
+});
+</script>
+{% endblock %}

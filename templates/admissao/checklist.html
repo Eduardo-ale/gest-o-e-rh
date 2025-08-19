@@ -1,0 +1,817 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checklist de Documentos - Sistema de RH{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: #f5f6fa;
+        min-height: 100vh;
+    }
+
+    /* Header da Página */
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .page-header-content {
+        position: relative;
+        z-index: 1;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: white;
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .page-title i {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 1rem;
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        font-weight: 400;
+    }
+
+    /* Container Principal */
+    .main-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    /* Cards de Estatísticas */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        transition: transform 0.3s ease;
+        transform: scaleX(0);
+        transform-origin: left;
+    }
+
+    .stat-card:nth-child(1)::before {
+        background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+
+    .stat-card:nth-child(2)::before {
+        background: linear-gradient(90deg, #43e97b, #38f9d7);
+    }
+
+    .stat-card:nth-child(3)::before {
+        background: linear-gradient(90deg, #f093fb, #f5576c);
+    }
+
+    .stat-card:nth-child(4)::before {
+        background: linear-gradient(90deg, #ff6b6b, #ee5a52);
+    }
+
+    .stat-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .stat-icon.total {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .stat-icon.completos {
+        background: linear-gradient(135deg, #43e97b, #38f9d7);
+    }
+
+    .stat-icon.andamento {
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+    }
+
+    .stat-icon.pendentes {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+    }
+
+    .stat-content {
+        flex: 1;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #718096;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+    }
+
+    /* Seção de Filtros */
+    .filters-section {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border-top: 4px solid #667eea;
+    }
+
+    .filters-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .filters-title i {
+        color: #667eea;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .form-control, .form-select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .form-control:focus, .form-select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .btn-filter {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-filter:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    /* Cards de Checklist */
+    .checklist-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .checklist-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .checklist-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+        transform-origin: left;
+    }
+
+    .checklist-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .checklist-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .checklist-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 1rem;
+    }
+
+    .employee-info h6 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.25rem;
+    }
+
+    .employee-code {
+        font-size: 0.8rem;
+        color: #718096;
+        font-family: 'Courier New', monospace;
+        background: #f7fafc;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+    }
+
+    .progress-circle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: white;
+        font-size: 0.9rem;
+        position: relative;
+    }
+
+    .progress-circle.success {
+        background: linear-gradient(135deg, #43e97b, #38f9d7);
+    }
+
+    .progress-circle.warning {
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+    }
+
+    .progress-circle.danger {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+    }
+
+    .employee-details {
+        margin-bottom: 1rem;
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    .detail-label {
+        color: #718096;
+        font-weight: 500;
+    }
+
+    .detail-value {
+        color: #2d3748;
+        font-weight: 600;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .status-badge.success {
+        background: rgba(67, 233, 123, 0.1);
+        color: #38a169;
+        border: 1px solid rgba(67, 233, 123, 0.3);
+    }
+
+    .status-badge.warning {
+        background: rgba(240, 147, 251, 0.1);
+        color: #d53f8c;
+        border: 1px solid rgba(240, 147, 251, 0.3);
+    }
+
+    .status-badge.danger {
+        background: rgba(255, 107, 107, 0.1);
+        color: #e53e3e;
+        border: 1px solid rgba(255, 107, 107, 0.3);
+    }
+
+    /* Lista de Documentos */
+    .documents-list {
+        margin-bottom: 1rem;
+    }
+
+    .document-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .document-item:hover {
+        background: #f7fafc;
+        border-color: #cbd5e0;
+    }
+
+    .document-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex: 1;
+    }
+
+    .document-status {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        color: white;
+    }
+
+    .document-status.completo {
+        background: #48bb78;
+    }
+
+    .document-status.pendente {
+        background: #ed8936;
+    }
+
+    .document-status.não_aplicavel {
+        background: #a0aec0;
+    }
+
+    .document-name {
+        font-weight: 500;
+        color: #2d3748;
+    }
+
+    .document-required {
+        font-size: 0.75rem;
+        color: #e53e3e;
+        font-weight: 600;
+    }
+
+    .document-date {
+        font-size: 0.75rem;
+        color: #718096;
+    }
+
+    .checklist-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn-action {
+        flex: 1;
+        padding: 0.75rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-outline-primary {
+        border: 2px solid #667eea;
+        color: #667eea;
+        background: transparent;
+    }
+
+    .btn-outline-primary:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-outline-success {
+        border: 2px solid #48bb78;
+        color: #48bb78;
+        background: transparent;
+    }
+
+    .btn-outline-success:hover {
+        background: #48bb78;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Estado Vazio */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #cbd5e0;
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state h4 {
+        color: #4a5568;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+        color: #718096;
+        margin-bottom: 2rem;
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+        .page-header-content {
+            flex-direction: column;
+            text-align: center;
+            gap: 1.5rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+        }
+
+        .main-container {
+            padding: 0 1rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .checklist-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .checklist-actions {
+            flex-direction: column;
+        }
+    }
+
+    /* Animações */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .fade-in-up {
+        animation: fadeInUp 0.6s ease-out;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header da Página -->
+<div class="page-header">
+    <div class="page-header-content">
+        <div>
+            <h1 class="page-title">
+                <i class="fas fa-tasks"></i>
+                Checklist de Documentos
+            </h1>
+            <p class="page-subtitle">Controle documental inteligente para processos de admissão</p>
+        </div>
+    </div>
+</div>
+
+<!-- Container Principal -->
+<div class="main-container">
+    <!-- Cards de Estatísticas -->
+    <div class="stats-grid">
+        <div class="stat-card fade-in-up">
+            <div class="stat-icon total">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-label">Total de Checklists</div>
+                <div class="stat-value">{{ stats.total_checklists|default:3 }}</div>
+            </div>
+        </div>
+
+        <div class="stat-card fade-in-up" style="animation-delay: 0.1s;">
+            <div class="stat-icon completos">
+                <i class="fas fa-check-double"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-label">Completos</div>
+                <div class="stat-value">{{ stats.completos|default:1 }}</div>
+            </div>
+        </div>
+
+        <div class="stat-card fade-in-up" style="animation-delay: 0.2s;">
+            <div class="stat-icon andamento">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-label">Em Andamento</div>
+                <div class="stat-value">{{ stats.em_andamento|default:1 }}</div>
+            </div>
+        </div>
+
+        <div class="stat-card fade-in-up" style="animation-delay: 0.3s;">
+            <div class="stat-icon pendentes">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-label">Pendentes</div>
+                <div class="stat-value">{{ stats.pendentes|default:1 }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seção de Filtros -->
+    <div class="filters-section fade-in-up" style="animation-delay: 0.4s;">
+        <h2 class="filters-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Busca
+        </h2>
+        <form method="get">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="status" class="form-label">Status</label>
+                        <select name="status" id="status" class="form-select">
+                            <option value="">Todos os status</option>
+                            <option value="completo">Completo</option>
+                            <option value="andamento">Em Andamento</option>
+                            <option value="pendente">Pendente</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="search" class="form-label">Buscar</label>
+                        <input type="text" name="search" id="search" class="form-control" 
+                               placeholder="Nome do funcionário ou código">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="submit" class="btn-filter">
+                            <i class="fas fa-search"></i>
+                            Filtrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Grid de Checklists -->
+    <div class="checklist-grid">
+        {% for checklist in checklists %}
+            <div class="checklist-card fade-in-up" style="animation-delay: {{ forloop.counter0|add:5|floatformat:1 }}s;">
+                <div class="checklist-header">
+                    <div class="employee-info">
+                        <h6>{{ checklist.funcionario }}</h6>
+                        <div class="employee-code">{{ checklist.codigo }}</div>
+                    </div>
+                    <div class="progress-circle {{ checklist.cor_status }}">
+                        {{ checklist.progresso }}%
+                    </div>
+                </div>
+
+                <div class="employee-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Cargo:</span>
+                        <span class="detail-value">{{ checklist.cargo }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Departamento:</span>
+                        <span class="detail-value">{{ checklist.departamento }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Data Admissão:</span>
+                        <span class="detail-value">{{ checklist.data_admissao }}</span>
+                    </div>
+                </div>
+
+                <div class="status-badge {{ checklist.cor_status }}">
+                    <i class="fas fa-circle"></i>
+                    {{ checklist.status }}
+                </div>
+
+                <div class="documents-list">
+                    {% for doc in checklist.documentos|slice:":5" %}
+                        <div class="document-item">
+                            <div class="document-info">
+                                <div class="document-status {{ doc.status }}">
+                                    {% if doc.status == 'completo' %}
+                                        <i class="fas fa-check"></i>
+                                    {% elif doc.status == 'pendente' %}
+                                        <i class="fas fa-clock"></i>
+                                    {% else %}
+                                        <i class="fas fa-minus"></i>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <div class="document-name">
+                                        {{ doc.nome }}
+                                        {% if doc.obrigatório %}
+                                            <span class="document-required">*</span>
+                                        {% endif %}
+                                    </div>
+                                    {% if doc.data_envio %}
+                                        <div class="document-date">Enviado em {{ doc.data_envio }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    {% if checklist.documentos|length > 5 %}
+                        <div class="text-center text-gray-500 text-sm mt-2">
+                            +{{ checklist.documentos|length|add:"-5" }} documentos adicionais
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="checklist-actions">
+                    <a href="#" class="btn-action btn-outline-primary">
+                        <i class="fas fa-eye"></i>
+                        Ver Detalhes
+                    </a>
+                    <a href="#" class="btn-action btn-outline-success">
+                        <i class="fas fa-edit"></i>
+                        Atualizar
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty-state fade-in-up">
+                <i class="fas fa-clipboard-list"></i>
+                <h4>Nenhum checklist encontrado</h4>
+                <p>Não há checklists de documentos que correspondam aos filtros aplicados.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animação de contadores nas estatísticas
+        const statValues = document.querySelectorAll('.stat-value');
+        
+        statValues.forEach((element) => {
+            const target = parseInt(element.textContent) || 0;
+            let current = 0;
+            const increment = target / 30;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 50);
+        });
+
+        // Efeito de hover nos cards
+        const checklistCards = document.querySelectorAll('.checklist-card');
+        checklistCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-8px)';
+            });
+
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Filtros com feedback visual
+        const filterForm = document.querySelector('form');
+        const filterInputs = filterForm.querySelectorAll('select, input');
+        
+        filterInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                this.style.borderColor = '#667eea';
+                this.style.boxShadow = '0 0 0 3px rgba(102, 126, 234, 0.1)';
+                
+                setTimeout(() => {
+                    this.style.borderColor = '#e2e8f0';
+                    this.style.boxShadow = 'none';
+                }, 1000);
+            });
+        });
+
+        console.log('Página de Checklist de Documentos carregada com sucesso!');
+    });
+</script>
+{% endblock %}

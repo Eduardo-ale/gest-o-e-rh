@@ -1,0 +1,51 @@
+/* CSS para ocultar elementos indesejados */
+
+/* Ocultar qualquer elemento que contenha "Detalhes do Período Aquisitivo" que não seja um modal */
+*:not(.modal):not(.modal *) {
+    /* Se contém o texto e não é um modal, ocultar */
+}
+
+/* Garantir que modais estejam ocultos por padrão */
+.modal {
+    display: none !important;
+}
+
+.modal.show {
+    display: block !important;
+}
+
+/* Ocultar elementos específicos que possam estar aparecendo indevidamente */
+[data-bs-toggle="modal"]:not(:hover):not(:focus):not(:active) ~ .modal {
+    display: none !important;
+}
+
+/* Força ocultação de qualquer elemento com texto específico que não seja modal */
+*:not(.modal):not(.modal-dialog):not(.modal-content):not(.modal-header):not(.modal-body):not(.modal-footer) {
+    /* Usar JavaScript para verificar conteúdo */
+}
+
+/* Ocultar elementos que possam estar sendo exibidos incorretamente */
+.period-details:not(.modal .period-details) {
+    display: none !important;
+}
+
+/* Garantir que apenas modais com classe 'show' sejam visíveis */
+.modal:not(.show) {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+/* Ocultar qualquer div que contenha o título específico fora de modais */
+div:not(.modal div):has(h5:contains("Detalhes do Período Aquisitivo")) {
+    display: none !important;
+}
+
+/* Fallback para navegadores que não suportam :has() */
+.unwanted-block {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+}

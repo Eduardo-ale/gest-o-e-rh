@@ -1,0 +1,402 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Configurar Metas - Relatórios Gerenciais{% endblock %}
+
+{% block extra_css %}
+<style>
+    .meta-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 1rem;
+        border-left: 4px solid #3b82f6;
+    }
+    
+    .meta-ativa {
+        border-left-color: #10b981;
+    }
+    
+    .meta-inativa {
+        border-left-color: #ef4444;
+        opacity: 0.7;
+    }
+    
+    .form-container {
+        background: #f8fafc;
+        padding: 2rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+    }
+    
+    .btn-primary {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+    
+    .btn-primary:hover {
+        background: #2563eb;
+    }
+    
+    .btn-danger {
+        background: #ef4444;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.875rem;
+    }
+    
+    .btn-danger:hover {
+        background: #dc2626;
+    }
+    
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    
+    .status-ativa {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .status-inativa {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <!-- Cabeçalho -->
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-gray-800">Configurar Metas</h1>
+        <a href="{% url 'relatorios_gerenciais:dashboard' %}" 
+           class="text-blue-600 hover:text-blue-800">
+            ← Voltar ao Dashboard
+        </a>
+    </div>
+    
+    <!-- Formulário para Nova Meta -->
+    <div class="form-container">
+        <h2 class="text-xl font-semibold mb-4">Definir Nova Meta</h2>
+        <form id="formNovaMeta">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Indicador</label>
+                    <select id="tipoIndicador" class="w-full p-2 border rounded-md" required>
+                        <option value="">Selecione...</option>
+                        {% for codigo, nome in tipos_indicador %}
+                        <option value="{{ codigo }}">{{ nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Departamento</label>
+                    <select id="departamento" class="w-full p-2 border rounded-md">
+                        <option value="">Todos os Departamentos</option>
+                        {% for dept in departamentos %}
+                        <option value="{{ dept }}">{{ dept }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Meta Principal (%)</label>
+                    <input type="number" id="metaValor" class="w-full p-2 border rounded-md" 
+                           step="0.01" min="0" max="100" required>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Meta Mínima (%) - Opcional</label>
+                    <input type="number" id="metaMinima" class="w-full p-2 border rounded-md" 
+                           step="0.01" min="0" max="100">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Meta Máxima (%) - Opcional</label>
+                    <input type="number" id="metaMaxima" class="w-full p-2 border rounded-md" 
+                           step="0.01" min="0" max="100">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Vigência Início</label>
+                    <input type="date" id="vigenciaInicio" class="w-full p-2 border rounded-md" required>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Vigência Fim - Opcional</label>
+                    <input type="date" id="vigenciaFim" class="w-full p-2 border rounded-md">
+                </div>
+                
+                <div class="flex items-end">
+                    <button type="submit" class="btn-primary w-full">
+                        💾 Salvar Meta
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Lista de Metas Ativas -->
+    <div class="mb-8">
+        <h2 class="text-xl font-semibold mb-4">Metas Configuradas</h2>
+        
+        {% if metas %}
+        <div class="space-y-4">
+            {% for meta in metas %}
+            <div class="meta-card {% if meta.ativo %}meta-ativa{% else %}meta-inativa{% endif %}">
+                <div class="flex justify-between items-start">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <h3 class="text-lg font-semibold">{{ meta.get_tipo_indicador_display }}</h3>
+                            <span class="status-badge {% if meta.ativo %}status-ativa{% else %}status-inativa{% endif %}">
+                                {% if meta.ativo %}Ativa{% else %}Inativa{% endif %}
+                            </span>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                            <div>
+                                <span class="text-gray-600">Departamento:</span>
+                                <span class="font-medium">{{ meta.departamento|default:"Todos" }}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600">Meta:</span>
+                                <span class="font-medium">{{ meta.meta_valor }}%</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600">Faixa:</span>
+                                <span class="font-medium">
+                                    {% if meta.meta_minima and meta.meta_maxima %}
+                                    {{ meta.meta_minima }}% - {{ meta.meta_maxima }}%
+                                    {% else %}
+                                    Não definida
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600">Vigência:</span>
+                                <span class="font-medium">
+                                    {{ meta.vigencia_inicio|date:"d/m/Y" }}
+                                    {% if meta.vigencia_fim %} - {{ meta.vigencia_fim|date:"d/m/Y" }}{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-2 text-xs text-gray-500">
+                            Criada por {{ meta.criado_por.get_full_name }} em {{ meta.criado_em|date:"d/m/Y H:i" }}
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-2">
+                        {% if meta.ativo %}
+                        <button onclick="desativarMeta('{{ meta.id }}')" class="btn-danger">
+                            🚫 Desativar
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-8 text-gray-500">
+            <div class="text-4xl mb-4">📊</div>
+            <p class="text-lg">Nenhuma meta configurada ainda.</p>
+            <p class="text-sm">Configure metas para acompanhar o desempenho dos indicadores.</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Dicas para Configuração de Metas -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-blue-800 mb-3">💡 Dicas para Configuração de Metas</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-blue-700">
+            <div>
+                <h4 class="font-semibold mb-2">Absenteísmo:</h4>
+                <ul class="space-y-1">
+                    <li>• Excelente: até 3%</li>
+                    <li>• Bom: 3% a 5%</li>
+                    <li>• Atenção: 5% a 8%</li>
+                    <li>• Crítico: acima de 8%</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-semibold mb-2">Turnover:</h4>
+                <ul class="space-y-1">
+                    <li>• Excelente: até 5%</li>
+                    <li>• Bom: 5% a 10%</li>
+                    <li>• Atenção: 10% a 15%</li>
+                    <li>• Crítico: acima de 15%</li>
+                </ul>
+            </div>
+        </div>
+        <div class="mt-4 text-xs text-blue-600">
+            <strong>Nota:</strong> Estes são valores de referência. Ajuste conforme a realidade da sua empresa e setor.
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmação -->
+<div id="modalConfirmacao" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 class="text-lg font-semibold mb-4">Confirmar Ação</h3>
+            <p id="mensagemConfirmacao" class="text-gray-600 mb-6"></p>
+            <div class="flex justify-end space-x-2">
+                <button onclick="fecharModalConfirmacao()" 
+                        class="px-4 py-2 text-gray-600 border rounded-md hover:bg-gray-50">
+                    Cancelar
+                </button>
+                <button id="btnConfirmar" 
+                        class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Definir data padrão como hoje
+document.getElementById('vigenciaInicio').value = new Date().toISOString().split('T')[0];
+
+// Submissão do formulário
+document.getElementById('formNovaMeta').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const dados = {
+        tipo_indicador: document.getElementById('tipoIndicador').value,
+        departamento: document.getElementById('departamento').value || null,
+        meta_valor: parseFloat(document.getElementById('metaValor').value),
+        meta_minima: document.getElementById('metaMinima').value ? 
+                    parseFloat(document.getElementById('metaMinima').value) : null,
+        meta_maxima: document.getElementById('metaMaxima').value ? 
+                    parseFloat(document.getElementById('metaMaxima').value) : null,
+        vigencia_inicio: document.getElementById('vigenciaInicio').value,
+        vigencia_fim: document.getElementById('vigenciaFim').value || null
+    };
+    
+    // Validações
+    if (dados.meta_minima && dados.meta_maxima && dados.meta_minima >= dados.meta_maxima) {
+        alert('A meta mínima deve ser menor que a meta máxima.');
+        return;
+    }
+    
+    if (dados.meta_valor < 0 || dados.meta_valor > 100) {
+        alert('A meta deve estar entre 0% e 100%.');
+        return;
+    }
+    
+    fetch('{% url "relatorios_gerenciais:configurar_metas" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify(dados)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Meta configurada com sucesso!');
+            location.reload();
+        } else {
+            alert('Erro ao configurar meta: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Erro:', error);
+        alert('Erro ao configurar meta');
+    });
+});
+
+function desativarMeta(metaId) {
+    document.getElementById('mensagemConfirmacao').textContent = 
+        'Tem certeza que deseja desativar esta meta? Esta ação não pode ser desfeita.';
+    
+    document.getElementById('btnConfirmar').onclick = function() {
+        fetch(`/relatorios/meta/${metaId}/desativar/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Meta desativada com sucesso!');
+                location.reload();
+            } else {
+                alert('Erro ao desativar meta: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+            alert('Erro ao desativar meta');
+        })
+        .finally(() => {
+            fecharModalConfirmacao();
+        });
+    };
+    
+    document.getElementById('modalConfirmacao').classList.remove('hidden');
+}
+
+function fecharModalConfirmacao() {
+    document.getElementById('modalConfirmacao').classList.add('hidden');
+}
+
+// Atualizar sugestões de meta baseado no tipo de indicador
+document.getElementById('tipoIndicador').addEventListener('change', function() {
+    const tipo = this.value;
+    const metaValorInput = document.getElementById('metaValor');
+    const metaMinimaInput = document.getElementById('metaMinima');
+    const metaMaximaInput = document.getElementById('metaMaxima');
+    
+    // Limpar valores anteriores
+    metaValorInput.value = '';
+    metaMinimaInput.value = '';
+    metaMaximaInput.value = '';
+    
+    // Sugerir valores baseado no tipo
+    switch(tipo) {
+        case 'absenteismo':
+            metaValorInput.value = '5.0';
+            metaMinimaInput.value = '3.0';
+            metaMaximaInput.value = '8.0';
+            break;
+        case 'turnover':
+            metaValorInput.value = '10.0';
+            metaMinimaInput.value = '5.0';
+            metaMaximaInput.value = '15.0';
+            break;
+        case 'produtividade':
+            metaValorInput.value = '85.0';
+            metaMinimaInput.value = '80.0';
+            metaMaximaInput.value = '95.0';
+            break;
+        case 'satisfacao':
+            metaValorInput.value = '80.0';
+            metaMinimaInput.value = '70.0';
+            metaMaximaInput.value = '90.0';
+            break;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,483 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ process.full_name }} - Processo de Contratação{% endblock %}
+
+{% block extra_css %}
+<style>
+    .info-card {
+        border-left: 4px solid #007bff;
+    }
+    .status-timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    .status-timeline::before {
+        content: '';
+        position: absolute;
+        left: 15px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #dee2e6;
+    }
+    .timeline-item {
+        position: relative;
+        margin-bottom: 20px;
+    }
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -23px;
+        top: 5px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #6c757d;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 2px #dee2e6;
+    }
+    .timeline-item.active::before {
+        background: #007bff;
+        box-shadow: 0 0 0 2px #007bff;
+    }
+    .timeline-item.completed::before {
+        background: #28a745;
+        box-shadow: 0 0 0 2px #28a745;
+    }
+    .task-item {
+        border-left: 3px solid #dee2e6;
+        transition: border-color 0.3s;
+    }
+    .task-item.completed {
+        border-left-color: #28a745;
+        background-color: #f8fff8;
+    }
+    .task-item.overdue {
+        border-left-color: #dc3545;
+        background-color: #fff5f5;
+    }
+    .progress-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 18px;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{% url 'admissao:hiring_process_list' %}">Processos</a>
+                </li>
+                <li class="breadcrumb-item active">{{ process.employee_code }}</li>
+            </ol>
+        </nav>
+        <h1 class="h3 mb-0">
+            <i class="fas fa-user text-primary me-2"></i>
+            {{ process.full_name }}
+        </h1>
+        <p class="text-muted mb-0">Código: {{ process.employee_code }}</p>
+    </div>
+    <div class="text-end">
+        {% if process.status == 'iniciado' %}
+            <span class="badge bg-secondary fs-6">{{ process.get_status_display }}</span>
+        {% elif process.status == 'documentos_pendentes' %}
+            <span class="badge bg-warning fs-6">{{ process.get_status_display }}</span>
+        {% elif process.status == 'validacao' %}
+            <span class="badge bg-info fs-6">{{ process.get_status_display }}</span>
+        {% elif process.status == 'finalizado' %}
+            <span class="badge bg-success fs-6">{{ process.get_status_display }}</span>
+        {% else %}
+            <span class="badge bg-primary fs-6">{{ process.get_status_display }}</span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Progresso Geral -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card info-card">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-2 text-center">
+                        <div class="progress-circle 
+                            {% if status_info.completion_percentage == 100 %}bg-success
+                            {% elif status_info.completion_percentage >= 70 %}bg-info
+                            {% elif status_info.completion_percentage >= 40 %}bg-warning
+                            {% else %}bg-danger{% endif %}">
+                            {{ status_info.completion_percentage }}%
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <h5 class="card-title mb-1">Progresso do Processo</h5>
+                        <p class="text-muted mb-2">
+                            Processo criado há {{ status_info.days_since_creation }} dias
+                        </p>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar 
+                                {% if status_info.completion_percentage == 100 %}bg-success
+                                {% elif status_info.completion_percentage >= 70 %}bg-info
+                                {% elif status_info.completion_percentage >= 40 %}bg-warning
+                                {% else %}bg-danger{% endif %}" 
+                                style="width: {{ status_info.completion_percentage }}%">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="card-title text-muted">Ações Rápidas</h6>
+                <div class="d-grid gap-2">
+                    {% if checklist %}
+                        <a href="{% url 'admissao:interactive_checklist' process.id %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-tasks me-1"></i>
+                            Checklist Interativo
+                        </a>
+                    {% endif %}
+                    {% if can_edit %}
+                        <button class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-edit me-1"></i>
+                            Editar Processo
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Informações Pessoais -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user me-2"></i>
+                    Informações Pessoais
+                </h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Nome Completo:</dt>
+                    <dd class="col-sm-8">{{ process.full_name }}</dd>
+                    
+                    <dt class="col-sm-4">CPF:</dt>
+                    <dd class="col-sm-8">{{ process.cpf }}</dd>
+                    
+                    <dt class="col-sm-4">PIS:</dt>
+                    <dd class="col-sm-8">{{ process.pis }}</dd>
+                    
+                    <dt class="col-sm-4">Data Nascimento:</dt>
+                    <dd class="col-sm-8">{{ process.birth_date|date:"d/m/Y" }}</dd>
+                    
+                    <dt class="col-sm-4">Email:</dt>
+                    <dd class="col-sm-8">
+                        <a href="mailto:{{ process.email }}">{{ process.email }}</a>
+                    </dd>
+                    
+                    <dt class="col-sm-4">Telefone:</dt>
+                    <dd class="col-sm-8">
+                        <a href="tel:{{ process.phone }}">{{ process.phone }}</a>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Informações Contratuais -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-briefcase me-2"></i>
+                    Informações Contratuais
+                </h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Departamento:</dt>
+                    <dd class="col-sm-8">{{ process.department }}</dd>
+                    
+                    <dt class="col-sm-4">Cargo:</dt>
+                    <dd class="col-sm-8">{{ process.position }}</dd>
+                    
+                    <dt class="col-sm-4">Salário Base:</dt>
+                    <dd class="col-sm-8">R$ {{ process.base_salary|floatformat:2 }}</dd>
+                    
+                    <dt class="col-sm-4">Jornada:</dt>
+                    <dd class="col-sm-8">{{ process.work_schedule }}</dd>
+                    
+                    <dt class="col-sm-4">Data Admissão:</dt>
+                    <dd class="col-sm-8">{{ process.hire_date|date:"d/m/Y" }}</dd>
+                    
+                    <dt class="col-sm-4">Criado por:</dt>
+                    <dd class="col-sm-8">{{ process.created_by.get_full_name|default:process.created_by.username }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Checklist de Documentos -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-alt me-2"></i>
+                    Checklist de Documentos
+                </h5>
+                {% if checklist %}
+                    <span class="badge bg-primary">{{ status_info.checklist.completion_percentage }}%</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if checklist %}
+                    <div class="mb-3">
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-info" 
+                                 style="width: {{ status_info.checklist.completion_percentage }}%">
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            {{ status_info.checklist.completion_percentage }}% dos documentos coletados
+                        </small>
+                    </div>
+                    
+                    {% if status_info.checklist.missing_documents %}
+                        <h6 class="text-warning">
+                            <i class="fas fa-exclamation-triangle me-1"></i>
+                            Documentos Pendentes:
+                        </h6>
+                        <ul class="list-unstyled">
+                            {% for doc in status_info.checklist.missing_documents %}
+                                <li class="mb-1">
+                                    <i class="fas fa-times text-danger me-2"></i>
+                                    <small>{{ doc }}</small>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Todos os documentos foram coletados!
+                        </div>
+                    {% endif %}
+                    
+                    <div class="d-grid">
+                        <a href="{% url 'admissao:interactive_checklist' process.id %}" 
+                           class="btn btn-outline-primary">
+                            <i class="fas fa-tasks me-1"></i>
+                            Ver Checklist Completo
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted">
+                        <i class="fas fa-file-alt fa-2x mb-2"></i>
+                        <p>Checklist não criado</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contrato -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-contract me-2"></i>
+                    Contrato
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if status_info.contract %}
+                    <dl class="row">
+                        <dt class="col-sm-5">Número:</dt>
+                        <dd class="col-sm-7">{{ status_info.contract.number }}</dd>
+                        
+                        <dt class="col-sm-5">Status:</dt>
+                        <dd class="col-sm-7">
+                            <span class="badge bg-info">{{ status_info.contract.status }}</span>
+                        </dd>
+                        
+                        <dt class="col-sm-5">Assinado:</dt>
+                        <dd class="col-sm-7">
+                            {% if status_info.contract.is_fully_signed %}
+                                <i class="fas fa-check text-success me-1"></i>
+                                <span class="text-success">Sim</span>
+                            {% else %}
+                                <i class="fas fa-times text-danger me-1"></i>
+                                <span class="text-danger">Não</span>
+                            {% endif %}
+                        </dd>
+                        
+                        {% if status_info.contract.probation_days_remaining %}
+                            <dt class="col-sm-5">Experiência:</dt>
+                            <dd class="col-sm-7">
+                                <small class="text-muted">
+                                    {{ status_info.contract.probation_days_remaining }} dias restantes
+                                </small>
+                            </dd>
+                        {% endif %}
+                    </dl>
+                {% else %}
+                    <div class="text-center text-muted">
+                        <i class="fas fa-file-contract fa-2x mb-2"></i>
+                        <p>Contrato não gerado</p>
+                        {% if process.status == 'validacao' %}
+                            <button class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-plus me-1"></i>
+                                Gerar Contrato
+                            </button>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tarefas de Integração -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-tasks me-2"></i>
+            Tarefas de Integração
+            <span class="badge bg-secondary ms-2">{{ onboarding_tasks.count }}</span>
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if onboarding_tasks %}
+            <div class="row">
+                {% for task in onboarding_tasks %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card task-item 
+                            {% if task.status == 'concluida' %}completed
+                            {% elif task.is_overdue %}overdue{% endif %}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="card-title mb-0">{{ task.title }}</h6>
+                                    {% if task.status == 'concluida' %}
+                                        <span class="badge bg-success">Concluída</span>
+                                    {% elif task.status == 'em_andamento' %}
+                                        <span class="badge bg-warning">Em Andamento</span>
+                                    {% elif task.is_overdue %}
+                                        <span class="badge bg-danger">Atrasada</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Pendente</span>
+                                    {% endif %}
+                                </div>
+                                <p class="card-text text-muted small mb-2">{{ task.description }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user me-1"></i>
+                                        {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        {{ task.due_date|date:"d/m/Y" }}
+                                    </small>
+                                </div>
+                                {% if task.status != 'concluida' and can_edit %}
+                                    <div class="mt-2">
+                                        <form method="post" action="{% url 'admissao:update_onboarding_task' task.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="status" value="concluida">
+                                            <button type="submit" class="btn btn-outline-success btn-sm">
+                                                <i class="fas fa-check me-1"></i>
+                                                Marcar como Concluída
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center text-muted">
+                <i class="fas fa-tasks fa-2x mb-2"></i>
+                <p>Nenhuma tarefa de integração encontrada</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Timeline do Status -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-history me-2"></i>
+            Histórico do Processo
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="status-timeline">
+            <div class="timeline-item completed">
+                <h6>Processo Iniciado</h6>
+                <p class="text-muted mb-1">{{ process.created_at|date:"d/m/Y H:i" }}</p>
+                <small class="text-muted">Por {{ process.created_by.get_full_name|default:process.created_by.username }}</small>
+            </div>
+            
+            {% if process.status != 'iniciado' %}
+                <div class="timeline-item completed">
+                    <h6>Documentos em Coleta</h6>
+                    <p class="text-muted mb-1">Checklist criado</p>
+                </div>
+            {% endif %}
+            
+            {% if process.status == 'validacao' or process.status == 'contrato_gerado' or process.status == 'finalizado' %}
+                <div class="timeline-item completed">
+                    <h6>Documentos Validados</h6>
+                    <p class="text-muted mb-1">Processo em validação</p>
+                </div>
+            {% endif %}
+            
+            {% if process.status == 'contrato_gerado' or process.status == 'finalizado' %}
+                <div class="timeline-item completed">
+                    <h6>Contrato Gerado</h6>
+                    <p class="text-muted mb-1">Contrato criado e enviado</p>
+                </div>
+            {% endif %}
+            
+            {% if process.status == 'finalizado' %}
+                <div class="timeline-item completed">
+                    <h6>Processo Finalizado</h6>
+                    <p class="text-muted mb-1">{{ process.completed_at|date:"d/m/Y H:i" }}</p>
+                    <small class="text-muted">Colaborador integrado ao sistema</small>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-refresh da página a cada 5 minutos para processos ativos
+    {% if process.status != 'finalizado' and process.status != 'cancelado' %}
+        setTimeout(function() {
+            location.reload();
+        }, 300000); // 5 minutos
+    {% endif %}
+});
+</script>
+{% endblock %}

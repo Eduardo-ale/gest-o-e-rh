@@ -1,0 +1,3646 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema completo de gestão de RH">
+    <meta name="theme-color" content="#3B82F6">
+    
+    <title>Solicitações de Férias - Sistema de RH</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a'
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Suprimir aviso do Tailwind CSS em desenvolvimento
+        if (typeof console !== 'undefined' && console.warn) {
+            const originalWarn = console.warn;
+            console.warn = function(...args) {
+                if (args[0] && args[0].includes && args[0].includes('cdn.tailwindcss.com should not be used in production')) {
+                    return; // Suprimir este aviso específico
+                }
+                originalWarn.apply(console, args);
+            };
+        }
+    </script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Back Button Global Styles -->
+    <link rel="stylesheet" href="/static/css/back-button-global.css">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/static/manifest.json"
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==">
+    
+    
+<link rel="stylesheet" href="/static/css/ferias-modern.css">
+<link rel="stylesheet" href="/static/css/table-fix-final.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+    :root {
+        /* Cores principais - Paleta moderna e profissional */
+        --primary: #2563eb;
+        --primary-dark: #1d4ed8;
+        --primary-light: #3b82f6;
+        --primary-gradient: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        --success-gradient: linear-gradient(135deg, #059669 0%, #047857 100%);
+        --warning-gradient: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+        --danger-gradient: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        --info-gradient: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        --purple-gradient: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+        
+        /* Glassmorphism e transparências */
+        --glass-bg: rgba(255, 255, 255, 0.95);
+        --glass-bg-dark: rgba(255, 255, 255, 0.1);
+        --glass-border: rgba(255, 255, 255, 0.2);
+        --backdrop-blur: blur(20px);
+        
+        /* Sombras modernas */
+        --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        
+        /* Tipografia */
+        --text-primary: #111827;
+        --text-secondary: #4b5563;
+        --text-muted: #6b7280;
+        --text-light: #9ca3af;
+        --text-white: #ffffff;
+        
+        /* Bordas */
+        --border-light: #f3f4f6;
+        --border-medium: #e5e7eb;
+        --border-dark: #d1d5db;
+        --border-radius-sm: 8px;
+        --border-radius-md: 12px;
+        --border-radius-lg: 16px;
+        --border-radius-xl: 20px;
+        --border-radius-2xl: 24px;
+        
+        /* Backgrounds */
+        --bg-primary: #ffffff;
+        --bg-secondary: #f8fafc;
+        --bg-tertiary: #f1f5f9;
+        --bg-accent: #eff6ff;
+        
+        /* Transições */
+        --transition-fast: 0.15s ease-out;
+        --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        
+        /* Espaçamentos */
+        --spacing-xs: 0.25rem;
+        --spacing-sm: 0.5rem;
+        --spacing-md: 1rem;
+        --spacing-lg: 1.5rem;
+        --spacing-xl: 2rem;
+        --spacing-2xl: 3rem;
+    }
+
+    * {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
+        background-attachment: fixed;
+        min-height: 100vh;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-primary);
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            radial-gradient(circle at 25% 25%, rgba(37, 99, 235, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 75% 75%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.05) 0%, transparent 50%);
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .page-container {
+        background: transparent;
+        min-height: 100vh;
+        padding: 0;
+        position: relative;
+    }
+
+    .page-header {
+        background: var(--primary-gradient);
+        color: var(--text-white);
+        padding: var(--spacing-2xl) 0;
+        margin-bottom: 0;
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow-xl);
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: 
+            radial-gradient(circle at 20% 30%, rgba(255,255,255,0.15) 0%, transparent 60%),
+            radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1) 0%, transparent 50%),
+            radial-gradient(circle at 40% 80%, rgba(255,255,255,0.08) 0%, transparent 50%);
+        opacity: 0.8;
+    }
+
+    .page-header::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    }
+
+    .header-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 var(--spacing-xl);
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-lg);
+    }
+
+    .header-icon {
+        background: var(--glass-bg-dark);
+        backdrop-filter: var(--backdrop-blur);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--border-radius-xl);
+        padding: var(--spacing-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow-lg);
+        transition: var(--transition-normal);
+        width: 80px;
+        height: 80px;
+    }
+
+    .header-icon:hover {
+        transform: scale(1.05) rotate(5deg);
+        box-shadow: var(--shadow-2xl);
+    }
+
+    .header-icon i {
+        font-size: 2rem;
+        color: var(--text-white);
+    }
+
+    .header-text {
+        flex: 1;
+    }
+
+    .header-title {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800;
+        font-size: 2.75rem;
+        margin: 0;
+        letter-spacing: -0.025em;
+        line-height: 1.1;
+        background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .header-subtitle {
+        font-weight: 500;
+        font-size: 1.125rem;
+        margin: var(--spacing-sm) 0 0 0;
+        opacity: 0.9;
+        letter-spacing: 0.01em;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .header-actions {
+        display: flex;
+        gap: var(--spacing-md);
+    }
+
+    .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-radius: 24px;
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-md);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .glass-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-xl);
+        border-color: rgba(16, 185, 129, 0.2);
+    }
+
+    .glass-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .glass-card:hover::before {
+        opacity: 1;
+    }
+
+    .main-content {
+        padding: 2rem 0;
+        background: transparent;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+        padding: 0 2rem;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .stat-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 2rem 1.5rem;
+        text-align: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        cursor: pointer;
+        min-height: 160px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--primary-gradient);
+        transform: scaleX(0);
+        transition: var(--transition-normal);
+        transform-origin: left;
+    }
+
+    .stat-card::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, transparent 70%);
+        transform: translate(-50%, -50%);
+        transition: var(--transition-slow);
+        border-radius: 50%;
+    }
+
+    .stat-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .stat-card:hover::after {
+        width: 300px;
+        height: 300px;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: var(--shadow-2xl);
+        border-color: rgba(37, 99, 235, 0.2);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 1rem;
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        z-index: 2;
+    }
+
+    .stat-icon i {
+        font-size: 1.5rem;
+        color: var(--text-white);
+    }
+
+    .stat-card:hover .stat-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .stat-number {
+        font-family: 'Poppins', sans-serif;
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #2563eb;
+        margin-bottom: 0.5rem;
+        line-height: 1;
+        letter-spacing: -0.025em;
+        position: relative;
+        z-index: 2;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #4b5563;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin: 0;
+        position: relative;
+        z-index: 2;
+        line-height: 1.4;
+    }
+
+    .stat-card.urgent .stat-icon {
+        background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    }
+
+    .stat-card.urgent .stat-number {
+        color: #d97706;
+    }
+
+    .stat-card.success .stat-icon {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    }
+
+    .stat-card.success .stat-number {
+        color: #059669;
+    }
+
+    .stat-card.info .stat-icon {
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    }
+
+    .stat-card.info .stat-number {
+        color: #0ea5e9;
+    }
+
+    .stat-card.danger .stat-icon {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    }
+
+    .stat-card.danger .stat-number {
+        color: #dc2626;
+    }
+
+    .filters-section {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 2rem;
+        margin: 0 2rem 2rem 2rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .filters-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.3), transparent);
+    }
+
+    .filters-section:hover {
+        box-shadow: var(--shadow-xl);
+        transform: translateY(-2px);
+    }
+
+    .filters-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: var(--spacing-lg);
+        padding-bottom: var(--spacing-md);
+        border-bottom: 1px solid var(--border-medium);
+    }
+
+    .filters-title {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+    }
+
+    .filters-title i {
+        color: var(--primary);
+        font-size: 1.125rem;
+    }
+
+    .filter-toggle {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-medium);
+        border-radius: var(--border-radius-md);
+        padding: var(--spacing-sm) var(--spacing-md);
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: var(--transition-fast);
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+    }
+
+    .filter-toggle:hover {
+        background: var(--bg-tertiary);
+        color: var(--text-primary);
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--spacing-lg);
+        align-items: end;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .form-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: var(--spacing-sm);
+        text-transform: uppercase;
+        letter-spacing: 0.75px;
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+    }
+
+    .form-control {
+        background: var(--bg-primary);
+        border: 2px solid var(--border-medium);
+        border-radius: var(--border-radius-md);
+        padding: 0.875rem var(--spacing-md);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        transition: var(--transition-normal);
+        appearance: none;
+        box-shadow: var(--shadow-xs);
+        position: relative;
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted);
+        font-weight: 400;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1), var(--shadow-md);
+        background: var(--bg-primary);
+        transform: translateY(-1px);
+    }
+
+    .form-control:hover:not(:focus) {
+        border-color: var(--border-dark);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .form-control:disabled {
+        background: var(--bg-tertiary);
+        color: var(--text-muted);
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    /* Select dropdown styling */
+    .form-control[type="select"],
+    .form-control select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.75rem center;
+        background-repeat: no-repeat;
+        background-size: 1.5em 1.5em;
+        padding-right: 2.5rem;
+    }
+
+    /* Input with icon */
+    .form-group-with-icon {
+        position: relative;
+    }
+
+    .form-group-with-icon .form-control {
+        padding-left: 2.75rem;
+    }
+
+    .form-group-with-icon .form-icon {
+        position: absolute;
+        left: 0.875rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 1rem;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .form-group-with-icon .form-control:focus + .form-icon {
+        color: var(--primary);
+    }
+
+    .btn {
+        background: var(--primary-gradient);
+        color: var(--text-white);
+        border: none;
+        border-radius: var(--border-radius-md);
+        padding: 0.875rem var(--spacing-lg);
+        font-weight: 600;
+        font-size: 0.9375rem;
+        cursor: pointer;
+        transition: var(--transition-normal);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--spacing-sm);
+        box-shadow: var(--shadow-md);
+        position: relative;
+        overflow: hidden;
+        white-space: nowrap;
+        user-select: none;
+    }
+
+    .btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+        transition: var(--transition-slow);
+    }
+
+    .btn:hover::before {
+        left: 100%;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: var(--shadow-xl);
+        color: var(--text-white);
+        text-decoration: none;
+    }
+
+    .btn:active {
+        transform: translateY(0) scale(0.98);
+        transition: var(--transition-fast);
+    }
+
+    .btn:focus {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+
+    .btn-secondary {
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        border: 2px solid var(--border-medium);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary:hover {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        border-color: var(--primary);
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-2px) scale(1.02);
+    }
+
+    .btn-outline {
+        background: transparent;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+        box-shadow: none;
+    }
+
+    .btn-outline:hover {
+        background: var(--primary);
+        color: var(--text-white);
+        border-color: var(--primary);
+    }
+
+    .btn-filter {
+        background: var(--primary-gradient);
+        padding: 0.875rem var(--spacing-xl);
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        font-size: 0.875rem;
+        border-radius: var(--border-radius-lg);
+    }
+
+    .btn-sm {
+        padding: var(--spacing-sm) var(--spacing-md);
+        font-size: 0.8125rem;
+        border-radius: var(--border-radius-sm);
+        min-width: 36px;
+        height: 36px;
+    }
+
+    .btn-lg {
+        padding: var(--spacing-md) var(--spacing-xl);
+        font-size: 1.0625rem;
+        border-radius: var(--border-radius-lg);
+    }
+
+    .btn-icon-only {
+        padding: var(--spacing-sm);
+        width: 40px;
+        height: 40px;
+        border-radius: var(--border-radius-md);
+    }
+
+    .btn-ghost {
+        background: transparent;
+        color: var(--text-secondary);
+        border: none;
+        box-shadow: none;
+    }
+
+    .btn-ghost:hover {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        transform: none;
+        box-shadow: none;
+    }
+
+    .requests-table {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        overflow: hidden;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        margin: 0 2rem 2rem 2rem;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+        position: relative;
+    }
+
+    .requests-table::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.3), transparent);
+    }
+
+    .table {
+        width: 100%;
+        margin: 0;
+        background: transparent;
+        border-collapse: collapse;
+        border-spacing: 0;
+    }
+
+    .table thead {
+        background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+        position: relative;
+    }
+
+    .table thead::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        opacity: 0.3;
+    }
+
+    .table thead th {
+        background: transparent;
+        border: none;
+        padding: 1rem;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-secondary);
+        text-align: left;
+        vertical-align: middle;
+        border-bottom: 2px solid var(--border-medium);
+    }
+
+    /* Larguras específicas das colunas - FORÇADAS */
+    .col-funcionario { width: 18% !important; min-width: 18% !important; max-width: 18% !important; }
+    .col-periodo { width: 22% !important; min-width: 22% !important; max-width: 22% !important; }
+    .col-dias { width: 12% !important; min-width: 12% !important; max-width: 12% !important; text-align: center; }
+    .col-tipo { width: 12% !important; min-width: 12% !important; max-width: 12% !important; }
+    .col-status { width: 14% !important; min-width: 14% !important; max-width: 14% !important; text-align: center; }
+    .col-solicitado { width: 16% !important; min-width: 16% !important; max-width: 16% !important; }
+    .col-acoes { width: 6% !important; min-width: 6% !important; max-width: 6% !important; text-align: center; }
+
+    /* Força alinhamento para DataTables */
+    .dataTables_wrapper .dataTables_scrollHead table,
+    .dataTables_wrapper .dataTables_scrollBody table {
+        table-layout: fixed !important;
+        width: 100% !important;
+    }
+
+    .dataTables_wrapper .dataTables_scrollHead th:nth-child(1),
+    .dataTables_wrapper .dataTables_scrollBody td:nth-child(1) {
+        width: 18% !important;
+        min-width: 18% !important;
+        max-width: 18% !important;
+    }
+
+    .dataTables_wrapper .dataTables_scrollHead th:nth-child(2),
+    .dataTables_wrapper .dataTables_scrollBody td:nth-child(2) {
+        width: 22% !important;
+        min-width: 22% !important;
+        max-width: 22% !important;
+    }
+
+    .dataTables_wrapper .dataTables_scrollHead th:nth-child(3),
+    .dataTables_wrapper .dataTables_scrollBody td:nth-child(3) {
+        width: 12% !important;
+        min-width: 12% !important;
+        max-width: 12% !important;
+    }
+
+    .dataTables_wrapper .dataTables_scrollHead th:nth-child(4),
+    .dataTables_wrapper .dataTables_scrollBody td:nth-child(4) {
+        width: 12% !important;
+        min-width: 12% !important;
+        max-width: 12% !important;
+    }
+
+    .dataTables_wrapper .dataTables_scrollHead th:nth-child(5),
+    .dataTables_wrapper .dataTables_scrollBody td:nth-child(5) {
+        width: 14% !important;
+        min-width: 14% !important;
+        max-width: 14% !important;
+    }
+
+    .dataTables_wrapper .dataTables_scrollHead th:nth-child(6),
+    .dataTables_wrapper .dataTables_scrollBody td:nth-child(6) {
+        width: 16% !important;
+        min-width: 16% !important;
+        max-width: 16% !important;
+    }
+
+    .dataTables_wrapper .dataTables_scrollHead th:nth-child(7),
+    .dataTables_wrapper .dataTables_scrollBody td:nth-child(7) {
+        width: 6% !important;
+        min-width: 6% !important;
+        max-width: 6% !important;
+    }
+
+    /* Sincronização das larguras das tabelas do DataTables */
+    .dataTables_wrapper .dataTables_scrollHead,
+    .dataTables_wrapper .dataTables_scrollBody {
+        overflow-x: auto !important;
+    }
+
+    .dataTables_wrapper .dataTables_scrollBody {
+        border-top: none !important;
+    }
+
+    /* Força recálculo quando necessário */
+    .dataTables_wrapper.force-recalc .dataTables_scrollHead table,
+    .dataTables_wrapper.force-recalc .dataTables_scrollBody table {
+        width: auto !important;
+    }
+
+    .dataTables_wrapper.force-recalc .dataTables_scrollHead table th,
+    .dataTables_wrapper.force-recalc .dataTables_scrollBody table td {
+        width: auto !important;
+        min-width: auto !important;
+        max-width: none !important;
+    }
+
+    .table thead th:first-child {
+        border-top-left-radius: var(--border-radius-2xl);
+        padding-left: var(--spacing-xl);
+    }
+
+    .table thead th:last-child {
+        border-top-right-radius: var(--border-radius-2xl);
+        padding-right: var(--spacing-xl);
+    }
+
+    .table tbody tr {
+        border-bottom: 1px solid var(--border-light);
+        transition: var(--transition-normal);
+        position: relative;
+        cursor: pointer;
+    }
+
+    .table tbody tr::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 0;
+        background: var(--primary-gradient);
+        transition: var(--transition-normal);
+    }
+
+    .table tbody tr:hover::before {
+        width: 4px;
+    }
+
+    .table tbody tr:hover {
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(29, 78, 216, 0.02) 100%);
+        transform: translateX(2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .table tbody tr:last-child:hover {
+        border-bottom-left-radius: var(--border-radius-2xl);
+        border-bottom-right-radius: var(--border-radius-2xl);
+    }
+
+    .table tbody td {
+        padding: 1rem;
+        border: none;
+        vertical-align: middle;
+        color: var(--text-primary);
+        font-weight: 500;
+        font-size: 0.875rem;
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .table tbody td:first-child {
+        padding-left: var(--spacing-xl);
+    }
+
+    .table tbody td:last-child {
+        padding-right: var(--spacing-xl);
+    }
+
+    .table tbody tr:hover td {
+        color: var(--text-primary);
+    }
+
+    /* Table responsive wrapper */
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table-responsive::-webkit-scrollbar {
+        height: 8px;
+    }
+
+    .table-responsive::-webkit-scrollbar-track {
+        background: var(--bg-secondary);
+        border-radius: 4px;
+    }
+
+    .table-responsive::-webkit-scrollbar-thumb {
+        background: var(--border-dark);
+        border-radius: 4px;
+    }
+
+    .table-responsive::-webkit-scrollbar-thumb:hover {
+        background: var(--primary);
+    }
+
+    .status-badge {
+        padding: var(--spacing-sm) var(--spacing-md);
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        position: relative;
+        overflow: hidden;
+        transition: var(--transition-fast);
+    }
+
+    .status-badge::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: var(--transition-normal);
+    }
+
+    .status-badge:hover::before {
+        left: 100%;
+    }
+
+    .status-badge i {
+        font-size: 0.625rem;
+    }
+
+    .status-success {
+        background: var(--success-gradient);
+        color: var(--text-white);
+    }
+
+    .status-warning {
+        background: var(--warning-gradient);
+        color: var(--text-white);
+    }
+
+    .status-danger {
+        background: var(--danger-gradient);
+        color: var(--text-white);
+    }
+
+    .status-info {
+        background: var(--info-gradient);
+        color: var(--text-white);
+    }
+
+    .status-secondary {
+        background: linear-gradient(135deg, #6b7280, #4b5563);
+        color: var(--text-white);
+    }
+
+    .status-primary {
+        background: var(--purple-gradient);
+        color: var(--text-white);
+    }
+
+    .status-pending {
+        background: var(--warning-gradient);
+        color: var(--text-white);
+        animation: pulse 2s infinite;
+    }
+
+    .status-approved {
+        background: var(--success-gradient);
+        color: var(--text-white);
+    }
+
+    .status-rejected {
+        background: var(--danger-gradient);
+        color: var(--text-white);
+    }
+
+    .status-ongoing {
+        background: var(--info-gradient);
+        color: var(--text-white);
+        animation: pulse 2s infinite;
+    }
+
+    /* Componentes simples da tabela */
+    .employee-simple {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .employee-avatar-simple {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 0.75rem;
+        flex-shrink: 0;
+    }
+
+    .employee-info-simple {
+        flex: 1;
+    }
+
+    .employee-name-simple {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        line-height: 1.2;
+        margin-bottom: 0.125rem;
+    }
+
+    .employee-code-simple {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .period-info {
+        font-weight: 500;
+    }
+
+    .period-dates {
+        font-size: 0.875rem;
+        color: var(--text-primary);
+    }
+
+    .days-info {
+        text-align: center;
+    }
+
+    .days-number {
+        display: block;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary);
+        line-height: 1;
+    }
+
+    .days-label {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .type-info {
+        font-weight: 500;
+        text-transform: capitalize;
+    }
+
+    .status-badge-simple {
+        display: inline-block;
+        padding: 0.375rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-aprovada { background: #dcfce7; color: #166534; }
+    .status-pendente { background: #fef3c7; color: #92400e; }
+    .status-rejeitada { background: #fee2e2; color: #991b1b; }
+    .status-em_andamento { background: #dbeafe; color: #1e40af; }
+
+    .request-date {
+        text-align: left;
+    }
+
+    .date-main {
+        font-weight: 500;
+        font-size: 0.875rem;
+        color: var(--text-primary);
+        line-height: 1.2;
+    }
+
+    .date-time {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        margin-top: 0.125rem;
+    }
+
+    .actions-simple {
+        display: flex;
+        gap: 0.25rem;
+        justify-content: center;
+    }
+
+    .btn-action {
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 0.75rem;
+    }
+
+    .btn-view { background: #e0f2fe; color: #0277bd; }
+    .btn-view:hover { background: #b3e5fc; }
+
+    .btn-approve { background: #e8f5e8; color: #2e7d32; }
+    .btn-approve:hover { background: #c8e6c9; }
+
+    .btn-reject { background: #ffebee; color: #c62828; }
+    .btn-reject:hover { background: #ffcdd2; }
+
+    .empty-state-simple {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-secondary);
+    }
+
+    .empty-state-simple i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state-simple h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state-simple p {
+        margin-bottom: 1.5rem;
+    }
+
+
+
+    .btn-approve {
+        background: var(--success-gradient);
+        color: var(--text-white);
+        border: none;
+    }
+
+    .btn-approve:hover {
+        box-shadow: 0 8px 25px rgba(5, 150, 105, 0.4);
+        color: var(--text-white);
+        transform: translateY(-2px) scale(1.05);
+    }
+
+    .btn-reject {
+        background: var(--danger-gradient);
+        color: var(--text-white);
+        border: none;
+    }
+
+    .btn-reject:hover {
+        box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4);
+        color: var(--text-white);
+        transform: translateY(-2px) scale(1.05);
+    }
+
+    .btn-view {
+        background: var(--info-gradient);
+        color: var(--text-white);
+        border: none;
+    }
+
+    .btn-view:hover {
+        box-shadow: 0 8px 25px rgba(14, 165, 233, 0.4);
+        color: var(--text-white);
+        transform: translateY(-2px) scale(1.05);
+    }
+
+    .btn-edit {
+        background: var(--purple-gradient);
+        color: var(--text-white);
+        border: none;
+    }
+
+    .btn-edit:hover {
+        box-shadow: 0 8px 25px rgba(124, 58, 237, 0.4);
+        color: var(--text-white);
+        transform: translateY(-2px) scale(1.05);
+    }
+
+    .action-tooltip {
+        position: relative;
+    }
+
+    .action-tooltip::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--text-primary);
+        color: var(--text-white);
+        padding: var(--spacing-xs) var(--spacing-sm);
+        border-radius: var(--border-radius-sm);
+        font-size: 0.75rem;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition: var(--transition-fast);
+        z-index: 1000;
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .action-tooltip:hover::after {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .urgent-indicator {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+
+    .pagination {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        border-radius: 12px;
+        border: 1px solid var(--glass-border);
+        padding: 0.5rem;
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .page-link {
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .page-link:hover {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+        text-decoration: none;
+    }
+
+    .page-link.active {
+        background: var(--primary-gradient);
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-muted);
+        background: var(--bg-primary);
+        border-radius: 24px;
+        margin: 2rem;
+        border: 2px dashed var(--border-medium);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1.5rem;
+        opacity: 0.3;
+        color: var(--primary);
+    }
+
+    .empty-state h3 {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+        line-height: 1.6;
+    }
+
+    /* Melhorias nos badges de status */
+    .status-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Melhorias nos botões de ação */
+    .request-actions {
+        display: flex;
+        gap: 0.4rem;
+        justify-content: flex-end;
+    }
+
+    .btn-sm {
+        padding: 0.6rem;
+        font-size: 0.8rem;
+        border-radius: 10px;
+        min-width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .btn-sm:hover {
+        transform: translateY(-2px) scale(1.05);
+    }
+
+    /* Melhorias na informação do funcionário */
+    .employee-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .employee-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+    }
+
+    .employee-details {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    /* Indicador de urgência melhorado */
+    .urgent-indicator {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        padding: 0.2rem 0.6rem;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        animation: pulse 2s infinite;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Paginação melhorada */
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        margin: 2rem;
+    }
+
+    .pagination {
+        background: var(--bg-primary);
+        border-radius: 16px;
+        border: 1px solid var(--border-light);
+        padding: 0.5rem;
+        display: flex;
+        gap: 0.3rem;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .page-link {
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        padding: 0.8rem 1rem;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.9rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        min-width: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .page-link:hover {
+        background: var(--bg-secondary);
+        color: var(--primary);
+        text-decoration: none;
+        transform: translateY(-1px);
+    }
+
+    .page-link.active {
+        background: var(--primary-gradient);
+        color: white;
+        box-shadow: var(--shadow-sm);
+    }
+
+    /* Responsividade */
+    @media (max-width: 1200px) {
+        .stats-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .header-title {
+            font-size: 2rem;
+        }
+        
+        .header-subtitle {
+            font-size: 1rem;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            padding: 0 1rem;
+        }
+        
+        .filter-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .filters-section {
+            margin: 0 1rem 2rem 1rem;
+            padding: 1.5rem;
+        }
+        
+        .requests-table {
+            margin: 0 1rem;
+            border-radius: 16px;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        .table {
+            min-width: 800px;
+        }
+        
+        .table thead th,
+        .table tbody td {
+            padding: 1rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .page-header {
+            padding: 2rem 0;
+        }
+        
+        .header-content {
+            flex-direction: column;
+            gap: 1.5rem;
+            text-align: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .stat-number {
+            font-size: 2.2rem;
+        }
+        
+        .header-icon {
+            padding: 1rem;
+        }
+        
+        .btn {
+            padding: 0.7rem 1.4rem;
+            font-size: 0.85rem;
+        }
+    }
+
+    /* Animações melhoradas */
+    .fade-in {
+        animation: fadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .slide-up {
+        animation: slideUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes fadeIn {
+        from { 
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideUp {
+        from { 
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% { 
+            opacity: 1;
+            transform: scale(1);
+        }
+        50% { 
+            opacity: 0.8;
+            transform: scale(1.02);
+        }
+    }
+
+    /* Scroll suave */
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* Loading states */
+    .loading {
+        opacity: 0.6;
+        pointer-events: none;
+        position: relative;
+    }
+
+    .loading::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 20px;
+        height: 20px;
+        margin: -10px 0 0 -10px;
+        border: 2px solid var(--primary);
+        border-top: 2px solid transparent;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Micro-interações */
+    .stat-card,
+    .btn,
+    .form-control,
+    .page-link {
+        will-change: transform;
+    }
+
+    /* Focus states melhorados */
+    .btn:focus,
+    .form-control:focus,
+    .page-link:focus {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+
+    /* Estados de hover para touch devices */
+    @media (hover: none) {
+        .stat-card:hover,
+        .glass-card:hover,
+        .btn:hover,
+        .table tbody tr:hover {
+            transform: none;
+        }
+    }
+</style>
+
+    
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* Loading animation */
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Smooth transitions */
+        * {
+            transition: all 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="h-full bg-gray-50 font-sans antialiased">
+    <div id="app" class="min-h-full flex flex-col">
+        <!-- Skip to main content for accessibility -->
+        <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary-600 text-white px-4 py-2 rounded-md z-50">
+            Pular para o conteúdo principal
+        </a>
+        
+        <!-- Header Navigation -->
+        <header class="bg-white shadow-sm border-b border-gray-200">
+            <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" role="navigation" aria-label="Navegação principal">
+                <div class="flex justify-between h-16">
+                    <!-- Logo and primary navigation -->
+                    <div class="flex">
+                        <div class="flex-shrink-0 flex items-center">
+                            <a href="/" class="flex items-center space-x-2 text-primary-600 hover:text-primary-700">
+                                <i class="fas fa-users text-2xl" aria-hidden="true"></i>
+                                <span class="font-bold text-xl hidden sm:block">Sistema de RH</span>
+                                <span class="font-bold text-xl sm:hidden">RH</span>
+                            </a>
+                        </div>
+                        
+                        <!-- Desktop navigation -->
+                        <div class="hidden md:ml-6 md:flex md:space-x-8">
+                            
+                            <a href="/admissao/" 
+                               class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 border-transparent">
+                                <i class="fas fa-user-plus mr-2" aria-hidden="true"></i>
+                                Admissão
+                            </a>
+                            <a href="/ponto/" 
+                               class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 border-transparent">
+                                <i class="fas fa-clock mr-2" aria-hidden="true"></i>
+                                Ponto
+                            </a>
+                            <a href="/folha/" 
+                               class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 border-transparent">
+                                <img src="/static/dollar.png?v=12345" alt="Dollar" class="w-4 h-4 mr-2" style="filter: brightness(0) saturate(100%) invert(42%) sepia(7%) saturate(1166%) hue-rotate(177deg) brightness(94%) contrast(86%);">
+                                Folha
+                            </a>
+                            <a href="/ferias/" 
+                               class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 border-transparent">
+                                <i class="fas fa-umbrella-beach mr-2" aria-hidden="true"></i>
+                                Férias
+                            </a>
+                            <a href="/relatorios/" 
+                               class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 border-transparent">
+                                <i class="fas fa-chart-bar mr-2" aria-hidden="true"></i>
+                                Relatórios
+                            </a>
+                            
+                        </div>
+                    </div>
+                    
+                    <!-- User menu and mobile menu button -->
+                    <div class="flex items-center">
+                        
+                        <!-- User dropdown -->
+                        <div class="relative ml-3">
+                            <div>
+                                <button type="button" 
+                                        class="user-menu-button bg-white rounded-full flex text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500" 
+                                        id="user-menu-button" 
+                                        aria-expanded="false" 
+                                        aria-haspopup="true">
+                                    <span class="sr-only">Abrir menu do usuário</span>
+                                    <div class="h-8 w-8 rounded-full bg-primary-500 flex items-center justify-center">
+                                        <span class="text-white text-sm font-medium">
+                                            A
+                                        </span>
+                                    </div>
+                                </button>
+                            </div>
+                            
+                            <div class="user-menu-dropdown hidden origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:within:outline-none z-50" 
+                                 role="menu" 
+                                 aria-orientation="vertical" 
+                                 aria-labelledby="user-menu-button">
+                                <div class="py-1" role="none">
+                                    <div class="px-4 py-2 text-sm text-gray-700 border-b border-gray-100">
+                                        <div class="font-medium">Administrador Sistema</div>
+                                        <div class="text-gray-500">admin@sistema-rh.com</div>
+                                    </div>
+                                    <a href="/admin/" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">
+                                        <i class="fas fa-cog mr-2" aria-hidden="true"></i>
+                                        Administração
+                                    </a>
+                                    <a href="/logout/" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">
+                                        <i class="fas fa-sign-out-alt mr-2" aria-hidden="true"></i>
+                                        Sair
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        
+                        <!-- Mobile menu button -->
+                        <div class="md:hidden ml-2">
+                            <button type="button" 
+                                    class="mobile-menu-button bg-white inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500" 
+                                    aria-controls="mobile-menu" 
+                                    aria-expanded="false">
+                                <span class="sr-only">Abrir menu principal</span>
+                                <i class="fas fa-bars block h-6 w-6" aria-hidden="true"></i>
+                                <i class="fas fa-times hidden h-6 w-6" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mobile menu -->
+                <div class="mobile-menu hidden md:hidden" id="mobile-menu">
+                    <div class="pt-2 pb-3 space-y-1">
+                        <a href="/admissao/" 
+                           class="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 hover:border-gray-300">
+                            <i class="fas fa-user-plus mr-2" aria-hidden="true"></i>
+                            Admissão
+                        </a>
+                        <a href="/ponto/" 
+                           class="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 hover:border-gray-300">
+                            <i class="fas fa-clock mr-2" aria-hidden="true"></i>
+                            Ponto
+                        </a>
+                        <a href="/folha/" 
+                           class="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 hover:border-gray-300">
+                            <img src="/static/dollar.png?v=12345" alt="Dollar" class="w-4 h-4 mr-2 inline-block" style="filter: brightness(0) saturate(100%) invert(42%) sepia(7%) saturate(1166%) hue-rotate(177deg) brightness(94%) contrast(86%);">
+                            Folha
+                        </a>
+                        <a href="/ferias/" 
+                           class="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 hover:border-gray-300">
+                            <i class="fas fa-umbrella-beach mr-2" aria-hidden="true"></i>
+                            Férias
+                        </a>
+                        <a href="/relatorios/" 
+                           class="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 hover:border-gray-300">
+                            <i class="fas fa-chart-bar mr-2" aria-hidden="true"></i>
+                            Relatórios
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </header>
+        
+        <!-- Main Content -->
+        <main id="main-content" class="flex-1" role="main">
+            <!-- Botão de Voltar Universal (exceto na página inicial) -->
+            
+                
+
+<!-- Botão de Voltar Universal -->
+<div class="back-button-container">
+    <button onclick="goBack()" class="modern-back-button group relative bg-white hover:bg-gray-50 text-gray-700 font-medium py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200 hover:border-gray-300">
+        <div class="bg-green-400 rounded-xl h-12 w-12 flex items-center justify-center absolute left-1 top-[4px] group-hover:w-[calc(100%-8px)] z-10 duration-500">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" height="25px" width="25px" class="transition-transform group-hover:-translate-x-1">
+                <path d="M224 480h640a32 32 0 1 1 0 64H224a32 32 0 0 1 0-64z" fill="#000000"></path>
+                <path d="m237.248 512 265.408 265.344a32 32 0 0 1-45.312 45.312l-288-288a32 32 0 0 1 0-45.312l288-288a32 32 0 1 1 45.312 45.312L237.248 512z" fill="#000000"></path>
+            </svg>
+        </div>
+        <span class="translate-x-2 group-hover:text-white transition-colors duration-500">VOLTAR</span>
+    </button>
+</div>
+
+<style>
+.back-button-container {
+    position: fixed;
+    top: 100px;
+    right: 20px;
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+
+.modern-back-button {
+    min-width: 120px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.modern-back-button:hover {
+    transform: translateY(-2px);
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .back-button-container {
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        top: auto;
+    }
+    
+    .modern-back-button {
+        min-width: 100px;
+        padding: 12px 16px;
+        font-size: 14px;
+    }
+    
+    .modern-back-button .bg-green-400 {
+        height: 40px;
+        width: 40px;
+    }
+    
+    .modern-back-button svg {
+        height: 20px;
+        width: 20px;
+    }
+}
+
+/* Animação de entrada */
+@keyframes slideInRight {
+    from {
+        transform: translateX(100px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.back-button-container {
+    animation: slideInRight 0.5s ease-out;
+}
+</style>
+
+<script>
+function goBack() {
+    try {
+        // Funcionalidade inteligente de voltar
+        const currentPath = window.location.pathname;
+        
+        // Mapeamento de páginas específicas para seus dashboards
+        const moduleMapping = {
+            '/admissao/': {
+                dashboard: '/admissao/',
+                parent: '/'
+            },
+            '/ponto/': {
+                dashboard: '/ponto/',
+                parent: '/'
+            },
+            '/folha/': {
+                dashboard: '/folha/',
+                parent: '/'
+            },
+            '/ferias/': {
+                dashboard: '/ferias/',
+                parent: '/'
+            },
+            '/relatorios/': {
+                dashboard: '/relatorios/',
+                parent: '/'
+            },
+            '/auth/': {
+                dashboard: '/auth/',
+                parent: '/'
+            }
+        };
+        
+        // Verifica se é uma subpágina de um módulo específico
+        for (const [module, config] of Object.entries(moduleMapping)) {
+            if (currentPath.startsWith(module)) {
+                // Se estiver em uma subpágina do módulo, volta para o dashboard do módulo
+                if (currentPath !== module) {
+                    window.location.href = config.dashboard;
+                    return;
+                }
+                // Se já estiver no dashboard do módulo, volta para o dashboard principal
+                window.location.href = config.parent;
+                return;
+            }
+        }
+        
+        // Comportamento padrão: usar histórico do navegador
+        if (window.history.length > 1 && document.referrer && document.referrer !== window.location.href) {
+            window.history.back();
+        } else {
+            // Se não há histórico, vai para o dashboard principal
+            window.location.href = '/';
+        }
+    } catch (error) {
+        console.error('Erro no botão voltar:', error);
+        // Em caso de erro, sempre volta para o dashboard principal
+        window.location.href = '/';
+    }
+}
+
+// Adiciona funcionalidade de teclado (ESC para voltar)
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+        // Verifica se não há modal ou input focado
+        const activeElement = document.activeElement;
+        const isInputFocused = activeElement && (
+            activeElement.tagName === 'INPUT' || 
+            activeElement.tagName === 'TEXTAREA' || 
+            activeElement.tagName === 'SELECT' ||
+            activeElement.contentEditable === 'true'
+        );
+        
+        const hasModal = document.querySelector('.modal:not(.hidden)') || 
+                        document.querySelector('[role="dialog"]:not(.hidden)');
+        
+        if (!isInputFocused && !hasModal) {
+            goBack();
+        }
+    }
+});
+
+// Mostra/esconde o botão baseado no scroll (suave)
+let lastScrollTop = 0;
+let scrollTimeout;
+
+window.addEventListener('scroll', function() {
+    const backButton = document.querySelector('.back-button-container');
+    if (backButton) {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        
+        // Limpa timeout anterior
+        clearTimeout(scrollTimeout);
+        
+        // Define novo timeout para suavizar a animação
+        scrollTimeout = setTimeout(() => {
+            if (scrollTop > lastScrollTop && scrollTop > 150) {
+                // Scrolling down - esconde parcialmente
+                backButton.style.transform = 'translateX(60px)';
+                backButton.style.opacity = '0.6';
+            } else {
+                // Scrolling up - mostra completamente
+                backButton.style.transform = 'translateX(0)';
+                backButton.style.opacity = '1';
+            }
+            
+            lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+        }, 100);
+    }
+}, { passive: true });
+
+// Adiciona tooltip dinâmico
+document.addEventListener('DOMContentLoaded', function() {
+    const backButton = document.querySelector('.modern-back-button');
+    if (backButton) {
+        // Adiciona título para acessibilidade
+        backButton.setAttribute('title', 'Voltar (ESC)');
+        backButton.setAttribute('aria-label', 'Voltar para a página anterior');
+        
+        // Adiciona feedback visual ao clicar
+        backButton.addEventListener('click', function() {
+            this.style.transform = 'translateY(-1px) scale(0.98)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 150);
+        });
+    }
+});
+
+// Previne múltiplos cliques rápidos
+let isNavigating = false;
+const originalGoBack = goBack;
+goBack = function() {
+    if (isNavigating) return;
+    isNavigating = true;
+    
+    setTimeout(() => {
+        isNavigating = false;
+    }, 1000);
+    
+    originalGoBack();
+};
+</script>
+            
+            
+            <!-- Breadcrumb -->
+            
+            
+            <!-- Page Header -->
+            
+<div class="page-header">
+    <div class="header-content">
+        <div class="header-left">
+            <div class="header-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="header-text">
+                <h1 class="header-title">
+                    Solicitações de Férias
+                </h1>
+                <p class="header-subtitle">
+                    Gerencie e acompanhe todas as solicitações de férias da sua equipe
+                </p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-outline" onclick="exportRequests()">
+                <i class="fas fa-download"></i>
+                Exportar
+            </button>
+            <button class="btn" onclick="openNewRequestModal()">
+                <i class="fas fa-plus"></i>
+                Nova Solicitação
+            </button>
+        </div>
+    </div>
+</div>
+
+            
+            <!-- Messages -->
+            
+            
+            <!-- Content -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                
+<div class="page-container">
+    <div class="main-content">
+        <div class="max-w-7xl mx-auto">
+            
+            <!-- Estatísticas -->
+            <div class="stats-grid fade-in">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="stat-number">27</div>
+                    <div class="stat-label">Total de Solicitações</div>
+                </div>
+                <div class="stat-card urgent">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-number">10</div>
+                    <div class="stat-label">Pendentes</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-number">10</div>
+                    <div class="stat-label">Aprovadas</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-icon">
+                        <i class="fas fa-umbrella-beach"></i>
+                    </div>
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Em Férias Agora</div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-number">1</div>
+                    <div class="stat-label">Urgentes</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-number">27</div>
+                    <div class="stat-label">Este Mês</div>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="filters-section slide-up">
+                <div class="filters-header">
+                    <h3 class="filters-title">
+                        <i class="fas fa-filter"></i>
+                        Filtros Avançados
+                    </h3>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="fixTableManually()" title="Corrigir alinhamento da tabela">
+                            <i class="fas fa-wrench"></i>
+                            Corrigir Tabela
+                        </button>
+                        <button type="button" class="filter-toggle" onclick="toggleFilters()">
+                            <i class="fas fa-chevron-down"></i>
+                            Expandir
+                        </button>
+                    </div>
+                </div>
+                <form method="get" class="filter-grid" id="filterGrid">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-tag"></i>
+                        Status
+                    </label>
+                    <select name="status" class="form-control">
+                        <option value="">Todos os status</option>
+                        
+                        <option value="pendente" >
+                            Pendente
+                        </option>
+                        
+                        <option value="aprovada" >
+                            Aprovada
+                        </option>
+                        
+                        <option value="rejeitada" >
+                            Rejeitada
+                        </option>
+                        
+                        <option value="cancelada" >
+                            Cancelada
+                        </option>
+                        
+                        <option value="em_andamento" >
+                            Em Andamento
+                        </option>
+                        
+                        <option value="finalizada" >
+                            Finalizada
+                        </option>
+                        
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-user"></i>
+                        Funcionário
+                    </label>
+                    <select name="employee" class="form-control">
+                        <option value="">Todos os funcionários</option>
+                        
+                        <option value="55ff5194-10bc-4cc8-8dac-bf327e7934f5" >
+                            Funcionário 1
+                        </option>
+                        
+                        <option value="3fe41b50-5122-46c2-b6a3-56008110c970" >
+                            Funcionário 2
+                        </option>
+                        
+                        <option value="a4ef4141-f688-4989-8c86-8497f3f98f0b" >
+                            Funcionário 3
+                        </option>
+                        
+                        <option value="bcacae24-b920-4d89-be82-68030df960f4" >
+                            Funcionário 4
+                        </option>
+                        
+                        <option value="6ba3395c-1df8-45f5-8a67-eef36464f382" >
+                            Funcionário 5
+                        </option>
+                        
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-building"></i>
+                        Departamento
+                    </label>
+                    <select name="department" class="form-control">
+                        <option value="">Todos os departamentos</option>
+                        
+                        <option value="Geral" >
+                            Geral
+                        </option>
+                        
+                        <option value="Geral" >
+                            Geral
+                        </option>
+                        
+                        <option value="Geral" >
+                            Geral
+                        </option>
+                        
+                        <option value="Geral" >
+                            Geral
+                        </option>
+                        
+                        <option value="Geral" >
+                            Geral
+                        </option>
+                        
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-calendar"></i>
+                        Ano
+                    </label>
+                    <select name="year" class="form-control">
+                        <option value="">Todos os anos</option>
+                        
+                        <option value="2026" >
+                            2026
+                        </option>
+                        
+                        <option value="2025" >
+                            2025
+                        </option>
+                        
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-calendar-alt"></i>
+                        Mês
+                    </label>
+                    <select name="month" class="form-control">
+                        <option value="">Todos os meses</option>
+                        
+                        <option value="1" >
+                            Janeiro
+                        </option>
+                        
+                        <option value="2" >
+                            Fevereiro
+                        </option>
+                        
+                        <option value="3" >
+                            Março
+                        </option>
+                        
+                        <option value="4" >
+                            Abril
+                        </option>
+                        
+                        <option value="5" >
+                            Maio
+                        </option>
+                        
+                        <option value="6" >
+                            Junho
+                        </option>
+                        
+                        <option value="7" >
+                            Julho
+                        </option>
+                        
+                        <option value="8" >
+                            Agosto
+                        </option>
+                        
+                        <option value="9" >
+                            Setembro
+                        </option>
+                        
+                        <option value="10" >
+                            Outubro
+                        </option>
+                        
+                        <option value="11" >
+                            Novembro
+                        </option>
+                        
+                        <option value="12" >
+                            Dezembro
+                        </option>
+                        
+                    </select>
+                </div>
+                
+                <div class="form-group form-group-with-icon">
+                    <label class="form-label">
+                        <i class="fas fa-search"></i>
+                        Buscar
+                    </label>
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Nome, código ou motivo..." 
+                           value="">
+                    <i class="form-icon fas fa-search"></i>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">&nbsp;</label>
+                    <div style="display: flex; gap: var(--spacing-sm);">
+                        <button type="submit" class="btn btn-filter">
+                            <i class="fas fa-filter"></i>
+                            Filtrar
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="clearFilters()">
+                            <i class="fas fa-times"></i>
+                            Limpar
+                        </button>
+                    </div>
+                </div>
+                
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-filter">
+                            <i class="fas fa-search"></i>
+                            Filtrar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tabela de Solicitações -->
+            <div class="requests-table slide-up">
+            
+            <div class="table-responsive">
+                <table class="table custom-table">
+                    <thead>
+                        <tr>
+                            <th class="col-funcionario">Funcionário</th>
+                            <th class="col-periodo">Período</th>
+                            <th class="col-dias">Dias</th>
+                            <th class="col-tipo">Tipo</th>
+                            <th class="col-status">Status</th>
+                            <th class="col-solicitado">Solicitado em</th>
+                            <th class="col-acoes">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 5</div>
+                                        <div class="employee-code-simple">EMP005</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">12/12/2025 - 01/01/2026</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">21</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-aprovada">
+                                    Aprovada
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">14/08/2025</div>
+                                    <div class="date-time">10:07</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('a427b92a-e2f8-40c0-a1cf-de0e76065f93')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('a427b92a-e2f8-40c0-a1cf-de0e76065f93')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('a427b92a-e2f8-40c0-a1cf-de0e76065f93')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 5</div>
+                                        <div class="employee-code-simple">EMP005</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">02/12/2025 - 17/12/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">16</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-pendente">
+                                    Pendente
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">14/08/2025</div>
+                                    <div class="date-time">10:07</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('2d3a86fc-a86d-4d01-83ce-f4e99e0e4e9c')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('2d3a86fc-a86d-4d01-83ce-f4e99e0e4e9c')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('2d3a86fc-a86d-4d01-83ce-f4e99e0e4e9c')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 4</div>
+                                        <div class="employee-code-simple">EMP004</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">02/12/2025 - 27/12/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">26</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-rejeitada">
+                                    Rejeitada
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">14/08/2025</div>
+                                    <div class="date-time">10:07</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('54aaeb1c-e4bc-488e-9c56-81fbb7fb1890')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('54aaeb1c-e4bc-488e-9c56-81fbb7fb1890')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('54aaeb1c-e4bc-488e-9c56-81fbb7fb1890')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 4</div>
+                                        <div class="employee-code-simple">EMP004</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">22/11/2025 - 12/12/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">21</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-aprovada">
+                                    Aprovada
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">14/08/2025</div>
+                                    <div class="date-time">10:07</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('03dd5b5c-a4cc-4a2b-9213-c6a749653d6c')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('03dd5b5c-a4cc-4a2b-9213-c6a749653d6c')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('03dd5b5c-a4cc-4a2b-9213-c6a749653d6c')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 4</div>
+                                        <div class="employee-code-simple">EMP004</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">12/11/2025 - 27/11/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">16</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-pendente">
+                                    Pendente
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">14/08/2025</div>
+                                    <div class="date-time">10:07</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('7db5cf19-0fa8-4ca8-a430-494e9ee9e4b3')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('7db5cf19-0fa8-4ca8-a430-494e9ee9e4b3')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('7db5cf19-0fa8-4ca8-a430-494e9ee9e4b3')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 3</div>
+                                        <div class="employee-code-simple">EMP003</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">02/11/2025 - 22/11/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">21</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-aprovada">
+                                    Aprovada
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">14/08/2025</div>
+                                    <div class="date-time">10:07</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('87f2f877-47d0-4ffe-bea6-258132bc5f1f')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('87f2f877-47d0-4ffe-bea6-258132bc5f1f')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('87f2f877-47d0-4ffe-bea6-258132bc5f1f')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 3</div>
+                                        <div class="employee-code-simple">EMP003</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">23/10/2025 - 07/11/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">16</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-pendente">
+                                    Pendente
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">14/08/2025</div>
+                                    <div class="date-time">10:07</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('ad459833-4304-4aea-971a-cde2ee4e49c2')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('ad459833-4304-4aea-971a-cde2ee4e49c2')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('ad459833-4304-4aea-971a-cde2ee4e49c2')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 2</div>
+                                        <div class="employee-code-simple">EMP002</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">23/10/2025 - 17/11/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">26</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-rejeitada">
+                                    Rejeitada
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">14/08/2025</div>
+                                    <div class="date-time">10:07</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('3c711cb5-ac12-4570-be2c-5ab40afaefcb')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('3c711cb5-ac12-4570-be2c-5ab40afaefcb')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('3c711cb5-ac12-4570-be2c-5ab40afaefcb')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 2</div>
+                                        <div class="employee-code-simple">EMP002</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">13/10/2025 - 02/11/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">21</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-aprovada">
+                                    Aprovada
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">14/08/2025</div>
+                                    <div class="date-time">10:07</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('113e493c-029f-423a-b810-c4d6ac3b93f3')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('113e493c-029f-423a-b810-c4d6ac3b93f3')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('113e493c-029f-423a-b810-c4d6ac3b93f3')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 2</div>
+                                        <div class="employee-code-simple">EMP002</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">03/10/2025 - 18/10/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">16</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-pendente">
+                                    Pendente
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">14/08/2025</div>
+                                    <div class="date-time">10:07</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('76240f84-fdcc-4a28-b65b-333f5429f727')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('76240f84-fdcc-4a28-b65b-333f5429f727')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('76240f84-fdcc-4a28-b65b-333f5429f727')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 1</div>
+                                        <div class="employee-code-simple">EMP001</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">23/09/2025 - 13/10/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">21</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-aprovada">
+                                    Aprovada
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">14/08/2025</div>
+                                    <div class="date-time">10:07</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('33eb8054-d506-49ac-9921-02093e9cafa6')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('33eb8054-d506-49ac-9921-02093e9cafa6')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('33eb8054-d506-49ac-9921-02093e9cafa6')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 1</div>
+                                        <div class="employee-code-simple">EMP001</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">13/09/2025 - 28/09/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">16</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-pendente">
+                                    Pendente
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">14/08/2025</div>
+                                    <div class="date-time">10:07</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('478b755b-2555-4b0a-adb5-190017a09f8c')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('478b755b-2555-4b0a-adb5-190017a09f8c')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('478b755b-2555-4b0a-adb5-190017a09f8c')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 4</div>
+                                        <div class="employee-code-simple">EMP004</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">18/12/2025 - 09/01/2026</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">22</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-aprovada">
+                                    Aprovada
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">08/08/2025</div>
+                                    <div class="date-time">16:08</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('40a6f1bc-de17-4429-82b1-be53c124c48d')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('40a6f1bc-de17-4429-82b1-be53c124c48d')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('40a6f1bc-de17-4429-82b1-be53c124c48d')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 4</div>
+                                        <div class="employee-code-simple">EMP004</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">29/12/2025 - 20/01/2026</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">22</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-pendente">
+                                    Pendente
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">08/08/2025</div>
+                                    <div class="date-time">16:08</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('d79919b0-dfab-496b-ba08-5f0877629b88')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('d79919b0-dfab-496b-ba08-5f0877629b88')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('d79919b0-dfab-496b-ba08-5f0877629b88')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 2</div>
+                                        <div class="employee-code-simple">EMP002</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">22/01/2026 - 03/02/2026</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">12</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-rejeitada">
+                                    Rejeitada
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">08/08/2025</div>
+                                    <div class="date-time">16:08</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('9c8a51aa-c6cb-450f-bf80-4abb41bb8d58')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('9c8a51aa-c6cb-450f-bf80-4abb41bb8d58')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('9c8a51aa-c6cb-450f-bf80-4abb41bb8d58')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 5</div>
+                                        <div class="employee-code-simple">EMP005</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">30/10/2025 - 27/11/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">28</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-rejeitada">
+                                    Rejeitada
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">08/08/2025</div>
+                                    <div class="date-time">16:08</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('6020b61a-1a38-41c2-8d1e-fe31a4685b20')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('6020b61a-1a38-41c2-8d1e-fe31a4685b20')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('6020b61a-1a38-41c2-8d1e-fe31a4685b20')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 1</div>
+                                        <div class="employee-code-simple">EMP001</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">24/09/2025 - 14/10/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">20</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-pendente">
+                                    Pendente
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">08/08/2025</div>
+                                    <div class="date-time">16:08</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('ce72f809-b8ac-4fcb-a163-745d50393045')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('ce72f809-b8ac-4fcb-a163-745d50393045')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('ce72f809-b8ac-4fcb-a163-745d50393045')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 5</div>
+                                        <div class="employee-code-simple">EMP005</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">11/10/2025 - 18/10/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">7</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-aprovada">
+                                    Aprovada
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">08/08/2025</div>
+                                    <div class="date-time">16:08</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('14a1d286-f5ae-4233-b6e4-cf68ac3e5c37')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('14a1d286-f5ae-4233-b6e4-cf68ac3e5c37')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('14a1d286-f5ae-4233-b6e4-cf68ac3e5c37')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 5</div>
+                                        <div class="employee-code-simple">EMP005</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">28/11/2025 - 10/12/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">12</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-rejeitada">
+                                    Rejeitada
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">08/08/2025</div>
+                                    <div class="date-time">16:08</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('83846651-59bc-45a6-81fd-d4e159c49fbf')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('83846651-59bc-45a6-81fd-d4e159c49fbf')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('83846651-59bc-45a6-81fd-d4e159c49fbf')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="col-funcionario">
+                                <div class="employee-simple">
+                                    <div class="employee-avatar-simple">F</div>
+                                    <div class="employee-info-simple">
+                                        <div class="employee-name-simple">Funcionário 4</div>
+                                        <div class="employee-code-simple">EMP004</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-periodo">
+                                <div class="period-info">
+                                    
+                                        <div class="period-dates">16/12/2025 - 30/12/2025</div>
+                                    
+                                </div>
+                            </td>
+                            <td class="col-dias">
+                                <div class="days-info">
+                                    <span class="days-number">14</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-tipo">
+                                <div class="type-info">individual</div>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge-simple status-rejeitada">
+                                    Rejeitada
+                                </span>
+                            </td>
+                            <td class="col-solicitado">
+                                <div class="request-date">
+                                    <div class="date-main">08/08/2025</div>
+                                    <div class="date-time">16:08</div>
+                                </div>
+                            </td>
+                            <td class="col-acoes">
+                                <div class="actions-simple">
+                                    <button class="btn-action btn-view" onclick="viewRequest('d8af722c-3902-4680-aaf7-408067842d97')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-approve" onclick="approveRequest('d8af722c-3902-4680-aaf7-408067842d97')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-action btn-reject" onclick="rejectRequest('d8af722c-3902-4680-aaf7-408067842d97')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Paginação -->
+            
+            
+            
+            </div>
+        </div>
+    </div>
+</div>
+
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="bg-gray-700 mt-auto" role="contentinfo">
+            <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <!-- Logo e Título -->
+                    <div class="flex items-center justify-center mb-4">
+                        <img src="/static/sistema.gif" alt="Sistema RH" class="w-8 h-8 mr-3">
+                        <h3 class="text-white text-xl font-semibold">Sistema de Gestão de RH</h3>
+                    </div>
+                    
+                    <!-- Versão -->
+                    <div class="text-gray-300 text-sm mb-4">
+                        v1.0.0
+                    </div>
+                    
+                    <!-- Descrição -->
+                    <div class="text-gray-400 text-sm mb-6 max-w-md mx-auto">
+                        Solução completa para gestão de recursos humanos
+                    </div>
+                    
+                    <!-- Badges de Informação -->
+                    <div class="flex flex-wrap justify-center items-center gap-4 text-sm">
+                        <!-- Copyright -->
+                        <div class="flex items-center bg-blue-600 text-white px-3 py-1 rounded-full">
+                            <i class="fas fa-calendar mr-2"></i>
+                            © 2025
+                        </div>
+                        
+                        <!-- Segurança -->
+                        <div class="flex items-center bg-blue-600 text-white px-3 py-1 rounded-full">
+                            <i class="fas fa-shield-alt mr-2"></i>
+                            Seguro & Confiável
+                        </div>
+                        
+                        <!-- Status Online -->
+                        <div class="flex items-center bg-green-600 text-white px-3 py-1 rounded-full">
+                            <div class="w-2 h-2 bg-white rounded-full mr-2 animate-pulse"></div>
+                            Sistema Online
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Loading overlay -->
+    <div id="loading-overlay" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3 text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-primary-100">
+                    <i class="fas fa-spinner loading-spinner text-primary-600 text-xl" aria-hidden="true"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mt-4">Carregando...</h3>
+                <div class="mt-2 px-7 py-3">
+                    <p class="text-sm text-gray-500">
+                        Aguarde enquanto processamos sua solicitação.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    
+<!-- Script de correção da tabela -->
+<script src="/static/js/table-fix-final.js"></script>
+
+<script>
+// Funções específicas da página
+function viewRequest(requestId) {
+    if (requestId && requestId !== '0') {
+        alert(`Visualizar solicitação ID: ${requestId}`);
+    }
+}
+
+function approveRequest(requestId) {
+    if (requestId && requestId !== '0') {
+        if (confirm('Tem certeza que deseja aprovar esta solicitação?')) {
+            alert(`Solicitação ${requestId} aprovada!`);
+        }
+    }
+}
+
+function rejectRequest(requestId) {
+    if (requestId && requestId !== '0') {
+        if (confirm('Tem certeza que deseja rejeitar esta solicitação?')) {
+            alert(`Solicitação ${requestId} rejeitada!`);
+        }
+    }
+}
+
+function clearFilters() {
+    const form = document.querySelector('.filters-section form');
+    if (form) {
+        const inputs = form.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            if (input.type === 'text' || input.type === 'search') {
+                input.value = '';
+            } else if (input.type === 'select-one') {
+                input.selectedIndex = 0;
+            }
+        });
+        form.submit();
+    }
+}
+
+function openNewRequestModal() {
+    alert('Abrir modal de nova solicitação');
+}
+
+// Botão para correção manual da tabela
+function fixTableManually() {
+    if (window.fixTableAlignment) {
+        window.fixTableAlignment();
+        alert('Alinhamento da tabela corrigido!');
+    }
+}
+
+console.log('Scripts da página de férias carregados');
+</script>
+
+    
+    <!-- Core JavaScript -->
+    <script src="/static/js/core.js"></script>
+    <script src="/static/js/components.js"></script>
+    <script src="/static/js/offline-timetracking.js"></script>
+    <script src="/static/js/contextual-help.js"></script>
+    
+    <!-- Load contextual help CSS -->
+    <link rel="stylesheet" href="/static/css/contextual-help.css">
+    
+    <!-- Service Worker Registration - Temporariamente desabilitado -->
+    <script>
+        // Service Worker será habilitado após resolver problemas de configuração
+        console.log('Service Worker registration disabled for debugging');
+    </script>
+</body>
+</html>

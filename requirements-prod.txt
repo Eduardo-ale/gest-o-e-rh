@@ -1,0 +1,30 @@
+# Dependências de produção para Sistema RH
+-r requirements.txt
+
+# Servidor WSGI
+gunicorn==21.2.0
+
+# Monitoramento e métricas
+prometheus-client==0.19.0
+django-prometheus==2.3.1
+
+# Segurança
+django-security==0.20.0
+django-csp==3.7
+
+# Performance
+django-redis==5.4.0
+django-cachalot==2.6.1
+
+# Logging
+sentry-sdk[django]==1.38.0
+
+# SSL/TLS
+certbot==2.7.4
+certbot-nginx==2.7.4
+
+# Backup e arquivamento
+django-dbbackup==4.0.2
+
+# Healthcheck
+django-health-check==3.17.0

@@ -1,0 +1,174 @@
+<!-- Template de Tabela com Alinhamento Perfeito -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabela Alinhada - Solicitações de Férias</title>
+    <link rel="stylesheet" href="{% load static %}{% static 'css/table-alignment-fix.css' %}">
+</head>
+<body>
+    <div class="table-container">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Funcionário</th>
+                    <th>Período</th>
+                    <th>Dias</th>
+                    <th>Tipo</th>
+                    <th>Status</th>
+                    <th>Solicitado em</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Funcionário 4</td>
+                    <td>18/12/2025 - 09/01/2026</td>
+                    <td>22 DIAS</td>
+                    <td>Individual</td>
+                    <td class="status aprovado">APROVADA</td>
+                    <td>08/08/2025 16:08</td>
+                    <td class="acoes">
+                        <button class="btn-view" title="Visualizar">👁</button>
+                        <button class="btn-approve" title="Aprovar">✔</button>
+                        <button class="btn-reject" title="Rejeitar">❌</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Funcionário 4</td>
+                    <td>20/12/2025 - 20/01/2026</td>
+                    <td>22 DIAS</td>
+                    <td>Individual</td>
+                    <td class="status pendente">PENDENTE</td>
+                    <td>08/08/2025 16:08</td>
+                    <td class="acoes">
+                        <button class="btn-view" title="Visualizar">👁</button>
+                        <button class="btn-approve" title="Aprovar">✔</button>
+                        <button class="btn-reject" title="Rejeitar">❌</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Funcionário 2</td>
+                    <td>22/01/2026 - 03/02/2026</td>
+                    <td>12 DIAS</td>
+                    <td>Individual</td>
+                    <td class="status rejeitada">REJEITADA</td>
+                    <td>08/08/2025 16:08</td>
+                    <td class="acoes">
+                        <button class="btn-view" title="Visualizar">👁</button>
+                        <button class="btn-approve" title="Aprovar">✔</button>
+                        <button class="btn-reject" title="Rejeitar">❌</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Funcionário 5</td>
+                    <td>30/03/2025 - 27/04/2026</td>
+                    <td>28 DIAS</td>
+                    <td>Individual</td>
+                    <td class="status rejeitada">REJEITADA</td>
+                    <td>08/08/2025 16:08</td>
+                    <td class="acoes">
+                        <button class="btn-view" title="Visualizar">👁</button>
+                        <button class="btn-approve" title="Aprovar">✔</button>
+                        <button class="btn-reject" title="Rejeitar">❌</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Funcionário 1</td>
+                    <td>24/09/2025 - 14/10/2025</td>
+                    <td>20 DIAS</td>
+                    <td>Individual</td>
+                    <td class="status pendente">PENDENTE</td>
+                    <td>08/08/2025 16:08</td>
+                    <td class="acoes">
+                        <button class="btn-view" title="Visualizar">👁</button>
+                        <button class="btn-approve" title="Aprovar">✔</button>
+                        <button class="btn-reject" title="Rejeitar">❌</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Funcionário 5</td>
+                    <td>11/03/2025 - 18/03/2025</td>
+                    <td>7 DIAS</td>
+                    <td>Individual</td>
+                    <td class="status aprovado">APROVADA</td>
+                    <td>08/08/2025 16:08</td>
+                    <td class="acoes">
+                        <button class="btn-view" title="Visualizar">👁</button>
+                        <button class="btn-approve" title="Aprovar">✔</button>
+                        <button class="btn-reject" title="Rejeitar">❌</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Funcionário 5</td>
+                    <td>28/11/2025 - 10/12/2025</td>
+                    <td>12 DIAS</td>
+                    <td>Individual</td>
+                    <td class="status rejeitada">REJEITADA</td>
+                    <td>08/08/2025 16:08</td>
+                    <td class="acoes">
+                        <button class="btn-view" title="Visualizar">👁</button>
+                        <button class="btn-approve" title="Aprovar">✔</button>
+                        <button class="btn-reject" title="Rejeitar">❌</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Funcionário 4</td>
+                    <td>16/02/2025 - 30/03/2025</td>
+                    <td>14 DIAS</td>
+                    <td>Individual</td>
+                    <td class="status rejeitada">REJEITADA</td>
+                    <td>08/08/2025 16:08</td>
+                    <td class="acoes">
+                        <button class="btn-view" title="Visualizar">👁</button>
+                        <button class="btn-approve" title="Aprovar">✔</button>
+                        <button class="btn-reject" title="Rejeitar">❌</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Funcionário 2</td>
+                    <td>05/11/2025 - 02/12/2025</td>
+                    <td>27 DIAS</td>
+                    <td>Individual</td>
+                    <td class="status pendente">PENDENTE</td>
+                    <td>08/08/2025 16:08</td>
+                    <td class="acoes">
+                        <button class="btn-view" title="Visualizar">👁</button>
+                        <button class="btn-approve" title="Aprovar">✔</button>
+                        <button class="btn-reject" title="Rejeitar">❌</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Funcionário 4</td>
+                    <td>24/10/2025 - 10/11/2025</td>
+                    <td>17 DIAS</td>
+                    <td>Individual</td>
+                    <td class="status pendente">PENDENTE</td>
+                    <td>08/08/2025 16:08</td>
+                    <td class="acoes">
+                        <button class="btn-view" title="Visualizar">👁</button>
+                        <button class="btn-approve" title="Aprovar">✔</button>
+                        <button class="btn-reject" title="Rejeitar">❌</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Funcionário 1</td>
+                    <td>06/10/2025 - 26/10/2025</td>
+                    <td>20 DIAS</td>
+                    <td>Individual</td>
+                    <td class="status aprovado">APROVADA</td>
+                    <td>08/08/2025 16:08</td>
+                    <td class="acoes">
+                        <button class="btn-view" title="Visualizar">👁</button>
+                        <button class="btn-approve" title="Aprovar">✔</button>
+                        <button class="btn-reject" title="Rejeitar">❌</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script src="{% static 'js/table-alignment.js' %}"></script>
+</body>
+</html>

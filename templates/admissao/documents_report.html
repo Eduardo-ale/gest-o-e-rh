@@ -1,0 +1,1211 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Relatório de Documentos - Sistema de RH{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admissao-modern.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary-color: #6366f1;
+        --primary-dark: #4f46e5;
+        --secondary-color: #f8fafc;
+        --accent-color: #10b981;
+        --warning-color: #f59e0b;
+        --danger-color: #ef4444;
+        --text-primary: #1f2937;
+        --text-secondary: #6b7280;
+        --text-muted: #9ca3af;
+        --border-color: #e5e7eb;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --radius-sm: 0.375rem;
+        --radius-md: 0.5rem;
+        --radius-lg: 0.75rem;
+        --radius-xl: 1rem;
+    }
+
+    * {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        min-height: 100vh;
+        color: var(--text-primary);
+    }
+
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    /* Header moderno */
+    .page-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+        border-radius: var(--radius-xl);
+        padding: 3rem 2rem;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow-xl);
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23dots)"/></svg>');
+    }
+
+    .header-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 2rem;
+    }
+
+    .header-info {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .header-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: var(--radius-xl);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .header-icon i {
+        font-size: 2.5rem;
+        color: white;
+    }
+
+    .header-text h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: white;
+        margin: 0 0 0.5rem 0;
+        letter-spacing: -0.025em;
+    }
+
+    .header-text p {
+        font-size: 1.125rem;
+        color: rgba(255, 255, 255, 0.9);
+        margin: 0;
+        font-weight: 400;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-header {
+        padding: 0.875rem 1.5rem;
+        border-radius: var(--radius-lg);
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+        text-transform: none;
+        letter-spacing: 0;
+    }
+
+    .btn-header-secondary {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(10px);
+    }
+
+    .btn-header-secondary:hover {
+        background: rgba(255, 255, 255, 0.25);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-header-primary {
+        background: white;
+        color: var(--primary-color);
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-header-primary:hover {
+        background: #f8fafc;
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    /* Filtros modernos */
+    .filters-section {
+        background: white;
+        border-radius: var(--radius-xl);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--border-color);
+    }
+
+    .filters-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .filters-header h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .filters-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        align-items: end;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .form-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .form-select {
+        padding: 0.875rem 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        font-size: 0.875rem;
+        background: white;
+        transition: all 0.2s ease;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.75rem center;
+        background-repeat: no-repeat;
+        background-size: 1.5em 1.5em;
+        padding-right: 2.5rem;
+    }
+
+    .form-select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    .btn-modern {
+        padding: 0.875rem 1.5rem;
+        border-radius: var(--radius-lg);
+        font-weight: 600;
+        font-size: 0.875rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-secondary {
+        background: var(--text-secondary);
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: var(--text-primary);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    /* Cards de estatísticas */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: var(--radius-xl);
+        padding: 2rem;
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--card-accent);
+        transition: width 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-xl);
+    }
+
+    .stat-card:hover::before {
+        width: 8px;
+    }
+
+    .stat-card.primary {
+        --card-accent: var(--primary-color);
+    }
+
+    .stat-card.warning {
+        --card-accent: var(--warning-color);
+    }
+
+    .stat-card.success {
+        --card-accent: var(--accent-color);
+    }
+
+    .stat-card.danger {
+        --card-accent: var(--danger-color);
+    }
+
+    .stat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--card-accent);
+        color: white;
+        font-size: 1.5rem;
+    }
+
+    .stat-content h4 {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin: 0 0 0.5rem 0;
+        line-height: 1;
+    }
+
+    .stat-description {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    /* Análise detalhada */
+    .analysis-section {
+        background: white;
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .analysis-header {
+        padding: 2rem 2rem 0 2rem;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 0;
+    }
+
+    .analysis-header h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0 0 1rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .analysis-content {
+        padding: 2rem;
+    }
+
+    .document-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .document-item {
+        background: #f8fafc;
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+    }
+
+    .document-item:hover {
+        background: white;
+        border-color: var(--border-color);
+        box-shadow: var(--shadow-md);
+        transform: translateX(4px);
+    }
+
+    .document-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .document-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .document-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-lg);
+        background: var(--primary-color);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .document-details h4 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0 0 0.25rem 0;
+    }
+
+    .document-details p {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .document-stats {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+
+    .status-badge.critical {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+    }
+
+    .status-badge.warning {
+        background: #fffbeb;
+        color: #d97706;
+        border: 1px solid #fed7aa;
+    }
+
+    .status-badge.normal {
+        background: #f0fdf4;
+        color: #16a34a;
+        border: 1px solid #bbf7d0;
+    }
+
+    .count-display {
+        text-align: right;
+    }
+
+    .count-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .count-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    .progress-section {
+        margin-top: 1rem;
+    }
+
+    .progress-bar {
+        height: 8px;
+        background: #e5e7eb;
+        border-radius: 9999px;
+        overflow: hidden;
+        margin-bottom: 0.75rem;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent-color), #34d399);
+        border-radius: 9999px;
+        transition: width 1s ease;
+        position: relative;
+    }
+
+    .progress-fill::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+
+    .progress-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.875rem;
+    }
+
+    .progress-text {
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .priority-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .priority-high {
+        color: var(--danger-color);
+    }
+
+    .priority-medium {
+        color: var(--warning-color);
+    }
+
+    .priority-low {
+        color: var(--accent-color);
+    }
+
+    /* Estado vazio */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .empty-icon {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent-color), #34d399);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2rem auto;
+        font-size: 3rem;
+    }
+
+    .empty-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0 0 1rem 0;
+    }
+
+    .empty-description {
+        font-size: 1.125rem;
+        color: var(--text-secondary);
+        margin: 0 0 0.5rem 0;
+    }
+
+    .empty-subdescription {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    /* Ações rápidas */
+    .actions-section {
+        margin-top: 2rem;
+    }
+
+    .actions-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .actions-header h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .action-card {
+        background: white;
+        border-radius: var(--radius-xl);
+        padding: 2rem;
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.3s ease;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-md);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .action-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: var(--action-color);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .action-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-xl);
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .action-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .action-card.blue {
+        --action-color: var(--primary-color);
+    }
+
+    .action-card.green {
+        --action-color: var(--accent-color);
+    }
+
+    .action-card.purple {
+        --action-color: #8b5cf6;
+    }
+
+    .action-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .action-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: var(--radius-lg);
+        background: var(--action-color);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .action-info h4 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0 0 0.25rem 0;
+    }
+
+    .action-info p {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    .action-description {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+        .page-container {
+            padding: 1rem;
+        }
+
+        .page-header {
+            padding: 2rem 1.5rem;
+        }
+
+        .header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .header-text h1 {
+            font-size: 2rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filters-form {
+            grid-template-columns: 1fr;
+        }
+
+        .document-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .document-stats {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .actions-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Botão de impressão animado */
+    .printBtn {
+        background-color: rgb(83, 142, 231);
+        border-radius: 5px;
+        border: none;
+        padding: 2px 10px;
+        color: white;
+        cursor: pointer;
+        z-index: 8;
+        width: 7.5em;
+        height: 5.1em;
+    }
+
+    .printBtn:hover {
+        background-color: rgb(84, 152, 255);
+        transform: scale(1.05);
+        transition: background-color 0.15s;
+    }
+
+    .printBtn:active {
+        background-color: rgb(59, 134, 247);
+        transform: scale(0.98);
+    }
+
+    .printBtn:active #printButtonOne {
+        fill: #7fff2a;
+        transition: fill 0.3s ease-in-out;
+    }
+
+    .printBtn:active #printButtonTwo {
+        fill: #ffff00;
+        transition: fill 0.3s ease-in-out;
+    }
+
+    .printBtn:active #paper {
+        transform: translateY(10.5px);
+        transition: transform 0.35s steps(6, end);
+    }
+
+    .printBtn:not(:active) #paper {
+        transition: transform 0.2s ease-out;
+    }
+
+    .printBtn:hover svg {
+        transform: scale(1.02);
+    }
+
+    .printBtn svg {
+        transition: transform 0.2s ease-in-out;
+        position: relative;
+        top: 4px;
+    }
+
+    /* Animações de entrada */
+    .fade-in {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeIn 0.6s ease forwards;
+    }
+
+    .fade-in-delay-1 { animation-delay: 0.1s; }
+    .fade-in-delay-2 { animation-delay: 0.2s; }
+    .fade-in-delay-3 { animation-delay: 0.3s; }
+    .fade-in-delay-4 { animation-delay: 0.4s; }
+
+    @keyframes fadeIn {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Botão de impressão animado */
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Header -->
+    <div class="page-header fade-in">
+        <div class="header-content">
+            <div class="header-info">
+                <div class="header-icon">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="header-text">
+                    <h1>Relatório de Documentos</h1>
+                    <p>Acompanhe o status dos documentos de admissão em tempo real</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button onclick="exportReport()" class="btn-header btn-header-secondary">
+                    <img src="{% static 'pdf.png' %}" alt="PDF" style="width: 28px; height: 28px; margin-right: 8px;">
+                    Exportar PDF
+                </button>
+                <button onclick="printReport()" class="printBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="19.891mm" height="16.326mm" version="1.1" viewBox="0 0 20.891 20.326">
+                        <rect id="printerBase" fill="#b3b3b3" stroke-width="1.7654" y="4.6781" width="20.891" height="11.648" ry="1.7409"></rect>
+                        <rect id="printTray" fill="#5c5c5c" stroke-width="1.5301" transform="scale(1,-1)" x="4.895" y="-17.326" width="11.101" height="4.9271" rx="0" ry="1.5873"></rect>
+                        <rect id="paper" fill="#f9f9f9" stroke-width="2.6115" x="6.2798" width="8.3316" height="8.6515" rx="0" ry="0"></rect>
+                        <rect id="paperHidder" fill="#b3b3b3" stroke-width="2.0858" x="2.5181" y="4.6781" width="16.311" height="7.7206" rx="0" ry="2.4446"></rect>
+                        <circle id="printButtonOne" fill="#ececec" stroke-width="1.7654" cx="17.74" cy="6.024" r=".62176"></circle>
+                        <circle id="printButtonTwo" fill="#ececec" stroke-width="1.7654" cx="19.405" cy="6.024" r=".62176"></circle>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters-section fade-in fade-in-delay-1">
+        <div class="filters-header">
+            <i class="fas fa-filter" style="color: var(--primary-color);"></i>
+            <h3>Filtros Avançados</h3>
+        </div>
+        <form method="get" class="filters-form">
+            <div class="form-group">
+                <label for="department" class="form-label">Departamento</label>
+                <select name="department" id="department" class="form-select">
+                    <option value="">Todos os departamentos</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept }}" {% if dept == selected_department %}selected{% endif %}>
+                        {{ dept }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn-modern btn-primary">
+                    <i class="fas fa-search"></i>
+                    Filtrar Dados
+                </button>
+            </div>
+            {% if selected_department %}
+            <div class="form-group">
+                <a href="{% url 'admissao:documents_report' %}" class="btn-modern btn-secondary">
+                    <i class="fas fa-times"></i>
+                    Limpar Filtros
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Estatísticas -->
+    <div class="stats-grid">
+        <div class="stat-card primary fade-in fade-in-delay-2">
+            <div class="stat-header">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+            <div class="stat-content">
+                <h4>Total de Processos</h4>
+                <div class="stat-value">{{ report.total_processes }}</div>
+                <p class="stat-description">Ativos no sistema</p>
+            </div>
+        </div>
+
+        <div class="stat-card warning fade-in fade-in-delay-3">
+            <div class="stat-header">
+                <div class="stat-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+            </div>
+            <div class="stat-content">
+                <h4>Com Documentos Pendentes</h4>
+                <div class="stat-value">{{ report.processes_with_missing_docs }}</div>
+                <p class="stat-description">Requer atenção</p>
+            </div>
+        </div>
+
+        <div class="stat-card success fade-in fade-in-delay-4">
+            <div class="stat-header">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </div>
+            <div class="stat-content">
+                <h4>Taxa de Conclusão</h4>
+                <div class="stat-value">{{ report.completion_rate }}%</div>
+                <p class="stat-description">Meta: 85%</p>
+            </div>
+        </div>
+
+        <div class="stat-card danger fade-in fade-in-delay-4">
+            <div class="stat-header">
+                <div class="stat-icon">
+                    <i class="fas fa-file-times"></i>
+                </div>
+            </div>
+            <div class="stat-content">
+                <h4>Documentos Faltantes</h4>
+                <div class="stat-value">
+                    {% if report.missing_documents %}
+                        {% for doc in report.missing_documents %}{{ doc.missing_count }}{% if not forloop.last %} + {% endif %}{% endfor %}
+                    {% else %}
+                        0
+                    {% endif %}
+                </div>
+                <p class="stat-description">Total pendente</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Análise Detalhada -->
+    <div class="analysis-section fade-in fade-in-delay-4">
+        <div class="analysis-header">
+            <h3>
+                <i class="fas fa-chart-line" style="color: var(--primary-color);"></i>
+                Análise Detalhada de Documentos
+            </h3>
+        </div>
+        <div class="analysis-content">
+            {% if report.missing_documents %}
+            <div class="document-list">
+                {% for doc in report.missing_documents %}
+                <div class="document-item">
+                    <div class="document-header">
+                        <div class="document-info">
+                            <div class="document-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="document-details">
+                                <h4>{{ doc.document_type }}</h4>
+                                <p>Documento obrigatório para admissão</p>
+                            </div>
+                        </div>
+                        <div class="document-stats">
+                            {% if doc.missing_count > 5 %}
+                            <span class="status-badge critical">
+                                <i class="fas fa-exclamation-circle"></i>
+                                Crítico
+                            </span>
+                            {% elif doc.missing_count > 2 %}
+                            <span class="status-badge warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Atenção
+                            </span>
+                            {% else %}
+                            <span class="status-badge normal">
+                                <i class="fas fa-check"></i>
+                                Normal
+                            </span>
+                            {% endif %}
+                            <div class="count-display">
+                                <div class="count-number">{{ doc.missing_count }}</div>
+                                <div class="count-label">faltante{{ doc.missing_count|pluralize:"s" }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-section">
+                        <div class="progress-bar">
+                            <div class="progress-fill" data-progress="{% if doc.missing_count > 10 %}100{% else %}{% widthratio doc.missing_count 1 10 %}{% endif %}"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span class="progress-text">
+                                {{ doc.missing_count }} processo{{ doc.missing_count|pluralize:"s" }} pendente{{ doc.missing_count|pluralize:"s" }}
+                            </span>
+                            <span class="priority-indicator {% if doc.missing_count > 5 %}priority-high{% elif doc.missing_count > 2 %}priority-medium{% else %}priority-low{% endif %}">
+                                {% if doc.missing_count > 5 %}
+                                <i class="fas fa-arrow-up"></i>
+                                Alta prioridade
+                                {% elif doc.missing_count > 2 %}
+                                <i class="fas fa-arrow-right"></i>
+                                Média prioridade
+                                {% else %}
+                                <i class="fas fa-arrow-down"></i>
+                                Baixa prioridade
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h3 class="empty-title">Excelente Trabalho!</h3>
+                <p class="empty-description">Todos os documentos estão em ordem.</p>
+                <p class="empty-subdescription">Não há documentos pendentes no momento.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Ações Rápidas -->
+    <div class="actions-section">
+        <div class="actions-header">
+            <i class="fas fa-bolt" style="color: var(--warning-color);"></i>
+            <h3>Ações Rápidas</h3>
+        </div>
+        <div class="actions-grid">
+            <a href="{% url 'admissao:checklist' %}" class="action-card blue">
+                <div class="action-header">
+                    <div class="action-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="action-info">
+                        <h4>Gerenciar Checklists</h4>
+                        <p>Controle de documentos</p>
+                    </div>
+                </div>
+                <p class="action-description">
+                    Visualize e gerencie todos os checklists de documentos dos processos de admissão.
+                </p>
+            </a>
+
+            <a href="{% url 'admissao:processos_list' %}" class="action-card green">
+                <div class="action-header">
+                    <div class="action-icon">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <div class="action-info">
+                        <h4>Ver Todos os Processos</h4>
+                        <p>Gestão completa</p>
+                    </div>
+                </div>
+                <p class="action-description">
+                    Acesse a lista completa de processos de admissão e seus respectivos status.
+                </p>
+            </a>
+
+            <a href="{% url 'admissao:dashboard' %}" class="action-card purple">
+                <div class="action-header">
+                    <div class="action-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="action-info">
+                        <h4>Dashboard Principal</h4>
+                        <p>Visão geral</p>
+                    </div>
+                </div>
+                <p class="action-description">
+                    Retorne ao dashboard principal para uma visão geral de todas as atividades.
+                </p>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animação das barras de progresso
+    const progressBars = document.querySelectorAll('.progress-fill');
+    progressBars.forEach((bar, index) => {
+        const targetWidth = bar.getAttribute('data-progress') + '%';
+        bar.style.width = '0%';
+        setTimeout(() => {
+            bar.style.width = targetWidth;
+        }, 500 + (index * 200));
+    });
+
+    // Animação dos contadores
+    const counters = document.querySelectorAll('.stat-value');
+    counters.forEach(counter => {
+        const target = parseInt(counter.textContent);
+        if (isNaN(target)) return;
+
+        let current = 0;
+        const increment = target / 60;
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                counter.textContent = target + (counter.textContent.includes('%') ? '%' : '');
+                clearInterval(timer);
+            } else {
+                counter.textContent = Math.floor(current) + (counter.textContent.includes('%') ? '%' : '');
+            }
+        }, 25);
+    });
+
+    // Intersection Observer para animações
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('fade-in');
+            }
+        });
+    }, observerOptions);
+
+    // Observar elementos para animação
+    document.querySelectorAll('.document-item').forEach((el, index) => {
+        el.style.animationDelay = `${index * 100}ms`;
+        observer.observe(el);
+    });
+
+    // Smooth scroll para links internos
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+});
+
+function exportReport() {
+    // Implementar exportação para PDF
+    const button = event.target;
+    const originalText = button.innerHTML;
+    
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exportando...';
+    button.disabled = true;
+    
+    setTimeout(() => {
+        button.innerHTML = originalText;
+        button.disabled = false;
+        alert('Funcionalidade de exportação será implementada em breve!');
+    }, 2000);
+}
+
+function printReport() {
+    window.print();
+}
+
+// Atualização automática a cada 5 minutos
+setInterval(function() {
+    if (navigator.onLine) {
+        const currentUrl = new URL(window.location);
+        fetch(currentUrl.pathname + currentUrl.search)
+            .then(response => response.text())
+            .then(html => {
+                console.log('Dados atualizados automaticamente');
+            })
+            .catch(error => {
+                console.log('Erro ao atualizar dados:', error);
+            });
+    }
+}, 300000);
+</script>
+{% endblock %}

@@ -1,0 +1,639 @@
+/* Sistema de Help Contextual - Estilos */
+
+/* Botão de Ajuda */
+.help-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.help-button:hover {
+    background: #2563eb;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+}
+
+.help-button svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Painel de Ajuda */
+.help-panel {
+    position: fixed;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    width: 400px;
+    max-width: calc(100vw - 40px);
+    max-height: calc(100vh - 40px);
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    z-index: 1001;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+    border: 1px solid #e5e7eb;
+}
+
+.help-panel.hidden {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-50%) translateX(20px);
+}
+
+/* Cabeçalho do Painel */
+.help-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f8fafc;
+    border-radius: 12px 12px 0 0;
+}
+
+.help-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.help-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    color: #6b7280;
+    transition: all 0.2s ease;
+}
+
+.help-close:hover {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+/* Conteúdo do Painel */
+.help-content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    max-height: 60vh;
+}
+
+.help-loading {
+    text-align: center;
+    color: #6b7280;
+    padding: 40px 20px;
+}
+
+/* Informações da Página */
+.help-page-info {
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.help-page-info h4 {
+    margin: 0 0 8px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.help-page-info p {
+    margin: 0;
+    color: #6b7280;
+    line-height: 1.5;
+}
+
+/* Seções de Ajuda */
+.help-sections {
+    margin-bottom: 24px;
+}
+
+.help-section {
+    margin-bottom: 20px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border-left: 4px solid #3b82f6;
+}
+
+.help-section-hidden {
+    opacity: 0.6;
+    border-left-color: #d1d5db;
+}
+
+.help-section h5 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.help-section p {
+    margin: 0 0 12px 0;
+    color: #4b5563;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+/* Botão de Destaque */
+.help-highlight-btn {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.help-highlight-btn:hover {
+    background: #2563eb;
+}
+
+/* Dicas */
+.help-tips {
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.help-tips h5 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #92400e;
+}
+
+.help-tips ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.help-tips li {
+    color: #92400e;
+    font-size: 13px;
+    line-height: 1.4;
+    margin-bottom: 4px;
+}
+
+/* Rodapé do Painel */
+.help-footer {
+    padding: 16px 20px;
+    border-top: 1px solid #e5e7eb;
+    background: #f8fafc;
+    border-radius: 0 0 12px 12px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.help-link {
+    color: #3b82f6;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.help-link:hover {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+.help-contact {
+    background: #10b981;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.help-contact:hover {
+    background: #059669;
+}
+
+/* Tooltips */
+.help-tooltip {
+    position: absolute;
+    background: #1f2937;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    max-width: 200px;
+    z-index: 1002;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+}
+
+.help-tooltip.visible {
+    opacity: 1;
+}
+
+.help-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 4px solid transparent;
+    border-top-color: #1f2937;
+}
+
+/* Destaque de Elementos */
+.help-highlighted {
+    position: relative;
+    animation: helpHighlight 3s ease-in-out;
+}
+
+.help-highlighted::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    border: 2px solid #3b82f6;
+    border-radius: 8px;
+    background: rgba(59, 130, 246, 0.1);
+    z-index: -1;
+    animation: helpPulse 2s infinite;
+}
+
+@keyframes helpHighlight {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+}
+
+@keyframes helpPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.6; }
+}
+
+/* Modal de Contato */
+.help-contact-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1003;
+}
+
+.modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 12px;
+    max-width: 400px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #6b7280;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-close:hover {
+    color: #374151;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+/* Opções de Contato */
+.contact-options {
+    margin-bottom: 24px;
+}
+
+.contact-option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.2s ease;
+    margin-bottom: 8px;
+}
+
+.contact-option:hover {
+    background: #f3f4f6;
+}
+
+.contact-icon {
+    font-size: 24px;
+    width: 40px;
+    text-align: center;
+}
+
+/* Estilos para os GIFs de contato */
+.contact-icon-gif {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.contact-gif {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    transition: all 0.3s ease;
+    filter: brightness(1.1) contrast(1.1);
+}
+
+.contact-option:hover .contact-gif {
+    transform: scale(1.1);
+    filter: brightness(1.2) contrast(1.2);
+}
+
+.contact-option strong {
+    display: block;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 4px;
+}
+
+.contact-option p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* Horário de Atendimento */
+.contact-hours {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.contact-hours h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.contact-hours p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .help-panel {
+        width: calc(100vw - 20px);
+        right: 10px;
+        left: 10px;
+        top: 20px;
+        bottom: 20px;
+        transform: none;
+        max-height: none;
+        height: calc(100vh - 40px);
+    }
+
+    .help-panel.hidden {
+        transform: translateY(20px);
+    }
+
+    .help-button {
+        bottom: 80px; /* Evita conflito com navegação mobile */
+        right: 15px;
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+
+    .help-button span {
+        display: none; /* Mostra apenas o ícone em mobile */
+    }
+
+    .help-content {
+        max-height: none;
+    }
+
+    .help-footer {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .modal-content {
+        margin: 20px;
+        max-width: none;
+    }
+}
+
+/* Modo escuro (se suportado) */
+@media (prefers-color-scheme: dark) {
+    .help-panel {
+        background: #1f2937;
+        border-color: #374151;
+    }
+
+    .help-header {
+        background: #111827;
+        border-color: #374151;
+    }
+
+    .help-title {
+        color: #f9fafb;
+    }
+
+    .help-close {
+        color: #9ca3af;
+    }
+
+    .help-close:hover {
+        background: #374151;
+        color: #d1d5db;
+    }
+
+    .help-page-info {
+        border-color: #374151;
+    }
+
+    .help-page-info h4 {
+        color: #f9fafb;
+    }
+
+    .help-page-info p {
+        color: #9ca3af;
+    }
+
+    .help-section {
+        background: #111827;
+    }
+
+    .help-section h5 {
+        color: #f9fafb;
+    }
+
+    .help-section p {
+        color: #d1d5db;
+    }
+
+    .help-footer {
+        background: #111827;
+        border-color: #374151;
+    }
+
+    .help-tooltip {
+        background: #374151;
+    }
+
+    .help-tooltip::after {
+        border-top-color: #374151;
+    }
+
+    .modal-content {
+        background: #1f2937;
+    }
+
+    .modal-header {
+        border-color: #374151;
+    }
+
+    .modal-header h3 {
+        color: #f9fafb;
+    }
+
+    .contact-option:hover {
+        background: #374151;
+    }
+
+    .contact-option strong {
+        color: #f9fafb;
+    }
+
+    .contact-option p {
+        color: #9ca3af;
+    }
+
+    .contact-hours {
+        background: #111827;
+    }
+
+    .contact-hours h4 {
+        color: #f9fafb;
+    }
+
+    .contact-hours p {
+        color: #9ca3af;
+    }
+}
+
+/* Animações de entrada */
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.help-panel:not(.hidden) {
+    animation: slideInRight 0.3s ease-out;
+}
+
+/* Estados de foco para acessibilidade */
+.help-button:focus,
+.help-close:focus,
+.help-highlight-btn:focus,
+.help-contact:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+/* Indicador de carregamento */
+.help-loading::after {
+    content: '';
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #e5e7eb;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-left: 8px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

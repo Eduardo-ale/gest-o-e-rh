@@ -1,0 +1,542 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Registro de Ponto - Offline{% endblock %}
+
+{% block extra_css %}
+<style>
+    .offline-indicator {
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+    
+    .sync-progress {
+        transition: width 0.3s ease-in-out;
+    }
+    
+    .record-card {
+        transition: all 0.3s ease;
+    }
+    
+    .record-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/offline-timetracking.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-6 sm:px-6 lg:px-8" data-employee-id="{{ request.user.profile.employee.id|default:'' }}">
+    <!-- Header with Connection Status -->
+    <div class="bg-white shadow rounded-lg mb-6">
+        <div class="px-4 py-5 sm:p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">Registro de Ponto</h1>
+                    <p class="mt-1 text-sm text-gray-600">
+                        Registre sua entrada, saída e intervalos
+                    </p>
+                </div>
+                
+                <!-- Connection Status -->
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center">
+                        <div class="connection-indicator w-3 h-3 bg-gray-400 rounded-full"></div>
+                        <span class="connection-status-text ml-2 text-sm text-gray-600">Verificando...</span>
+                    </div>
+                    
+                    <!-- Offline Mode Indicator -->
+                    <div class="offline-mode-indicator hidden bg-yellow-100 border border-yellow-400 text-yellow-800 px-3 py-1 rounded-full text-xs font-medium">
+                        <i class="fas fa-wifi-slash mr-1"></i>
+                        Modo Offline
+                    </div>
+                    
+                    <!-- Offline Records Count -->
+                    <div class="relative">
+                        <button class="view-offline-records bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-medium hover:bg-blue-200 transition-colors">
+                            <i class="fas fa-clock mr-1"></i>
+                            Registros Offline
+                            <span class="offline-record-count hidden ml-1 bg-blue-600 text-white rounded-full px-2 py-0.5 text-xs">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sync Status -->
+            <div class="sync-status hidden mt-2 text-sm text-blue-600">
+                <i class="fas fa-sync fa-spin mr-1"></i>
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Quick Record Section -->
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h2 class="text-lg font-medium text-gray-900 mb-4">
+                    <i class="fas fa-clock mr-2 text-blue-500"></i>
+                    Registro Rápido
+                </h2>
+                
+                <div class="space-y-3">
+                    <button class="quick-record-btn w-full bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-4 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
+                            data-record-type="auto"
+                            data-original-text="Registrar Ponto Automático">
+                        <i class="fas fa-play mr-2"></i>
+                        Registrar Ponto Automático
+                    </button>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="quick-record-btn bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-3 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                data-record-type="entrada"
+                                data-original-text="Entrada">
+                            <i class="fas fa-sign-in-alt mr-1"></i>
+                            Entrada
+                        </button>
+                        
+                        <button class="quick-record-btn bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-3 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                                data-record-type="saida"
+                                data-original-text="Saída">
+                            <i class="fas fa-sign-out-alt mr-1"></i>
+                            Saída
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="quick-record-btn bg-yellow-600 hover:bg-yellow-700 text-white font-medium py-2 px-3 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2"
+                                data-record-type="saida_almoco"
+                                data-original-text="Saída Almoço">
+                            <i class="fas fa-utensils mr-1"></i>
+                            Saída Almoço
+                        </button>
+                        
+                        <button class="quick-record-btn bg-orange-600 hover:bg-orange-700 text-white font-medium py-2 px-3 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2"
+                                data-record-type="volta_almoco"
+                                data-original-text="Volta Almoço">
+                            <i class="fas fa-undo mr-1"></i>
+                            Volta Almoço
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Current Time Display -->
+                <div class="mt-4 p-3 bg-gray-50 rounded-lg text-center">
+                    <div class="text-2xl font-mono font-bold text-gray-900" id="current-time">
+                        --:--:--
+                    </div>
+                    <div class="text-sm text-gray-600" id="current-date">
+                        --/--/----
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manual Record Form -->
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h2 class="text-lg font-medium text-gray-900 mb-4">
+                    <i class="fas fa-edit mr-2 text-purple-500"></i>
+                    Registro Manual
+                </h2>
+                
+                <form class="time-record-form space-y-4">
+                    {% csrf_token %}
+                    
+                    <div>
+                        <label for="record_type" class="block text-sm font-medium text-gray-700">
+                            Tipo de Registro
+                        </label>
+                        <select name="record_type" id="record_type" required
+                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                            <option value="">Selecione o tipo</option>
+                            <option value="entrada">Entrada</option>
+                            <option value="saida_almoco">Saída para Almoço</option>
+                            <option value="volta_almoco">Volta do Almoço</option>
+                            <option value="saida">Saída</option>
+                            <option value="entrada_extra">Entrada Extra</option>
+                            <option value="saida_extra">Saída Extra</option>
+                        </select>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="record_date" class="block text-sm font-medium text-gray-700">
+                                Data
+                            </label>
+                            <input type="date" name="record_date" id="record_date" required
+                                   class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                        </div>
+                        
+                        <div>
+                            <label for="record_time" class="block text-sm font-medium text-gray-700">
+                                Horário
+                            </label>
+                            <input type="time" name="record_time" id="record_time" required
+                                   class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="location" class="block text-sm font-medium text-gray-700">
+                            Localização (opcional)
+                        </label>
+                        <input type="text" name="location" id="location" placeholder="Ex: Escritório, Home Office, Cliente"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    </div>
+                    
+                    <div class="flex items-center">
+                        <input type="checkbox" id="use_current_location" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                        <label for="use_current_location" class="ml-2 block text-sm text-gray-700">
+                            Usar localização atual (GPS)
+                        </label>
+                    </div>
+                    
+                    <button type="submit" 
+                            class="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-2 px-4 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
+                        <i class="fas fa-save mr-2"></i>
+                        Registrar Ponto Manual
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Records -->
+    <div class="mt-6 bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-medium text-gray-900">
+                    <i class="fas fa-list mr-2 text-green-500"></i>
+                    Registros de Hoje
+                </h2>
+                
+                <div class="flex space-x-2">
+                    <button class="sync-offline-records bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        <i class="fas fa-sync mr-1"></i>
+                        Sincronizar (0)
+                    </button>
+                    
+                    <button onclick="location.reload()" 
+                            class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                        <i class="fas fa-refresh mr-1"></i>
+                        Atualizar
+                    </button>
+                </div>
+            </div>
+            
+            <div id="today-records" class="space-y-3">
+                <!-- Records will be loaded here -->
+                <div class="text-center py-8 text-gray-500">
+                    <i class="fas fa-clock text-4xl mb-2"></i>
+                    <p>Carregando registros de hoje...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Offline Instructions -->
+    <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <i class="fas fa-info-circle text-blue-400"></i>
+            </div>
+            <div class="ml-3">
+                <h3 class="text-sm font-medium text-blue-800">
+                    Funcionalidade Offline
+                </h3>
+                <div class="mt-2 text-sm text-blue-700">
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>Seus registros de ponto funcionam mesmo sem internet</li>
+                        <li>Os dados são salvos localmente e sincronizados automaticamente</li>
+                        <li>Você pode ver registros pendentes clicando em "Registros Offline"</li>
+                        <li>A sincronização acontece automaticamente quando a conexão é restabelecida</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Update current time and date
+    function updateCurrentTime() {
+        const now = new Date();
+        const timeElement = document.getElementById('current-time');
+        const dateElement = document.getElementById('current-date');
+        
+        if (timeElement) {
+            timeElement.textContent = now.toLocaleTimeString('pt-BR');
+        }
+        
+        if (dateElement) {
+            dateElement.textContent = now.toLocaleDateString('pt-BR');
+        }
+    }
+    
+    // Update time every second
+    updateCurrentTime();
+    setInterval(updateCurrentTime, 1000);
+    
+    // Set default date and time for manual form
+    const now = new Date();
+    const dateInput = document.getElementById('record_date');
+    const timeInput = document.getElementById('record_time');
+    
+    if (dateInput) {
+        dateInput.value = now.toISOString().split('T')[0];
+    }
+    
+    if (timeInput) {
+        timeInput.value = now.toTimeString().slice(0, 5);
+    }
+    
+    // Handle current location checkbox
+    const useLocationCheckbox = document.getElementById('use_current_location');
+    const locationInput = document.getElementById('location');
+    
+    if (useLocationCheckbox && locationInput) {
+        useLocationCheckbox.addEventListener('change', async function() {
+            if (this.checked) {
+                locationInput.value = 'Obtendo localização...';
+                locationInput.disabled = true;
+                
+                try {
+                    if ('geolocation' in navigator) {
+                        const position = await new Promise((resolve, reject) => {
+                            navigator.geolocation.getCurrentPosition(resolve, reject, {
+                                timeout: 10000,
+                                enableHighAccuracy: false
+                            });
+                        });
+                        
+                        const lat = position.coords.latitude.toFixed(6);
+                        const lng = position.coords.longitude.toFixed(6);
+                        locationInput.value = `${lat}, ${lng}`;
+                    } else {
+                        throw new Error('Geolocalização não disponível');
+                    }
+                } catch (error) {
+                    locationInput.value = '';
+                    alert('Não foi possível obter a localização: ' + error.message);
+                    this.checked = false;
+                } finally {
+                    locationInput.disabled = false;
+                }
+            } else {
+                locationInput.value = '';
+                locationInput.disabled = false;
+            }
+        });
+    }
+    
+    // Load today's records
+    loadTodayRecords();
+    
+    // Refresh records every 30 seconds
+    setInterval(loadTodayRecords, 30000);
+});
+
+async function loadTodayRecords() {
+    const container = document.getElementById('today-records');
+    if (!container) return;
+    
+    try {
+        const response = await fetch('/controle_ponto/api/daily-summary/');
+        
+        if (response.ok) {
+            const data = await response.json();
+            renderTodayRecords(data.records || []);
+        } else {
+            // If offline or error, show cached records
+            renderOfflineRecords();
+        }
+    } catch (error) {
+        console.error('Error loading today records:', error);
+        renderOfflineRecords();
+    }
+}
+
+function renderTodayRecords(records) {
+    const container = document.getElementById('today-records');
+    if (!container) return;
+    
+    if (records.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-8 text-gray-500">
+                <i class="fas fa-clock text-4xl mb-2"></i>
+                <p>Nenhum registro encontrado para hoje</p>
+                <p class="text-sm">Registre seu primeiro ponto usando os botões acima</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = records.map(record => `
+        <div class="record-card border rounded-lg p-4 hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="flex-shrink-0">
+                        ${getRecordTypeIcon(record.record_type)}
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-900">
+                            ${getRecordTypeLabel(record.record_type)}
+                        </p>
+                        <p class="text-xs text-gray-500">
+                            ${formatDateTime(record.timestamp)}
+                        </p>
+                        ${record.location ? `<p class="text-xs text-gray-400">${record.location}</p>` : ''}
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeClass(record.status)}">
+                        ${getStatusLabel(record.status)}
+                    </span>
+                    <span class="text-xs text-gray-400">
+                        ${getSourceLabel(record.source)}
+                    </span>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderOfflineRecords() {
+    const container = document.getElementById('today-records');
+    if (!container || !window.offlineTimeTracking) return;
+    
+    const offlineRecords = window.offlineTimeTracking.offlineRecords || [];
+    const todayRecords = offlineRecords.filter(record => {
+        const recordDate = new Date(record.timestamp).toDateString();
+        const today = new Date().toDateString();
+        return recordDate === today;
+    });
+    
+    if (todayRecords.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-8 text-gray-500">
+                <i class="fas fa-wifi-slash text-4xl mb-2"></i>
+                <p>Sem conexão - Mostrando registros offline</p>
+                <p class="text-sm">Nenhum registro encontrado para hoje</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = `
+        <div class="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <div class="flex items-center">
+                <i class="fas fa-exclamation-triangle text-yellow-400 mr-2"></i>
+                <span class="text-sm text-yellow-800">
+                    Mostrando registros offline. Serão sincronizados quando a conexão for restabelecida.
+                </span>
+            </div>
+        </div>
+        ${todayRecords.map(record => `
+            <div class="record-card border rounded-lg p-4 bg-yellow-50 border-yellow-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="flex-shrink-0">
+                            ${getRecordTypeIcon(record.record_type)}
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">
+                                ${getRecordTypeLabel(record.record_type)}
+                            </p>
+                            <p class="text-xs text-gray-500">
+                                ${formatDateTime(record.timestamp)}
+                            </p>
+                            ${record.location ? `<p class="text-xs text-gray-400">${record.location}</p>` : ''}
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                            <i class="fas fa-clock mr-1"></i>
+                            Offline
+                        </span>
+                    </div>
+                </div>
+            </div>
+        `).join('')}
+    `;
+}
+
+function getRecordTypeIcon(type) {
+    const icons = {
+        'entrada': '<i class="fas fa-sign-in-alt text-green-500"></i>',
+        'saida_almoco': '<i class="fas fa-utensils text-yellow-500"></i>',
+        'volta_almoco': '<i class="fas fa-undo text-orange-500"></i>',
+        'saida': '<i class="fas fa-sign-out-alt text-red-500"></i>',
+        'entrada_extra': '<i class="fas fa-plus-circle text-blue-500"></i>',
+        'saida_extra': '<i class="fas fa-minus-circle text-purple-500"></i>',
+        'auto': '<i class="fas fa-magic text-gray-500"></i>'
+    };
+    return icons[type] || '<i class="fas fa-clock text-gray-500"></i>';
+}
+
+function getRecordTypeLabel(type) {
+    const labels = {
+        'entrada': 'Entrada',
+        'saida_almoco': 'Saída para Almoço',
+        'volta_almoco': 'Volta do Almoço',
+        'saida': 'Saída',
+        'entrada_extra': 'Entrada Extra',
+        'saida_extra': 'Saída Extra',
+        'auto': 'Automático'
+    };
+    return labels[type] || type;
+}
+
+function getStatusBadgeClass(status) {
+    const classes = {
+        'valid': 'bg-green-100 text-green-800',
+        'pending': 'bg-yellow-100 text-yellow-800',
+        'invalid': 'bg-red-100 text-red-800',
+        'adjusted': 'bg-blue-100 text-blue-800'
+    };
+    return classes[status] || 'bg-gray-100 text-gray-800';
+}
+
+function getStatusLabel(status) {
+    const labels = {
+        'valid': 'Válido',
+        'pending': 'Pendente',
+        'invalid': 'Inválido',
+        'adjusted': 'Ajustado'
+    };
+    return labels[status] || status;
+}
+
+function getSourceLabel(source) {
+    const labels = {
+        'web': 'Web',
+        'mobile': 'Mobile',
+        'device': 'Dispositivo',
+        'manual': 'Manual',
+        'offline': 'Offline'
+    };
+    return labels[source] || source;
+}
+
+function formatDateTime(dateTimeString) {
+    const date = new Date(dateTimeString);
+    return date.toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+</script>
+{% endblock %}

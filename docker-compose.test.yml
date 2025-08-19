@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  db-test:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: test_sistema_rh
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis-test:
+    image: redis:6-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web-test:
+    build: .
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db-test:5432/test_sistema_rh
+      - REDIS_URL=redis://redis-test:6379/0
+      - SECRET_KEY=test-secret-key-for-docker
+      - DEBUG=True
+      - DJANGO_SETTINGS_MODULE=sistema_rh.settings_test
+    depends_on:
+      db-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - ./reports:/app/reports
+    working_dir: /app
+    command: >
+      sh -c "
+        python manage.py migrate &&
+        python manage.py collectstatic --noinput &&
+        python run_tests.py --type all
+      "
+
+  selenium:
+    image: selenium/standalone-chrome:latest
+    ports:
+      - "4444:4444"
+    environment:
+      - SE_OPTS=--disable-dev-shm-usage
+    volumes:
+      - /dev/shm:/dev/shm
+
+volumes:
+  postgres_test_data:

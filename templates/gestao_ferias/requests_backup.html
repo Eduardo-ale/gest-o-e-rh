@@ -1,0 +1,493 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Solicitações de Férias - Sistema de RH{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/vacation-requests-modern.css' %}">
+<link rel="stylesheet" href="{% static 'css/new-vacation-table.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block page_header %}
+<div class="page-header-modern">
+    <div class="header-content-modern">
+        <div class="header-left-modern">
+            <div class="header-icon-modern">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="header-text-modern">
+                <h1 class="header-title-modern">
+                    Solicitações de Férias
+                </h1>
+                <p class="header-subtitle-modern">
+                    Gerencie e acompanhe todas as solicitações de férias da sua equipe
+                </p>
+            </div>
+        </div>
+        <div class="header-actions-modern">
+            <button class="btn-modern btn-outline-modern" onclick="exportRequests()">
+                <i class="fas fa-download"></i>
+                Exportar
+            </button>
+            <button class="btn-modern" onclick="openNewRequestModal()">
+                <i class="fas fa-plus"></i>
+                Nova Solicitação
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="vacation-page">
+    <div class="vacation-container">
+        
+        <!-- Estatísticas Modernas -->
+        <div class="stats-grid-modern fade-in">
+            <div class="stat-card-modern">
+                <div class="stat-header-modern">
+                    <div class="stat-icon-modern">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="stat-trend-modern stat-trend-up">
+                        <i class="fas fa-arrow-up"></i>
+                        +12%
+                    </div>
+                </div>
+                <div class="stat-number-modern">{{ stats.total_requests|default:0 }}</div>
+                <div class="stat-label-modern">Total de Solicitações</div>
+                <div class="stat-description-modern">Todas as solicitações registradas</div>
+            </div>
+            
+            <div class="stat-card-modern stat-card-warning">
+                <div class="stat-header-modern">
+                    <div class="stat-icon-modern">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-trend-modern stat-trend-up">
+                        <i class="fas fa-arrow-up"></i>
+                        +5%
+                    </div>
+                </div>
+                <div class="stat-number-modern">{{ stats.pending_requests|default:0 }}</div>
+                <div class="stat-label-modern">Pendentes</div>
+                <div class="stat-description-modern">Aguardando aprovação</div>
+            </div>
+            
+            <div class="stat-card-modern stat-card-success">
+                <div class="stat-header-modern">
+                    <div class="stat-icon-modern">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-trend-modern stat-trend-up">
+                        <i class="fas fa-arrow-up"></i>
+                        +8%
+                    </div>
+                </div>
+                <div class="stat-number-modern">{{ stats.approved_requests|default:0 }}</div>
+                <div class="stat-label-modern">Aprovadas</div>
+                <div class="stat-description-modern">Solicitações confirmadas</div>
+            </div>
+            
+            <div class="stat-card-modern">
+                <div class="stat-header-modern">
+                    <div class="stat-icon-modern">
+                        <i class="fas fa-umbrella-beach"></i>
+                    </div>
+                    <div class="stat-trend-modern stat-trend-down">
+                        <i class="fas fa-arrow-down"></i>
+                        -3%
+                    </div>
+                </div>
+                <div class="stat-number-modern">{{ stats.employees_on_vacation|default:0 }}</div>
+                <div class="stat-label-modern">Em Férias Agora</div>
+                <div class="stat-description-modern">Funcionários ausentes</div>
+            </div>
+            
+            <div class="stat-card-modern stat-card-error">
+                <div class="stat-header-modern">
+                    <div class="stat-icon-modern">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-trend-modern stat-trend-up">
+                        <i class="fas fa-arrow-up"></i>
+                        +2%
+                    </div>
+                </div>
+                <div class="stat-number-modern">{{ stats.urgent_requests|default:0 }}</div>
+                <div class="stat-label-modern">Urgentes</div>
+                <div class="stat-description-modern">Requerem atenção imediata</div>
+            </div>
+            
+            <div class="stat-card-modern">
+                <div class="stat-header-modern">
+                    <div class="stat-icon-modern">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-trend-modern stat-trend-up">
+                        <i class="fas fa-arrow-up"></i>
+                        +15%
+                    </div>
+                </div>
+                <div class="stat-number-modern">{{ stats.this_month_requests|default:0 }}</div>
+                <div class="stat-label-modern">Este Mês</div>
+                <div class="stat-description-modern">Solicitações recentes</div>
+            </div>
+        </div>
+
+        <!-- Filtros Modernos -->
+        <div class="filters-section-modern slide-up">
+            <div class="filters-header-modern">
+                <h3 class="filters-title-modern">
+                    <i class="fas fa-filter"></i>
+                    Filtros Avançados
+                </h3>
+                <button type="button" class="filter-toggle-modern" onclick="toggleFilters()">
+                    <i class="fas fa-chevron-down"></i>
+                    <span>Expandir</span>
+                </button>
+            </div>
+            
+            <form method="get" class="filter-grid-modern" id="filterGrid">
+                <div class="form-group-modern">
+                    <label class="form-label-modern">
+                        <i class="fas fa-tag"></i>
+                        Status
+                    </label>
+                    <select name="status" class="form-control-modern">
+                        <option value="">Todos os status</option>
+                        {% for status_key, status_name in status_choices %}
+                        <option value="{{ status_key }}" {% if current_filters.status == status_key %}selected{% endif %}>
+                            {{ status_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group-modern">
+                    <label class="form-label-modern">
+                        <i class="fas fa-user"></i>
+                        Funcionário
+                    </label>
+                    <select name="employee" class="form-control-modern">
+                        <option value="">Todos os funcionários</option>
+                        {% for employee in employees %}
+                        <option value="{{ employee.id }}" {% if current_filters.employee == employee.id|stringformat:"s" %}selected{% endif %}>
+                            {{ employee.full_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group-modern">
+                    <label class="form-label-modern">
+                        <i class="fas fa-building"></i>
+                        Departamento
+                    </label>
+                    <select name="department" class="form-control-modern">
+                        <option value="">Todos os departamentos</option>
+                        {% for department in departments %}
+                        <option value="{{ department }}" {% if current_filters.department == department %}selected{% endif %}>
+                            {{ department }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group-modern">
+                    <label class="form-label-modern">
+                        <i class="fas fa-calendar"></i>
+                        Ano
+                    </label>
+                    <select name="year" class="form-control-modern">
+                        <option value="">Todos os anos</option>
+                        {% for year in years %}
+                        <option value="{{ year }}" {% if current_filters.year == year|stringformat:"s" %}selected{% endif %}>
+                            {{ year }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group-modern">
+                    <label class="form-label-modern">
+                        <i class="fas fa-calendar-alt"></i>
+                        Mês
+                    </label>
+                    <select name="month" class="form-control-modern">
+                        <option value="">Todos os meses</option>
+                        {% for month_num, month_name in months %}
+                        <option value="{{ month_num }}" {% if current_filters.month == month_num|stringformat:"s" %}selected{% endif %}>
+                            {{ month_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group-modern">
+                    <label class="form-label-modern">
+                        <i class="fas fa-search"></i>
+                        Buscar
+                    </label>
+                    <input type="text" name="search" class="form-control-modern" 
+                           placeholder="Nome, código ou motivo..." 
+                           value="{{ current_filters.search|default:'' }}">
+                </div>
+                
+                <div class="form-group-modern">
+                    <label class="form-label-modern">&nbsp;</label>
+                    <div style="display: flex; gap: 12px;">
+                        <button type="submit" class="btn-modern">
+                            <i class="fas fa-filter"></i>
+                            Filtrar
+                        </button>
+                        <button type="button" class="btn-modern btn-secondary-modern" onclick="clearFilters()">
+                            <i class="fas fa-times"></i>
+                            Limpar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabela Moderna -->
+        <div class="table-container-modern slide-up">
+            <div class="table-header-modern">
+                <h3 class="table-title-modern">
+                    <i class="fas fa-table"></i>
+                    Lista de Solicitações
+                </h3>
+                <div class="table-actions-modern">
+                    <button class="btn-modern btn-secondary-modern btn-sm">
+                        <i class="fas fa-download"></i>
+                        Exportar
+                    </button>
+                    <button class="btn-modern btn-sm">
+                        <i class="fas fa-sync-alt"></i>
+                        Atualizar
+                    </button>
+                </div>
+            </div>
+            
+            {% if requests %}
+            <div class="new-vacation-table">
+                <table class="vacation-table">
+                    <thead>
+                        <tr>
+                            <th class="col-employee">Funcionário</th>
+                            <th class="col-period">Período</th>
+                            <th class="col-days">Dias</th>
+                            <th class="col-type">Tipo</th>
+                            <th class="col-status">Status</th>
+                            <th class="col-requested">Solicitado em</th>
+                            <th class="col-actions">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for request in requests %}
+                        <tr>
+                            <td class="col-employee">
+                                <div class="employee-cell">
+                                    <div class="employee-avatar">{{ request.employee_name|first|upper|default:"F" }}</div>
+                                    <div class="employee-info">
+                                        <div class="employee-name">{{ request.employee_name|default:"Funcionário" }}</div>
+                                        <div class="employee-code">{{ request.employee_code|default:"N/A" }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-period">
+                                <div class="period-cell">
+                                    {% if request.start_date and request.end_date %}
+                                        {{ request.start_date|date:"d/m/Y" }} - {{ request.end_date|date:"d/m/Y" }}
+                                    {% else %}
+                                        {{ request.start_date|date:"d/m/Y"|default:"Não definido" }}
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="col-days">
+                                <div class="days-cell">
+                                    <span class="days-number">{{ request.days_requested|default:0 }}</span>
+                                    <span class="days-label">dias</span>
+                                </div>
+                            </td>
+                            <td class="col-type">
+                                <div class="type-cell">{{ request.request_type|default:"Férias" }}</div>
+                            </td>
+                            <td class="col-status">
+                                <div class="status-cell">
+                                    <span class="status-badge status-{{ request.status_key|default:'pendente' }}">
+                                        {{ request.status|default:"Pendente" }}
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="col-requested">
+                                <div class="requested-cell">
+                                    <div class="requested-date">{{ request.created_at|date:"d/m/Y"|default:"N/A" }}</div>
+                                    <div class="requested-time">{{ request.created_at|date:"H:i"|default:"--:--" }}</div>
+                                </div>
+                            </td>
+                            <td class="col-actions">
+                                <div class="actions-cell">
+                                    <div class="action-buttons">
+                                        <button class="action-btn btn-view" onclick="viewRequest('{{ request.id|default:0 }}')">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn btn-approve" onclick="approveRequest('{{ request.id|default:0 }}')">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button class="action-btn btn-reject" onclick="rejectRequest('{{ request.id|default:0 }}')">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state-modern">
+                                    <div class="empty-icon-modern">
+                                        <i class="fas fa-calendar-times"></i>
+                                    </div>
+                                    <div class="empty-title-modern">Nenhuma solicitação encontrada</div>
+                                    <div class="empty-message-modern">Não há solicitações que correspondam aos filtros aplicados.</div>
+                                    <button class="btn-modern" onclick="clearFilters()">Limpar Filtros</button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Paginação Moderna -->
+            {% if requests.has_other_pages %}
+            <div class="pagination-container-modern">
+                <div class="pagination-modern">
+                    {% if requests.has_previous %}
+                        <a href="?page=1{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link-modern">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                        <a href="?page={{ requests.previous_page_number }}{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link-modern">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    {% endif %}
+                    
+                    {% for num in requests.paginator.page_range %}
+                        {% if requests.number == num %}
+                            <span class="page-link-modern active">{{ num }}</span>
+                        {% elif num > requests.number|add:'-3' and num < requests.number|add:'3' %}
+                            <a href="?page={{ num }}{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link-modern">{{ num }}</a>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if requests.has_next %}
+                        <a href="?page={{ requests.next_page_number }}{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link-modern">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                        <a href="?page={{ requests.paginator.num_pages }}{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link-modern">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            {% else %}
+            <div class="empty-state-modern">
+                <div class="empty-icon-modern">
+                    <i class="fas fa-calendar-times"></i>
+                </div>
+                <div class="empty-title-modern">Nenhuma solicitação encontrada</div>
+                <div class="empty-message-modern">
+                    {% if current_filters.status or current_filters.employee or current_filters.search %}
+                        Tente ajustar os filtros para encontrar solicitações ou limpe os filtros para ver todas.
+                    {% else %}
+                        Ainda não há solicitações de férias cadastradas no sistema. Comece criando uma nova solicitação.
+                    {% endif %}
+                </div>
+                <div style="display: flex; gap: 16px; justify-content: center;">
+                    {% if current_filters.status or current_filters.employee or current_filters.search %}
+                    <button class="btn-modern btn-secondary-modern" onclick="clearFilters()">
+                        <i class="fas fa-times"></i>
+                        Limpar Filtros
+                    </button>
+                    {% endif %}
+                    <button class="btn-modern" onclick="openNewRequestModal()">
+                        <i class="fas fa-plus"></i>
+                        Nova Solicitação
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- JavaScript Moderno -->
+<script src="{% static 'js/vacation-requests-modern.js' %}"></script>
+
+<script>
+// Funções específicas da página
+function viewRequest(requestId) {
+    if (requestId && requestId !== '0') {
+        window.vacationApp.notificationManager.show(`Visualizando solicitação ID: ${requestId}`, 'info');
+        // Implementar lógica de visualização
+    }
+}
+
+function approveRequest(requestId) {
+    if (requestId && requestId !== '0') {
+        if (confirm('Tem certeza que deseja aprovar esta solicitação?')) {
+            window.vacationApp.notificationManager.show(`Solicitação ${requestId} aprovada!`, 'success');
+            // Implementar lógica de aprovação
+        }
+    }
+}
+
+function rejectRequest(requestId) {
+    if (requestId && requestId !== '0') {
+        if (confirm('Tem certeza que deseja rejeitar esta solicitação?')) {
+            window.vacationApp.notificationManager.show(`Solicitação ${requestId} rejeitada!`, 'error');
+            // Implementar lógica de rejeição
+        }
+    }
+}
+
+function clearFilters() {
+    const form = document.querySelector('.filters-section-modern form');
+    if (form) {
+        const inputs = form.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            if (input.type === 'text' || input.type === 'search') {
+                input.value = '';
+            } else if (input.type === 'select-one') {
+                input.selectedIndex = 0;
+            }
+        });
+        form.submit();
+    }
+}
+
+function openNewRequestModal() {
+    window.vacationApp.notificationManager.show('Abrindo modal de nova solicitação...', 'info');
+    // Implementar modal
+}
+
+function exportRequests() {
+    window.vacationApp.notificationManager.show('Exportando solicitações...', 'info');
+    // Implementar exportação
+}
+
+function toggleFilters() {
+    // A função será implementada pelo JavaScript moderno
+}
+
+console.log('🎉 Página moderna de solicitações de férias carregada!');
+</script>
+{% endblock %}

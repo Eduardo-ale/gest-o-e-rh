@@ -1,0 +1,19 @@
+{
+  "nome_completo": "full_name",
+  "documento_cpf": "cpf",
+  "numero_pis": "pis",
+  "email_corporativo": "email",
+  "telefone_contato": "phone",
+  "data_nascimento": "birth_date",
+  "data_admissao": "hire_date",
+  "salario_base": "base_salary",
+  "departamento": "department",
+  "cargo": "position",
+  "status_funcionario": "status",
+  "codigo_funcionario": "employee_code",
+  "endereco_completo": "address",
+  "banco": "bank_details.banco",
+  "agencia": "bank_details.agencia",
+  "conta": "bank_details.conta",
+  "tipo_conta": "bank_details.tipo"
+}

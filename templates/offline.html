@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - Sistema de RH</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .bounce-animation {
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% { transform: translate3d(0,0,0); }
+            40%, 43% { transform: translate3d(0,-30px,0); }
+            70% { transform: translate3d(0,-15px,0); }
+            90% { transform: translate3d(0,-4px,0); }
+        }
+    </style>
+</head>
+<body class="h-full bg-gray-50 flex flex-col">
+    <div class="min-h-full flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-md w-full space-y-8 text-center">
+            <!-- Icon -->
+            <div class="mx-auto h-24 w-24 flex items-center justify-center rounded-full bg-gray-100">
+                <i class="fas fa-wifi-slash text-4xl text-gray-400 pulse-animation" aria-hidden="true"></i>
+            </div>
+            
+            <!-- Title -->
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">
+                    Você está offline
+                </h1>
+                <p class="text-lg text-gray-600">
+                    Não foi possível conectar ao servidor
+                </p>
+            </div>
+            
+            <!-- Description -->
+            <div class="space-y-4">
+                <p class="text-gray-500">
+                    Verifique sua conexão com a internet e tente novamente. 
+                    Algumas funcionalidades podem estar disponíveis offline.
+                </p>
+                
+                <!-- Connection Status -->
+                <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div id="connection-indicator" class="w-3 h-3 rounded-full bg-red-400 mr-3"></div>
+                            <span id="connection-text" class="text-sm font-medium text-gray-700">Desconectado</span>
+                        </div>
+                        <button id="retry-button" 
+                                class="text-primary-600 hover:text-primary-700 text-sm font-medium focus:outline-none focus:underline">
+                            Tentar novamente
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Available Offline Features -->
+            <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
+                <h3 class="text-sm font-medium text-blue-800 mb-2">
+                    <i class="fas fa-info-circle mr-1" aria-hidden="true"></i>
+                    Funcionalidades disponíveis offline:
+                </h3>
+                <ul class="text-sm text-blue-700 space-y-1">
+                    <li class="flex items-center">
+                        <i class="fas fa-check text-green-500 mr-2 text-xs" aria-hidden="true"></i>
+                        Visualizar dados em cache
+                    </li>
+                    <li class="flex items-center">
+                        <i class="fas fa-check text-green-500 mr-2 text-xs" aria-hidden="true"></i>
+                        Registrar ponto (sincronização automática)
+                    </li>
+                    <li class="flex items-center">
+                        <i class="fas fa-check text-green-500 mr-2 text-xs" aria-hidden="true"></i>
+                        Preencher formulários (salvamento local)
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Actions -->
+            <div class="space-y-3">
+                <button onclick="window.location.reload()" 
+                        class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors">
+                    <i class="fas fa-sync-alt mr-2" aria-hidden="true"></i>
+                    Recarregar página
+                </button>
+                
+                <button onclick="goToHomePage()" 
+                        class="w-full flex justify-center py-3 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors">
+                    <i class="fas fa-home mr-2" aria-hidden="true"></i>
+                    Ir para página inicial
+                </button>
+            </div>
+            
+            <!-- Tips -->
+            <div class="text-left bg-gray-100 rounded-lg p-4">
+                <h4 class="text-sm font-medium text-gray-800 mb-2">
+                    <i class="fas fa-lightbulb text-yellow-500 mr-1" aria-hidden="true"></i>
+                    Dicas para usar offline:
+                </h4>
+                <ul class="text-xs text-gray-600 space-y-1">
+                    <li>• Os dados visualizados podem não estar atualizados</li>
+                    <li>• Registros feitos offline serão sincronizados automaticamente</li>
+                    <li>• Mantenha o aplicativo aberto para sincronização automática</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="mt-auto bg-white border-t border-gray-200 py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-sm text-gray-500">
+                <i class="fas fa-users mr-1" aria-hidden="true"></i>
+                Sistema de Gestão de RH - Modo Offline
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Check connection status
+        function updateConnectionStatus() {
+            const indicator = document.getElementById('connection-indicator');
+            const text = document.getElementById('connection-text');
+            const retryButton = document.getElementById('retry-button');
+            
+            if (navigator.onLine) {
+                indicator.className = 'w-3 h-3 rounded-full bg-green-400 mr-3';
+                text.textContent = 'Conectado';
+                retryButton.textContent = 'Ir para o sistema';
+                retryButton.onclick = () => window.location.href = '/';
+            } else {
+                indicator.className = 'w-3 h-3 rounded-full bg-red-400 mr-3';
+                text.textContent = 'Desconectado';
+                retryButton.textContent = 'Tentar novamente';
+                retryButton.onclick = () => window.location.reload();
+            }
+        }
+        
+        // Listen for connection changes
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+        
+        // Initial check
+        updateConnectionStatus();
+        
+        // Retry button functionality
+        document.getElementById('retry-button').addEventListener('click', function() {
+            if (navigator.onLine) {
+                window.location.href = '/';
+            } else {
+                // Show loading state
+                this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Verificando...';
+                this.disabled = true;
+                
+                // Try to fetch a simple resource
+                fetch('/', { method: 'HEAD', cache: 'no-cache' })
+                    .then(() => {
+                        window.location.href = '/';
+                    })
+                    .catch(() => {
+                        setTimeout(() => {
+                            this.innerHTML = 'Tentar novamente';
+                            this.disabled = false;
+                            updateConnectionStatus();
+                        }, 2000);
+                    });
+            }
+        });
+        
+        // Go to home page function
+        function goToHomePage() {
+            if (navigator.onLine) {
+                window.location.href = '/';
+            } else {
+                // Try to load cached home page
+                window.location.href = '/';
+            }
+        }
+        
+        // Auto-retry every 30 seconds
+        setInterval(() => {
+            if (!navigator.onLine) {
+                fetch('/', { method: 'HEAD', cache: 'no-cache' })
+                    .then(() => {
+                        updateConnectionStatus();
+                        // Auto-redirect if connection is restored
+                        setTimeout(() => {
+                            if (navigator.onLine) {
+                                window.location.href = '/';
+                            }
+                        }, 1000);
+                    })
+                    .catch(() => {
+                        // Still offline
+                    });
+            }
+        }, 30000);
+        
+        // Service Worker message handling
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.addEventListener('message', event => {
+                if (event.data && event.data.type === 'SYNC_COMPLETE') {
+                    const { syncedCount, remainingCount } = event.data;
+                    
+                    if (syncedCount > 0) {
+                        // Show sync notification
+                        const notification = document.createElement('div');
+                        notification.className = 'fixed top-4 right-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded shadow-lg z-50';
+                        notification.innerHTML = `
+                            <div class="flex items-center">
+                                <i class="fas fa-sync-alt mr-2"></i>
+                                <span>${syncedCount} item(s) sincronizado(s)</span>
+                                <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-green-500 hover:text-green-700">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        `;
+                        
+                        document.body.appendChild(notification);
+                        
+                        setTimeout(() => {
+                            notification.remove();
+                        }, 5000);
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

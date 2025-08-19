@@ -1,0 +1,698 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Períodos Aquisitivos - Sistema de RH{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/ferias-modern.css' %}">
+<style>
+:root {
+    --primary-color: #3b82f6;
+    --primary-dark: #2563eb;
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --danger-color: #ef4444;
+    --neutral-100: #f5f5f5;
+    --neutral-200: #e5e5e5;
+    --neutral-700: #374151;
+    --neutral-800: #1f2937;
+    --neutral-900: #111827;
+}
+
+.periods-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 3rem 2rem;
+    margin: -1rem -1rem 2rem -1rem;
+    border-radius: 0 0 2rem 2rem;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.hero-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    opacity: 0.9;
+    margin-bottom: 2rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    opacity: 0.9;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="periods-hero">
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <i class="fas fa-calendar-check"></i>
+            Períodos Aquisitivos
+        </h1>
+        <p class="hero-subtitle">
+            Gerencie os períodos aquisitivos de férias dos funcionários
+        </p>
+        
+        <!-- Estatísticas -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_periods }}</div>
+                <div class="stat-label">Total de Períodos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.active_periods }}</div>
+                <div class="stat-label">Períodos Ativos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.expired_periods }}</div>
+                <div class="stat-label">Períodos Vencidos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.partial_periods }}</div>
+                <div class="stat-label">Parcialmente Utilizados</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <!-- Controles e Filtros -->
+    <div class="controls-section">
+        <div class="row align-items-center mb-4">
+            <div class="col-md-6">
+                <h2 class="section-title">
+                    <i class="fas fa-list"></i>
+                    Lista de Períodos
+                </h2>
+            </div>
+            <div class="col-md-6 text-end">
+                <button class="btn btn-primary" onclick="showCreatePeriodModal()">
+                    <i class="fas fa-plus"></i>
+                    Novo Período
+                </button>
+            </div>
+        </div>
+        
+        <!-- Filtros -->
+        <div class="filters-row">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Buscar</label>
+                    <input type="text" class="form-control" name="search" value="{{ search }}" 
+                           placeholder="Nome ou código do funcionário">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" name="status">
+                        <option value="">Todos</option>
+                        {% for key, label in status_choices %}
+                        <option value="{{ key }}" {% if status_filter == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Departamento</label>
+                    <select class="form-select" name="department">
+                        <option value="">Todos</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept }}" {% if department_filter == dept %}selected{% endif %}>{{ dept }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Ano</label>
+                    <select class="form-select" name="year">
+                        <option value="">Todos</option>
+                        {% for year in years %}
+                        <option value="{{ year }}" {% if year_filter == year|stringformat:"s" %}selected{% endif %}>{{ year }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="fas fa-search"></i>
+                            Filtrar
+                        </button>
+                        <a href="{% url 'gestao_ferias:periods' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i>
+                            Limpar
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>    <!-
+- Tabela de Períodos -->
+    <div class="table-section">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-modern">
+                <thead>
+                    <tr>
+                        <th>Funcionário</th>
+                        <th>Departamento</th>
+                        <th>Período de Referência</th>
+                        <th>Dias Adquiridos</th>
+                        <th>Dias Utilizados</th>
+                        <th>Dias Restantes</th>
+                        <th>Status</th>
+                        <th>Vencimento</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for period in page_obj %}
+                    <tr>
+                        <td>
+                            <div class="employee-info">
+                                <div class="employee-avatar">
+                                    {{ period.employee.full_name|first|upper }}
+                                </div>
+                                <div class="employee-details">
+                                    <div class="employee-name">{{ period.employee.full_name }}</div>
+                                    <div class="employee-code">{{ period.employee.employee_code }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="department-badge">{{ period.employee.department }}</span>
+                        </td>
+                        <td>
+                            <div class="period-info">
+                                <div class="period-year">{{ period.reference_date|date:"Y" }}/{{ period.reference_date|date:"Y"|add:"1" }}</div>
+                                <div class="period-date">{{ period.reference_date|date:"d/m/Y" }}</div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="days-badge days-earned">{{ period.days_earned }}</span>
+                        </td>
+                        <td>
+                            <span class="days-badge days-used">{{ period.days_used }}</span>
+                        </td>
+                        <td>
+                            <span class="days-badge days-remaining">{{ period.days_remaining }}</span>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ period.status }}">
+                                {% if period.status == 'ativo' %}
+                                    <i class="fas fa-check-circle"></i>
+                                {% elif period.status == 'vencido' %}
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                {% elif period.status == 'utilizado' %}
+                                    <i class="fas fa-calendar-check"></i>
+                                {% elif period.status == 'parcial' %}
+                                    <i class="fas fa-clock"></i>
+                                {% endif %}
+                                {{ period.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="expiry-info">
+                                <div class="expiry-date">{{ period.expiry_date|date:"d/m/Y" }}</div>
+                                {% if period.is_expired %}
+                                <div class="expiry-warning">Vencido</div>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-sm btn-outline-primary" 
+                                        onclick="showPeriodDetails('{{ period.id }}')" 
+                                        title="Ver detalhes">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary" 
+                                        onclick="editPeriod('{{ period.id }}')" 
+                                        title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginação -->
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Paginação">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if department_filter %}&department={{ department_filter }}{% endif %}{% if year_filter %}&year={{ year_filter }}{% endif %}">
+                        <i class="fas fa-angle-double-left"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if department_filter %}&department={{ department_filter }}{% endif %}{% if year_filter %}&year={{ year_filter }}{% endif %}">
+                        <i class="fas fa-angle-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if department_filter %}&department={{ department_filter }}{% endif %}{% if year_filter %}&year={{ year_filter }}{% endif %}">{{ num }}</a>
+                </li>
+                {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if department_filter %}&department={{ department_filter }}{% endif %}{% if year_filter %}&year={{ year_filter }}{% endif %}">
+                        <i class="fas fa-angle-right"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if department_filter %}&department={{ department_filter }}{% endif %}{% if year_filter %}&year={{ year_filter }}{% endif %}">
+                        <i class="fas fa-angle-double-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-calendar-times"></i>
+            <h3>Nenhum período encontrado</h3>
+            <p>Não há períodos aquisitivos cadastrados com os filtros selecionados.</p>
+            <button class="btn btn-primary" onclick="showCreatePeriodModal()">
+                <i class="fas fa-plus"></i>
+                Criar Primeiro Período
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</div><!-- 
+Modal para Detalhes do Período -->
+<div class="modal fade" id="periodDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-calendar-check"></i>
+                    Detalhes do Período Aquisitivo
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="periodDetailsBody">
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Carregando...</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i>
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Criar/Editar Período -->
+<div class="modal fade" id="periodFormModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="periodFormTitle">
+                    <i class="fas fa-plus"></i>
+                    Novo Período Aquisitivo
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="periodForm">
+                    <div class="mb-3">
+                        <label class="form-label">Funcionário *</label>
+                        <select class="form-select" id="employeeSelect" required>
+                            <option value="">Selecione um funcionário</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Data de Referência *</label>
+                        <input type="date" class="form-control" id="referenceDate" required>
+                        <div class="form-text">Data de início do período aquisitivo</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Dias Adquiridos</label>
+                        <input type="number" class="form-control" id="daysEarned" value="30" min="1" max="30">
+                        <div class="form-text">Normalmente 30 dias para período completo</div>
+                    </div>
+                    
+                    <div id="editOnlyFields" style="display: none;">
+                        <div class="mb-3">
+                            <label class="form-label">Data de Vencimento</label>
+                            <input type="date" class="form-control" id="expiryDate">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="statusSelect">
+                                <option value="ativo">Ativo</option>
+                                <option value="vencido">Vencido</option>
+                                <option value="utilizado">Utilizado</option>
+                                <option value="parcial">Parcialmente Utilizado</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i>
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-primary" onclick="savePeriod()">
+                    <i class="fas fa-save"></i>
+                    Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentPeriodId = null;
+let isEditMode = false;
+
+// Mostrar detalhes do período
+function showPeriodDetails(periodId) {
+    const modal = new bootstrap.Modal(document.getElementById('periodDetailsModal'));
+    const modalBody = document.getElementById('periodDetailsBody');
+    
+    modalBody.innerHTML = `
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <span>Carregando detalhes...</span>
+        </div>
+    `;
+    
+    modal.show();
+    
+    fetch(`/ferias/periodos/${periodId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                modalBody.innerHTML = `
+                    <div class="period-details">
+                        <div class="detail-header">
+                            <div class="employee-avatar large">
+                                ${data.data.employee.name.charAt(0).toUpperCase()}
+                            </div>
+                            <div class="employee-info">
+                                <h4>${data.data.employee.name}</h4>
+                                <p>${data.data.employee.department} - ${data.data.employee.code}</p>
+                            </div>
+                            <div class="status-badge status-${data.data.period.status_key}">
+                                ${data.data.period.status}
+                            </div>
+                        </div>
+                        
+                        <div class="detail-content">
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <div class="info-label">
+                                        <i class="fas fa-calendar-plus"></i>
+                                        Período de Referência
+                                    </div>
+                                    <div class="info-value">${data.data.period.reference_date}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">
+                                        <i class="fas fa-calendar"></i>
+                                        Período Aquisitivo
+                                    </div>
+                                    <div class="info-value">${data.data.period.start_date} - ${data.data.period.end_date}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        Data de Vencimento
+                                    </div>
+                                    <div class="info-value">${data.data.period.expiry_date}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">
+                                        <i class="fas fa-calendar-check"></i>
+                                        Dias Adquiridos
+                                    </div>
+                                    <div class="info-value">${data.data.period.days_earned} dias</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">
+                                        <i class="fas fa-calendar-minus"></i>
+                                        Dias Utilizados
+                                    </div>
+                                    <div class="info-value">${data.data.period.days_used} dias</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">
+                                        <i class="fas fa-calendar-day"></i>
+                                        Dias Restantes
+                                    </div>
+                                    <div class="info-value">${data.data.period.days_remaining} dias</div>
+                                </div>
+                            </div>
+                            
+                            ${data.data.related_requests.length > 0 ? `
+                                <div class="related-requests">
+                                    <h5>
+                                        <i class="fas fa-list"></i>
+                                        Solicitações Relacionadas
+                                    </h5>
+                                    <div class="requests-list">
+                                        ${data.data.related_requests.map(req => `
+                                            <div class="request-item">
+                                                <div class="request-period">${req.start_date} - ${req.end_date}</div>
+                                                <div class="request-days">${req.days_requested} dias</div>
+                                                <div class="status-badge status-${req.status_key}">${req.status}</div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            } else {
+                modalBody.innerHTML = `
+                    <div class="error-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h4>Erro ao carregar detalhes</h4>
+                        <p>${data.message}</p>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            modalBody.innerHTML = `
+                <div class="error-state">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4>Erro de conexão</h4>
+                    <p>Verifique sua conexão e tente novamente.</p>
+                </div>
+            `;
+        });
+}
+
+// Mostrar modal de criação
+function showCreatePeriodModal() {
+    currentPeriodId = null;
+    isEditMode = false;
+    
+    document.getElementById('periodFormTitle').innerHTML = `
+        <i class="fas fa-plus"></i>
+        Novo Período Aquisitivo
+    `;
+    
+    document.getElementById('editOnlyFields').style.display = 'none';
+    document.getElementById('employeeSelect').disabled = false;
+    
+    // Limpar formulário
+    document.getElementById('periodForm').reset();
+    document.getElementById('daysEarned').value = '30';
+    
+    // Carregar funcionários
+    loadEmployees();
+    
+    const modal = new bootstrap.Modal(document.getElementById('periodFormModal'));
+    modal.show();
+}
+
+// Editar período
+function editPeriod(periodId) {
+    currentPeriodId = periodId;
+    isEditMode = true;
+    
+    document.getElementById('periodFormTitle').innerHTML = `
+        <i class="fas fa-edit"></i>
+        Editar Período Aquisitivo
+    `;
+    
+    document.getElementById('editOnlyFields').style.display = 'block';
+    document.getElementById('employeeSelect').disabled = true;
+    
+    // Carregar dados do período
+    fetch(`/ferias/periodos/${periodId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const period = data.data;
+                
+                // Preencher formulário
+                document.getElementById('employeeSelect').innerHTML = `
+                    <option value="${period.employee.id}" selected>${period.employee.name}</option>
+                `;
+                document.getElementById('referenceDate').value = period.period.reference_date.split('/').reverse().join('-');
+                document.getElementById('daysEarned').value = period.period.days_earned;
+                document.getElementById('expiryDate').value = period.period.expiry_date.split('/').reverse().join('-');
+                document.getElementById('statusSelect').value = period.period.status_key;
+                
+                const modal = new bootstrap.Modal(document.getElementById('periodFormModal'));
+                modal.show();
+            }
+        });
+}
+
+// Carregar funcionários
+function loadEmployees() {
+    fetch('/ferias/periodos/criar/')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const select = document.getElementById('employeeSelect');
+                select.innerHTML = '<option value="">Selecione um funcionário</option>';
+                
+                data.employees.forEach(emp => {
+                    select.innerHTML += `
+                        <option value="${emp.id}">${emp.name} - ${emp.code} (${emp.department})</option>
+                    `;
+                });
+            }
+        });
+}
+
+// Salvar período
+function savePeriod() {
+    const form = document.getElementById('periodForm');
+    const formData = new FormData(form);
+    
+    const data = {
+        employee_id: document.getElementById('employeeSelect').value,
+        reference_date: document.getElementById('referenceDate').value,
+        days_earned: document.getElementById('daysEarned').value,
+    };
+    
+    if (isEditMode) {
+        data.expiry_date = document.getElementById('expiryDate').value;
+        data.status = document.getElementById('statusSelect').value;
+    }
+    
+    // Validação básica
+    if (!data.employee_id || !data.reference_date) {
+        alert('Funcionário e data de referência são obrigatórios.');
+        return;
+    }
+    
+    const url = isEditMode ? `/ferias/periodos/${currentPeriodId}/editar/` : '/ferias/periodos/criar/';
+    
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(error => {
+        alert('Erro ao salvar período. Tente novamente.');
+    });
+}
+
+// Inicialização
+document.addEventListener('DOMContentLoaded', function() {
+    // Adicionar token CSRF se não existir
+    if (!document.querySelector('[name=csrfmiddlewaretoken]')) {
+        const csrfToken = document.createElement('input');
+        csrfToken.type = 'hidden';
+        csrfToken.name = 'csrfmiddlewaretoken';
+        csrfToken.value = '{{ csrf_token }}';
+        document.body.appendChild(csrfToken);
+    }
+});
+</script>
+{% endblock %}

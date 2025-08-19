@@ -1,0 +1,234 @@
+/* FORÇA ALINHAMENTO DA TABELA - SOLUÇÃO DEFINITIVA */
+
+/* Reset completo da tabela */
+.vacation-table,
+.vacation-table * {
+    box-sizing: border-box !important;
+}
+
+/* Container da tabela */
+.table-container {
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+}
+
+/* Tabela principal */
+.vacation-table {
+    width: 1020px !important;
+    min-width: 1020px !important;
+    max-width: 1020px !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    margin: 0 !important;
+}
+
+/* LARGURAS FIXAS DAS COLUNAS EM PIXELS */
+.vacation-table th:nth-child(1),
+.vacation-table td:nth-child(1) {
+    width: 280px !important;
+    min-width: 280px !important;
+    max-width: 280px !important;
+}
+
+.vacation-table th:nth-child(2),
+.vacation-table td:nth-child(2) {
+    width: 200px !important;
+    min-width: 200px !important;
+    max-width: 200px !important;
+}
+
+.vacation-table th:nth-child(3),
+.vacation-table td:nth-child(3) {
+    width: 80px !important;
+    min-width: 80px !important;
+    max-width: 80px !important;
+    text-align: center !important;
+}
+
+.vacation-table th:nth-child(4),
+.vacation-table td:nth-child(4) {
+    width: 100px !important;
+    min-width: 100px !important;
+    max-width: 100px !important;
+    text-align: center !important;
+}
+
+.vacation-table th:nth-child(5),
+.vacation-table td:nth-child(5) {
+    width: 120px !important;
+    min-width: 120px !important;
+    max-width: 120px !important;
+    text-align: center !important;
+}
+
+.vacation-table th:nth-child(6),
+.vacation-table td:nth-child(6) {
+    width: 140px !important;
+    min-width: 140px !important;
+    max-width: 140px !important;
+    text-align: center !important;
+}
+
+.vacation-table th:nth-child(7),
+.vacation-table td:nth-child(7) {
+    width: 100px !important;
+    min-width: 100px !important;
+    max-width: 100px !important;
+    text-align: center !important;
+}
+
+/* Força estilos nas células */
+.vacation-table th,
+.vacation-table td {
+    padding: 12px 8px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    vertical-align: middle !important;
+}
+
+/* Componentes específicos */
+.employee-info {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.employee-avatar {
+    width: 32px !important;
+    height: 32px !important;
+    flex-shrink: 0 !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 12px !important;
+    font-weight: bold !important;
+}
+
+.employee-details {
+    flex: 1 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+}
+
+.employee-details h4 {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    line-height: 1.2 !important;
+}
+
+.employee-details p {
+    font-size: 11px !important;
+    margin: 2px 0 0 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    opacity: 0.7 !important;
+}
+
+.days-info {
+    text-align: center !important;
+    width: 100% !important;
+}
+
+.days-number {
+    display: block !important;
+    font-size: 18px !important;
+    font-weight: bold !important;
+    line-height: 1 !important;
+    margin-bottom: 2px !important;
+}
+
+.days-label {
+    font-size: 10px !important;
+    opacity: 0.7 !important;
+    text-transform: uppercase !important;
+}
+
+.status-badge {
+    display: inline-block !important;
+    padding: 4px 8px !important;
+    border-radius: 12px !important;
+    font-size: 10px !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+    white-space: nowrap !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.action-buttons {
+    display: flex !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    width: 100% !important;
+}
+
+.btn-action {
+    width: 24px !important;
+    height: 24px !important;
+    border: none !important;
+    border-radius: 4px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 10px !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+}
+
+/* Força recálculo quando a página carrega */
+.vacation-table-loaded {
+    table-layout: fixed !important;
+}
+
+/* Remove qualquer interferência do Tailwind */
+.vacation-table th,
+.vacation-table td {
+    width: auto !important;
+}
+
+.vacation-table th:nth-child(1),
+.vacation-table td:nth-child(1) {
+    width: 280px !important;
+}
+
+.vacation-table th:nth-child(2),
+.vacation-table td:nth-child(2) {
+    width: 200px !important;
+}
+
+.vacation-table th:nth-child(3),
+.vacation-table td:nth-child(3) {
+    width: 80px !important;
+}
+
+.vacation-table th:nth-child(4),
+.vacation-table td:nth-child(4) {
+    width: 100px !important;
+}
+
+.vacation-table th:nth-child(5),
+.vacation-table td:nth-child(5) {
+    width: 120px !important;
+}
+
+.vacation-table th:nth-child(6),
+.vacation-table td:nth-child(6) {
+    width: 140px !important;
+}
+
+.vacation-table th:nth-child(7),
+.vacation-table td:nth-child(7) {
+    width: 100px !important;
+}

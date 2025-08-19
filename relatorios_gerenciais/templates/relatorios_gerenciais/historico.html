@@ -1,0 +1,451 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Histórico de Indicadores - Relatórios Gerenciais{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css" rel="stylesheet">
+<style>
+    .filtros-container {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 400px;
+        margin: 1rem 0;
+        background: white;
+        padding: 1rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .indicador-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 1rem;
+        border-left: 4px solid #3b82f6;
+    }
+    
+    .valor-atual {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #1f2937;
+    }
+    
+    .valor-meta {
+        font-size: 1.2rem;
+        color: #6b7280;
+    }
+    
+    .status-excelente { color: #10b981; }
+    .status-bom { color: #3b82f6; }
+    .status-atencao { color: #f59e0b; }
+    .status-critico { color: #ef4444; }
+    
+    .btn-filtro {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 0.25rem;
+    }
+    
+    .btn-filtro:hover {
+        background: #2563eb;
+    }
+    
+    .btn-filtro.ativo {
+        background: #1d4ed8;
+    }
+    
+    .tabela-historico {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .tabela-historico table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .tabela-historico th {
+        background: #f3f4f6;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #374151;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .tabela-historico td {
+        padding: 1rem;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    
+    .tabela-historico tr:hover {
+        background: #f9fafb;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <!-- Cabeçalho -->
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-gray-800">Histórico de Indicadores</h1>
+        <a href="{% url 'relatorios_gerenciais:dashboard' %}" 
+           class="text-blue-600 hover:text-blue-800">
+            ← Voltar ao Dashboard
+        </a>
+    </div>
+    
+    <!-- Filtros -->
+    <div class="filtros-container">
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Indicador</label>
+                <select name="tipo" class="w-full p-2 border rounded-md">
+                    <option value="">Todos</option>
+                    {% for codigo, nome in tipos_indicador %}
+                    <option value="{{ codigo }}" {% if codigo == tipo_selecionado %}selected{% endif %}>
+                        {{ nome }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Departamento</label>
+                <select name="departamento" class="w-full p-2 border rounded-md">
+                    <option value="">Todos</option>
+                    {% for dept in departamentos %}
+                    <option value="{{ dept }}" {% if dept == departamento_selecionado %}selected{% endif %}>
+                        {{ dept }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Período</label>
+                <select name="periodo" class="w-full p-2 border rounded-md">
+                    {% for codigo, nome in periodos %}
+                    <option value="{{ codigo }}" {% if codigo == periodo_selecionado %}selected{% endif %}>
+                        {{ nome }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="flex items-end">
+                <button type="submit" class="btn-filtro w-full">
+                    🔍 Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Gráfico de Tendência -->
+    {% if dados_grafico %}
+    <div class="chart-container mb-8">
+        <h2 class="text-xl font-semibold mb-4">Tendência do Indicador</h2>
+        <canvas id="graficoHistorico"></canvas>
+    </div>
+    {% endif %}
+    
+    <!-- Resumo Atual -->
+    {% if indicadores %}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        {% with indicadores.0 as ultimo_indicador %}
+        <div class="indicador-card">
+            <h3 class="text-lg font-semibold mb-2">Valor Atual</h3>
+            <div class="valor-atual">{{ ultimo_indicador.valor }}%</div>
+            <div class="text-sm text-gray-600">
+                {{ ultimo_indicador.data_referencia|date:"F Y" }}
+            </div>
+        </div>
+        
+        <div class="indicador-card">
+            <h3 class="text-lg font-semibold mb-2">Meta Definida</h3>
+            <div class="valor-meta">
+                {% if ultimo_indicador.meta %}
+                {{ ultimo_indicador.meta }}%
+                {% else %}
+                Não definida
+                {% endif %}
+            </div>
+            <div class="text-sm text-gray-600">
+                {% if ultimo_indicador.meta %}
+                Meta atingida: 
+                {% if ultimo_indicador.valor <= ultimo_indicador.meta %}
+                <span class="status-excelente">✓ Sim</span>
+                {% else %}
+                <span class="status-critico">✗ Não</span>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="indicador-card">
+            <h3 class="text-lg font-semibold mb-2">Variação</h3>
+            <div class="valor-meta">
+                {% if indicadores|length > 1 %}
+                {% with indicadores.1 as penultimo %}
+                {% widthratio ultimo_indicador.valor penultimo.valor 100 as variacao %}
+                {% if variacao > 100 %}
+                <span class="status-critico">↑ {{ variacao|floatformat:1 }}%</span>
+                {% else %}
+                <span class="status-excelente">↓ {{ variacao|floatformat:1 }}%</span>
+                {% endif %}
+                {% endwith %}
+                {% else %}
+                N/A
+                {% endif %}
+            </div>
+            <div class="text-sm text-gray-600">
+                vs período anterior
+            </div>
+        </div>
+        {% endwith %}
+    </div>
+    {% endif %}
+    
+    <!-- Tabela de Histórico -->
+    <div class="tabela-historico">
+        <h2 class="text-xl font-semibold p-6 pb-0">Histórico Detalhado</h2>
+        
+        {% if indicadores %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Valor</th>
+                    <th>Meta</th>
+                    <th>Departamento</th>
+                    <th>Status</th>
+                    <th>Calculado em</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for indicador in indicadores %}
+                <tr>
+                    <td>{{ indicador.data_referencia|date:"d/m/Y" }}</td>
+                    <td>
+                        <span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
+                            {{ indicador.get_tipo_display }}
+                        </span>
+                    </td>
+                    <td class="font-semibold">{{ indicador.valor }}%</td>
+                    <td>
+                        {% if indicador.meta %}
+                        {{ indicador.meta }}%
+                        {% else %}
+                        <span class="text-gray-400">-</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ indicador.departamento|default:"Geral" }}</td>
+                    <td>
+                        {% if indicador.meta %}
+                            {% if indicador.valor <= indicador.meta %}
+                            <span class="status-excelente">✓ Meta atingida</span>
+                            {% else %}
+                            <span class="status-critico">✗ Acima da meta</span>
+                            {% endif %}
+                        {% else %}
+                        <span class="text-gray-400">Sem meta</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-sm text-gray-600">
+                        {{ indicador.calculado_em|date:"d/m/Y H:i" }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-12 text-gray-500">
+            <div class="text-4xl mb-4">📊</div>
+            <p class="text-lg">Nenhum histórico encontrado.</p>
+            <p class="text-sm">Ajuste os filtros ou aguarde o cálculo dos indicadores.</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Estatísticas do Período -->
+    {% if indicadores %}
+    <div class="mt-8 grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-lg shadow-md text-center">
+            <h3 class="text-lg font-semibold mb-2">Média do Período</h3>
+            <div class="text-2xl font-bold text-blue-600">
+                {% widthratio indicadores|length 1 1 as total %}
+                {% for indicador in indicadores %}
+                {% add indicador.valor as soma %}
+                {% endfor %}
+                {{ soma|div:total|floatformat:1 }}%
+            </div>
+        </div>
+        
+        <div class="bg-white p-6 rounded-lg shadow-md text-center">
+            <h3 class="text-lg font-semibold mb-2">Melhor Resultado</h3>
+            <div class="text-2xl font-bold text-green-600">
+                {% for indicador in indicadores %}
+                {% if forloop.first %}{{ indicador.valor }}%{% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="bg-white p-6 rounded-lg shadow-md text-center">
+            <h3 class="text-lg font-semibold mb-2">Pior Resultado</h3>
+            <div class="text-2xl font-bold text-red-600">
+                {% for indicador in indicadores %}
+                {% if forloop.last %}{{ indicador.valor }}%{% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="bg-white p-6 rounded-lg shadow-md text-center">
+            <h3 class="text-lg font-semibold mb-2">Total de Registros</h3>
+            <div class="text-2xl font-bold text-gray-600">
+                {{ indicadores|length }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+{% if dados_grafico %}
+// Dados do gráfico vindos do backend
+const dadosGrafico = {{ dados_grafico|safe }};
+
+// Configurar gráfico
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('graficoHistorico').getContext('2d');
+    
+    const labels = dadosGrafico.map(item => {
+        const data = new Date(item.data);
+        return data.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+    });
+    
+    const valores = dadosGrafico.map(item => item.valor);
+    const metas = dadosGrafico.map(item => item.meta);
+    
+    const datasets = [{
+        label: 'Valor Real',
+        data: valores,
+        borderColor: 'rgb(59, 130, 246)',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        tension: 0.4,
+        fill: true
+    }];
+    
+    // Adicionar linha de meta se houver dados
+    if (metas.some(meta => meta !== null)) {
+        datasets.push({
+            label: 'Meta',
+            data: metas,
+            borderColor: 'rgb(239, 68, 68)',
+            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+            borderDash: [5, 5],
+            tension: 0.4,
+            fill: false
+        });
+    }
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: datasets
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Evolução do Indicador ao Longo do Tempo'
+                },
+                legend: {
+                    display: true,
+                    position: 'top'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ' + context.parsed.y.toFixed(2) + '%';
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Período'
+                    }
+                },
+                y: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Percentual (%)'
+                    },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+});
+{% endif %}
+
+// Função para exportar dados do histórico
+function exportarHistorico(formato) {
+    const params = new URLSearchParams(window.location.search);
+    params.set('formato', formato);
+    params.set('exportar', 'historico');
+    
+    window.open(`/relatorios/exportar/?${params.toString()}`, '_blank');
+}
+
+// Adicionar botões de exportação se houver dados
+{% if indicadores %}
+document.addEventListener('DOMContentLoaded', function() {
+    const cabecalho = document.querySelector('h1').parentElement;
+    const botoesExport = document.createElement('div');
+    botoesExport.className = 'flex space-x-2';
+    botoesExport.innerHTML = `
+        <button onclick="exportarHistorico('excel')" 
+                class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700">
+            📊 Exportar Excel
+        </button>
+        <button onclick="exportarHistorico('pdf')" 
+                class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700">
+            📄 Exportar PDF
+        </button>
+    `;
+    
+    cabecalho.appendChild(botoesExport);
+});
+{% endif %}
+</script>
+{% endblock %}

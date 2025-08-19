@@ -1,0 +1,161 @@
+2025-08-06 10:23:28,116 - sistema_rh.integrations.integration_service - INFO - Iniciando teste de todas as integrações
+2025-08-06 10:23:32,176 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: POST https://api.banco.com.br/validate-account
+2025-08-06 10:23:38,232 - sistema_rh.integrations.base_client - WARNING - Erro na tentativa 1: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /validate-account (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000211234B8E50>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:23:38,232 - sistema_rh.integrations.base_client - INFO - Aguardando 1.1047145058392815s antes da próxima tentativa
+2025-08-06 10:23:39,348 - sistema_rh.integrations.base_client - INFO - Tentativa 2/4: POST https://api.banco.com.br/validate-account
+2025-08-06 10:23:45,352 - sistema_rh.integrations.base_client - WARNING - Erro na tentativa 2: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /validate-account (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000211234BBE90>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:23:45,352 - sistema_rh.integrations.base_client - INFO - Aguardando 2.389920790359599s antes da próxima tentativa
+2025-08-06 10:23:47,754 - sistema_rh.integrations.base_client - INFO - Tentativa 3/4: POST https://api.banco.com.br/validate-account
+2025-08-06 10:23:53,765 - sistema_rh.integrations.base_client - WARNING - Erro na tentativa 3: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /validate-account (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000211234C6E10>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:23:53,765 - sistema_rh.integrations.base_client - INFO - Aguardando 4.8831987555798175s antes da próxima tentativa
+2025-08-06 10:23:58,651 - sistema_rh.integrations.base_client - INFO - Tentativa 4/4: POST https://api.banco.com.br/validate-account
+2025-08-06 10:24:04,660 - sistema_rh.integrations.base_client - WARNING - Erro na tentativa 4: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /validate-account (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000211234D5D10>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:24:04,660 - sistema_rh.integrations.base_client - ERROR - Todas as tentativas falharam para POST https://api.banco.com.br/validate-account
+2025-08-06 10:24:04,660 - sistema_rh.integrations.banking_client - ERROR - Erro ao validar conta bancária: Falha após 4 tentativas: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /validate-account (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000211234D5D10>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:24:04,660 - sistema_rh.integrations.banking_client - ERROR - Erro na validação bancária completa: Falha na validação bancária: Falha após 4 tentativas: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /validate-account (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000211234D5D10>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:24:04,660 - sistema_rh.integrations.integration_service - INFO - Executando verificação de saúde das integrações
+2025-08-06 10:24:08,690 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: GET https://api.banco.com.br/banks
+2025-08-06 10:24:14,704 - sistema_rh.integrations.base_client - WARNING - Erro na tentativa 1: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /banks (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000211231D1990>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:24:14,704 - sistema_rh.integrations.base_client - INFO - Aguardando 1.2713531982725321s antes da próxima tentativa
+2025-08-06 10:24:15,982 - sistema_rh.integrations.base_client - INFO - Tentativa 2/4: GET https://api.banco.com.br/banks
+2025-08-06 10:24:21,990 - sistema_rh.integrations.base_client - WARNING - Erro na tentativa 2: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /banks (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000211234BB550>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:24:21,990 - sistema_rh.integrations.base_client - INFO - Aguardando 2.5644440165833977s antes da próxima tentativa
+2025-08-06 10:24:24,562 - sistema_rh.integrations.base_client - INFO - Tentativa 3/4: GET https://api.banco.com.br/banks
+2025-08-06 10:24:30,567 - sistema_rh.integrations.base_client - WARNING - Erro na tentativa 3: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /banks (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000211234DAF50>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:24:30,567 - sistema_rh.integrations.base_client - INFO - Aguardando 4.496173771022946s antes da próxima tentativa
+2025-08-06 10:24:35,075 - sistema_rh.integrations.base_client - INFO - Tentativa 4/4: GET https://api.banco.com.br/banks
+2025-08-06 10:24:41,083 - sistema_rh.integrations.base_client - WARNING - Erro na tentativa 4: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /banks (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000211234E1D90>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:24:41,083 - sistema_rh.integrations.base_client - ERROR - Todas as tentativas falharam para GET https://api.banco.com.br/banks
+2025-08-06 10:24:41,083 - sistema_rh.integrations.banking_client - ERROR - Erro ao obter lista de bancos: Falha após 4 tentativas: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /banks (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000211234E1D90>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:24:41,083 - sistema_rh.integrations.health_monitor - INFO - Health check banking_api: UNHEALTHY (36.42s)
+2025-08-06 10:24:41,083 - sistema_rh.integrations.health_monitor - INFO - Health check esocial_api: HEALTHY (0.00s)
+2025-08-06 10:24:41,083 - sistema_rh.integrations.health_monitor - INFO - Health check receita_federal_api: HEALTHY (0.00s)
+2025-08-06 10:24:45,120 - sistema_rh.integrations.health_monitor - INFO - Health check completo: DEGRADED (2 saudáveis, 1 com problemas)
+2025-08-06 10:24:53,169 - sistema_rh.integrations.health_monitor - WARNING - Gerados 2 alertas de integração
+2025-08-06 10:24:53,169 - sistema_rh.integrations.integration_service - WARNING - Gerados 2 alertas de integração
+2025-08-06 10:24:53,169 - sistema_rh.integrations.integration_service - INFO - Teste de integrações concluído: warning
+2025-08-06 10:26:16,120 - sistema_rh.integrations.integration_service - INFO - Executando verificação de saúde das integrações
+2025-08-06 10:26:20,140 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: GET https://api.banco.com.br/banks
+2025-08-06 10:26:26,156 - sistema_rh.integrations.base_client - WARNING - Erro na tentativa 1: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /banks (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x000001F8638C9350>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:26:26,156 - sistema_rh.integrations.base_client - INFO - Aguardando 1.26318212494072s antes da próxima tentativa
+2025-08-06 10:26:27,424 - sistema_rh.integrations.base_client - INFO - Tentativa 2/4: GET https://api.banco.com.br/banks
+2025-08-06 10:26:33,429 - sistema_rh.integrations.base_client - WARNING - Erro na tentativa 2: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /banks (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x000001F8638CBF10>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:26:33,429 - sistema_rh.integrations.base_client - INFO - Aguardando 2.3980371867544443s antes da próxima tentativa
+2025-08-06 10:26:35,830 - sistema_rh.integrations.base_client - INFO - Tentativa 3/4: GET https://api.banco.com.br/banks
+2025-08-06 10:26:41,836 - sistema_rh.integrations.base_client - WARNING - Erro na tentativa 3: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /banks (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x000001F8638E2DD0>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:26:41,836 - sistema_rh.integrations.base_client - INFO - Aguardando 4.671519678587659s antes da próxima tentativa
+2025-08-06 10:26:46,514 - sistema_rh.integrations.base_client - INFO - Tentativa 4/4: GET https://api.banco.com.br/banks
+2025-08-06 10:26:52,522 - sistema_rh.integrations.base_client - WARNING - Erro na tentativa 4: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /banks (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x000001F8638F1C10>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:26:52,522 - sistema_rh.integrations.base_client - ERROR - Todas as tentativas falharam para GET https://api.banco.com.br/banks
+2025-08-06 10:26:52,522 - sistema_rh.integrations.banking_client - ERROR - Erro ao obter lista de bancos: Falha após 4 tentativas: HTTPSConnectionPool(host='api.banco.com.br', port=443): Max retries exceeded with url: /banks (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x000001F8638F1C10>: Failed to resolve 'api.banco.com.br' ([Errno 11001] getaddrinfo failed)"))
+2025-08-06 10:26:52,522 - sistema_rh.integrations.health_monitor - INFO - Health check banking_api: UNHEALTHY (36.40s)
+2025-08-06 10:26:52,522 - sistema_rh.integrations.health_monitor - INFO - Health check esocial_api: HEALTHY (0.00s)
+2025-08-06 10:26:52,522 - sistema_rh.integrations.health_monitor - INFO - Health check receita_federal_api: HEALTHY (0.00s)
+2025-08-06 10:26:56,559 - sistema_rh.integrations.health_monitor - INFO - Health check completo: DEGRADED (2 saudáveis, 1 com problemas)
+2025-08-06 10:27:04,632 - sistema_rh.integrations.health_monitor - WARNING - Gerados 2 alertas de integração
+2025-08-06 10:27:04,632 - sistema_rh.integrations.integration_service - WARNING - Gerados 2 alertas de integração
+2025-08-07 14:27:07,656 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: POST https://api.banco.com.br/validate-account
+2025-08-07 14:27:07,657 - sistema_rh.integrations.base_client - INFO - Resposta: 200 - https://api.banco.com.br/validate-account
+2025-08-07 14:27:07,657 - sistema_rh.integrations.banking_client - INFO - Conta bancária validada: 001-1234-56789-0
+2025-08-07 14:27:07,658 - sistema_rh.integrations.banking_client - INFO - Validação bancária encontrada no cache: bank_validation_001_1234_56789-0
+2025-08-07 14:27:07,659 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: GET https://api.banco.com.br/banks
+2025-08-07 14:27:07,659 - sistema_rh.integrations.base_client - INFO - Resposta: 200 - https://api.banco.com.br/banks
+2025-08-07 14:27:07,660 - sistema_rh.integrations.banking_client - INFO - Lista de bancos obtida: 3 bancos
+2025-08-07 14:27:07,661 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: POST https://api.banco.com.br/validate-account
+2025-08-07 14:27:07,661 - sistema_rh.integrations.banking_client - ERROR - Erro ao validar conta bancária: Connection timeout
+2025-08-07 14:27:07,663 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: POST https://api.banco.com.br/validate-account
+2025-08-07 14:27:07,663 - sistema_rh.integrations.base_client - INFO - Resposta: 200 - https://api.banco.com.br/validate-account
+2025-08-07 14:27:07,663 - sistema_rh.integrations.banking_client - INFO - Conta bancária validada: 999-0000-00000-0
+2025-08-07 14:27:07,666 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: POST https://api.banco.com.br/validate-account
+2025-08-07 14:27:07,667 - sistema_rh.integrations.base_client - INFO - Resposta: 200 - https://api.banco.com.br/validate-account
+2025-08-07 14:27:07,667 - sistema_rh.integrations.banking_client - INFO - Conta bancária validada: 001-1234-56789-0
+2025-08-07 14:27:07,669 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: POST https://api.banco.com.br/validate-pix
+2025-08-07 14:27:07,669 - sistema_rh.integrations.base_client - INFO - Resposta: 200 - https://api.banco.com.br/validate-pix
+2025-08-07 14:27:07,669 - sistema_rh.integrations.banking_client - INFO - Chave PIX validada: cpf - 123.456.789-00
+2025-08-07 14:27:07,670 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: POST https://api.banco.com.br/validate-account
+2025-08-07 14:27:07,671 - sistema_rh.integrations.base_client - INFO - Resposta: 500 - https://api.banco.com.br/validate-account
+2025-08-07 14:27:07,671 - sistema_rh.integrations.base_client - WARNING - Erro de API na tentativa 1: Erro HTTP 500: Internal Server Error
+2025-08-07 14:27:08,861 - sistema_rh.integrations.base_client - INFO - Tentativa 2/4: POST https://api.banco.com.br/validate-account
+2025-08-07 14:27:08,861 - sistema_rh.integrations.base_client - INFO - Resposta: 500 - https://api.banco.com.br/validate-account
+2025-08-07 14:27:08,862 - sistema_rh.integrations.base_client - WARNING - Erro de API na tentativa 2: Erro HTTP 500: Internal Server Error
+2025-08-07 14:27:11,309 - sistema_rh.integrations.base_client - INFO - Tentativa 3/4: POST https://api.banco.com.br/validate-account
+2025-08-07 14:27:11,311 - sistema_rh.integrations.base_client - INFO - Resposta: 500 - https://api.banco.com.br/validate-account
+2025-08-07 14:27:11,312 - sistema_rh.integrations.base_client - WARNING - Erro de API na tentativa 3: Erro HTTP 500: Internal Server Error
+2025-08-07 14:27:16,094 - sistema_rh.integrations.base_client - INFO - Tentativa 4/4: POST https://api.banco.com.br/validate-account
+2025-08-07 14:27:16,095 - sistema_rh.integrations.base_client - INFO - Resposta: 500 - https://api.banco.com.br/validate-account
+2025-08-07 14:27:16,097 - sistema_rh.integrations.base_client - WARNING - Erro de API na tentativa 4: Erro HTTP 500: Internal Server Error
+2025-08-07 14:27:16,098 - sistema_rh.integrations.base_client - ERROR - Todas as tentativas falharam para POST https://api.banco.com.br/validate-account
+2025-08-07 14:27:16,100 - sistema_rh.integrations.banking_client - ERROR - Erro ao validar conta bancária: Falha após 4 tentativas: Erro HTTP 500: Internal Server Error
+2025-08-07 14:27:16,106 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: POST https://api.banco.com.br/validate-account
+2025-08-07 14:27:16,107 - sistema_rh.integrations.base_client - INFO - Resposta: 500 - https://api.banco.com.br/validate-account
+2025-08-07 14:27:16,108 - sistema_rh.integrations.base_client - WARNING - Erro de API na tentativa 1: Erro HTTP 500: Internal Server Error
+2025-08-07 14:27:17,232 - sistema_rh.integrations.base_client - INFO - Tentativa 2/4: POST https://api.banco.com.br/validate-account
+2025-08-07 14:27:17,232 - sistema_rh.integrations.base_client - INFO - Resposta: 200 - https://api.banco.com.br/validate-account
+2025-08-07 14:27:17,232 - sistema_rh.integrations.banking_client - INFO - Conta bancária validada: 001-1234-56789-0
+2025-08-07 14:27:17,235 - sistema_rh.integrations.banking_client - ERROR - Erro na validação bancária completa: API indisponível
+2025-08-07 14:27:17,236 - sistema_rh.integrations.banking_client - INFO - Validação bancária completa: False
+2025-08-07 14:27:17,237 - sistema_rh.integrations.banking_client - INFO - Validação bancária completa: True
+2025-08-07 14:27:17,238 - sistema_rh.integrations.banking_client - INFO - Validação bancária completa: True
+2025-08-07 14:27:17,239 - sistema_rh.integrations.cache_manager - INFO - Invalidando cache do funcionário: EMP001
+2025-08-07 14:27:17,239 - sistema_rh.integrations.cache_manager - INFO - Invalidando cache por mudança de configuração
+2025-08-07 14:27:17,240 - sistema_rh.integrations.cache_manager - INFO - Limpando cache da integração: banking
+2025-08-07 14:27:17,240 - sistema_rh.integrations.cache_manager - INFO - Limpando cache da integração: esocial
+2025-08-07 14:27:17,240 - sistema_rh.integrations.cache_manager - INFO - Limpando cache da integração: receita
+2025-08-07 14:27:17,241 - sistema_rh.integrations.cache_manager - INFO - Invalidando cache da folha: 2024-01
+2025-08-07 14:27:17,244 - sistema_rh.integrations.cache_manager - INFO - Aquecendo cache governamental
+2025-08-07 14:27:17,244 - sistema_rh.integrations.cache_manager - INFO - Cache governamental aquecido com sucesso
+2025-08-07 14:27:17,245 - sistema_rh.integrations.cache_manager - INFO - Cache set: integration_cache:banking:mock_validate_cpf:f067e5996e49c39438bc556fc4c54e3b (timeout: 3600s)
+2025-08-07 14:27:17,245 - sistema_rh.integrations.cache_manager - INFO - Cache hit: integration_cache:banking:mock_validate_cpf:f067e5996e49c39438bc556fc4c54e3b
+2025-08-07 14:27:17,246 - sistema_rh.integrations.cache_manager - INFO - Cache set: integration_cache:banking:mock_validate_cpf:f067e5996e49c39438bc556fc4c54e3b (timeout: 3600s)
+2025-08-07 14:27:17,246 - sistema_rh.integrations.cache_manager - INFO - Cache set: integration_cache:banking:mock_validate_cpf:5acd3eaa60c51df96f09c052c86a841a (timeout: 3600s)
+2025-08-07 14:27:17,247 - sistema_rh.integrations.cache_manager - ERROR - Erro na função mock_failing_function: API error
+2025-08-07 14:27:17,248 - sistema_rh.integrations.cache_manager - ERROR - Erro na função mock_failing_function: API error
+2025-08-07 14:27:17,249 - sistema_rh.integrations.cache_manager - INFO - Cache set: integration_cache:banking:mock_validate_data:f067e5996e49c39438bc556fc4c54e3b (timeout: 3600s)
+2025-08-07 14:27:17,249 - sistema_rh.integrations.cache_manager - INFO - Cache hit: integration_cache:banking:mock_validate_data:f067e5996e49c39438bc556fc4c54e3b
+2025-08-07 14:27:17,253 - sistema_rh.integrations.cache_manager - INFO - Cache set: integration_cache:banking:validate_cpf:f067e5996e49c39438bc556fc4c54e3b (timeout: 1s)
+2025-08-07 14:27:17,253 - sistema_rh.integrations.cache_manager - INFO - Cache hit: integration_cache:banking:validate_cpf:f067e5996e49c39438bc556fc4c54e3b
+2025-08-07 14:27:18,356 - sistema_rh.integrations.cache_manager - INFO - Cache set: integration_cache:banking:validate_cpf:f067e5996e49c39438bc556fc4c54e3b (timeout: 3600s)
+2025-08-07 14:27:18,358 - sistema_rh.integrations.cache_manager - INFO - Cache hit: integration_cache:banking:validate_cpf:f067e5996e49c39438bc556fc4c54e3b
+2025-08-07 14:27:18,359 - sistema_rh.integrations.cache_manager - INFO - Cache deleted: integration_cache:banking:validate_cpf:f067e5996e49c39438bc556fc4c54e3b
+2025-08-07 14:27:18,365 - sistema_rh.integrations.cache_manager - INFO - Cache set: integration_cache:banking:validate_cpf:f067e5996e49c39438bc556fc4c54e3b (timeout: 3600s)
+2025-08-07 14:27:18,366 - sistema_rh.integrations.cache_manager - INFO - Cache hit: integration_cache:banking:validate_cpf:f067e5996e49c39438bc556fc4c54e3b
+2025-08-07 14:27:18,380 - sistema_rh.integrations.government_client - INFO - Sincronização folha: 1/2 enviados
+2025-08-07 14:27:18,383 - sistema_rh.integrations.government_client - INFO - Sincronização folha: 2/2 enviados
+2025-08-07 14:27:18,385 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: GET https://servicos.receita.fazenda.gov.br/cpf/consulta/12345678900
+2025-08-07 14:27:18,386 - sistema_rh.integrations.base_client - INFO - Resposta: 200 - https://servicos.receita.fazenda.gov.br/cpf/consulta/12345678900
+2025-08-07 14:27:18,387 - sistema_rh.integrations.government_client - INFO - CPF validado na Receita: 123.456.789-00
+2025-08-07 14:27:18,388 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: GET https://servicos.receita.fazenda.gov.br/cnpj/consulta/12345678000190
+2025-08-07 14:27:18,388 - sistema_rh.integrations.base_client - INFO - Resposta: 200 - https://servicos.receita.fazenda.gov.br/cnpj/consulta/12345678000190
+2025-08-07 14:27:18,389 - sistema_rh.integrations.government_client - INFO - CNPJ validado na Receita: 12.345.678/0001-90
+2025-08-07 14:27:18,390 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: GET https://servicos.receita.fazenda.gov.br/cpf/consulta/00000000000
+2025-08-07 14:27:18,391 - sistema_rh.integrations.base_client - INFO - Resposta: 200 - https://servicos.receita.fazenda.gov.br/cpf/consulta/00000000000
+2025-08-07 14:27:18,391 - sistema_rh.integrations.government_client - INFO - CPF validado na Receita: 000.000.000-00
+2025-08-07 14:27:18,392 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: GET https://servicos.receita.fazenda.gov.br/cpf/consulta/12345678900
+2025-08-07 14:27:18,392 - sistema_rh.integrations.base_client - INFO - Resposta: 200 - https://servicos.receita.fazenda.gov.br/cpf/consulta/12345678900
+2025-08-07 14:27:18,394 - sistema_rh.integrations.government_client - INFO - CPF validado na Receita: 123.456.789-00
+2025-08-07 14:27:18,395 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: POST https://webservices.producaorestrita.esocial.gov.br/eventos
+2025-08-07 14:27:18,396 - sistema_rh.integrations.government_client - ERROR - Erro ao enviar admissão eSocial: Connection timeout
+2025-08-07 14:27:18,398 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: GET https://webservices.producaorestrita.esocial.gov.br/consulta/REC123456789
+2025-08-07 14:27:18,398 - sistema_rh.integrations.base_client - INFO - Resposta: 200 - https://webservices.producaorestrita.esocial.gov.br/consulta/REC123456789
+2025-08-07 14:27:18,399 - sistema_rh.integrations.government_client - ERROR - Erro ao enviar admissão eSocial: 'str' object has no attribute 'strftime'
+2025-08-07 14:27:18,402 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: POST https://webservices.producaorestrita.esocial.gov.br/eventos
+2025-08-07 14:27:18,402 - sistema_rh.integrations.base_client - INFO - Resposta: 200 - https://webservices.producaorestrita.esocial.gov.br/eventos
+2025-08-07 14:27:18,402 - sistema_rh.integrations.government_client - INFO - Admissão enviada ao eSocial: CPF 000.000.000-00
+2025-08-07 14:27:18,404 - sistema_rh.integrations.base_client - INFO - Tentativa 1/4: POST https://webservices.producaorestrita.esocial.gov.br/eventos
+2025-08-07 14:27:18,404 - sistema_rh.integrations.base_client - INFO - Resposta: 200 - https://webservices.producaorestrita.esocial.gov.br/eventos
+2025-08-07 14:27:18,404 - sistema_rh.integrations.government_client - INFO - Folha enviada ao eSocial: período 2024-01
+2025-08-07 14:27:18,405 - sistema_rh.integrations.health_monitor - WARNING - Gerados 1 alertas de integração
+2025-08-07 14:27:18,406 - sistema_rh.integrations.health_monitor - WARNING - Gerados 1 alertas de integração
+2025-08-07 14:27:18,406 - sistema_rh.integrations.health_monitor - WARNING - Gerados 2 alertas de integração
+2025-08-07 14:27:18,407 - sistema_rh.integrations.health_monitor - INFO - Alertas limpos para: todas as integrações
+2025-08-07 14:27:18,408 - sistema_rh.integrations.health_monitor - INFO - Alertas limpos para: banking_api
+2025-08-07 14:27:18,409 - sistema_rh.integrations.health_monitor - ERROR - Health check test_api falhou: Connection failed
+2025-08-07 14:27:18,410 - sistema_rh.integrations.health_monitor - INFO - Health check test_api: UNHEALTHY (0.00s)
+2025-08-07 14:27:18,411 - sistema_rh.integrations.health_monitor - INFO - Health check test_api: HEALTHY (0.00s)
+2025-08-07 14:27:18,412 - sistema_rh.integrations.health_monitor - INFO - Health check banking_api: HEALTHY (0.00s)
+2025-08-07 14:27:18,412 - sistema_rh.integrations.health_monitor - ERROR - Health check esocial_api falhou: Timeout
+2025-08-07 14:27:18,413 - sistema_rh.integrations.health_monitor - INFO - Health check completo: DEGRADED (1 saudáveis, 1 com problemas)
+2025-08-07 14:27:18,414 - sistema_rh.integrations.health_monitor - INFO - Health check banking_api: HEALTHY (0.00s)
+2025-08-07 14:27:18,414 - sistema_rh.integrations.health_monitor - INFO - Health check completo: HEALTHY (1 saudáveis, 0 com problemas)
+2025-08-07 14:27:18,416 - sistema_rh.integrations.health_monitor - ERROR - Health check banking_api falhou: API down
+2025-08-07 14:27:18,416 - sistema_rh.integrations.health_monitor - INFO - Health check completo: UNHEALTHY (0 saudáveis, 1 com problemas)

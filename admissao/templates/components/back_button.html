@@ -1,0 +1,118 @@
+{% load static %}
+
+<!-- Botão de Voltar Universal -->
+<div class="back-button-container">
+    <button onclick="goBack()" class="modern-back-button group relative bg-white hover:bg-gray-50 text-gray-700 font-medium py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200 hover:border-gray-300">
+        <div class="bg-green-400 rounded-xl h-12 w-12 flex items-center justify-center absolute left-1 top-[4px] group-hover:w-[calc(100%-8px)] z-10 duration-500">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" height="25px" width="25px" class="transition-transform group-hover:-translate-x-1">
+                <path d="M224 480h640a32 32 0 1 1 0 64H224a32 32 0 0 1 0-64z" fill="#000000"></path>
+                <path d="m237.248 512 265.408 265.344a32 32 0 0 1-45.312 45.312l-288-288a32 32 0 0 1 0-45.312l288-288a32 32 0 1 1 45.312 45.312L237.248 512z" fill="#000000"></path>
+            </svg>
+        </div>
+        <span class="translate-x-2 group-hover:text-white transition-colors duration-500">VOLTAR</span>
+    </button>
+</div>
+
+<style>
+.back-button-container {
+    position: fixed;
+    top: 100px;
+    right: 20px;
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+
+.modern-back-button {
+    min-width: 120px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.modern-back-button:hover {
+    transform: translateY(-2px);
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .back-button-container {
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        top: auto;
+    }
+    
+    .modern-back-button {
+        min-width: 100px;
+        padding: 12px 16px;
+        font-size: 14px;
+    }
+    
+    .modern-back-button .bg-green-400 {
+        height: 40px;
+        width: 40px;
+    }
+    
+    .modern-back-button svg {
+        height: 20px;
+        width: 20px;
+    }
+}
+
+/* Animação de entrada */
+@keyframes slideInRight {
+    from {
+        transform: translateX(100px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.back-button-container {
+    animation: slideInRight 0.5s ease-out;
+}
+</style>
+
+<script>
+function goBack() {
+    // Funcionalidade inteligente de voltar
+    const currentPath = window.location.pathname;
+    
+    // Para páginas de admissão, volta para o dashboard principal
+    if (currentPath.startsWith('/admissao/')) {
+        window.location.href = '/';
+        return;
+    }
+    
+    // Comportamento padrão: usar histórico do navegador
+    if (window.history.length > 1 && document.referrer) {
+        window.history.back();
+    } else {
+        // Se não há histórico, vai para o dashboard principal
+        window.location.href = '/';
+    }
+}
+
+// Adiciona funcionalidade de teclado (ESC para voltar)
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+        // Verifica se não há modal ou input focado
+        const activeElement = document.activeElement;
+        const isInputFocused = activeElement && (
+            activeElement.tagName === 'INPUT' || 
+            activeElement.tagName === 'TEXTAREA' || 
+            activeElement.tagName === 'SELECT' ||
+            activeElement.contentEditable === 'true'
+        );
+        
+        const hasModal = document.querySelector('.modal:not(.hidden)') || 
+                        document.querySelector('[role="dialog"]:not(.hidden)');
+        
+        if (!isInputFocused && !hasModal) {
+            goBack();
+        }
+    }
+});
+</script>

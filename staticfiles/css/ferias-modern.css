@@ -1,0 +1,472 @@
+/* Estilos modernos para o módulo de gestão de férias */
+
+/* Variáveis CSS específicas para gestão de férias */
+:root {
+    --vacation-primary: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    --vacation-secondary: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    --vacation-accent: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    --vacation-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    --vacation-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.1), 0 4px 6px -2px rgba(59, 130, 246, 0.05);
+    --vacation-shadow-hover: 0 25px 50px -12px rgba(59, 130, 246, 0.25);
+}
+
+/* Animações específicas para gestão de férias */
+@keyframes beach-float {
+    0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+    }
+    25% {
+        transform: translateY(-8px) rotate(2deg);
+    }
+    50% {
+        transform: translateY(-12px) rotate(0deg);
+    }
+    75% {
+        transform: translateY(-8px) rotate(-2deg);
+    }
+}
+
+@keyframes calendar-pulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+    }
+}
+
+@keyframes request-slide {
+    0% {
+        transform: translateX(-20px);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Classes específicas para gestão de férias */
+.vacation-card {
+    background: white;
+    border-radius: 1.5rem;
+    box-shadow: var(--vacation-shadow);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(59, 130, 246, 0.1);
+}
+
+.vacation-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--vacation-primary);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.vacation-card:hover::before {
+    transform: scaleX(1);
+}
+
+.vacation-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--vacation-shadow-hover);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+
+/* Ícones animados para gestão de férias */
+.vacation-icon-beach {
+    animation: beach-float 4s ease-in-out infinite;
+    filter: brightness(1.2) contrast(1.1);
+}
+
+.vacation-icon-calendar {
+    animation: calendar-pulse 3s ease-in-out infinite;
+}
+
+.vacation-icon-request {
+    animation: request-slide 0.6s ease-out;
+}
+
+/* Container do ícone principal */
+.vacation-main-icon {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.25) 0%, rgba(29, 78, 216, 0.15) 100%);
+    backdrop-filter: blur(15px);
+    border: 2px solid rgba(59, 130, 246, 0.3);
+    box-shadow: 0 8px 32px rgba(59, 130, 246, 0.2);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.vacation-main-icon::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(45deg, rgba(59, 130, 246, 0.3), rgba(29, 78, 216, 0.1));
+    border-radius: inherit;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.vacation-main-icon:hover::before {
+    opacity: 1;
+}
+
+.vacation-main-icon:hover {
+    transform: scale(1.08);
+    box-shadow: 0 15px 45px rgba(59, 130, 246, 0.3);
+}
+
+/* Botões específicos para gestão de férias */
+.btn-vacation-primary {
+    background: var(--vacation-primary);
+    color: white;
+    border: none;
+    border-radius: 1rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-vacation-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-vacation-primary:hover::before {
+    left: 100%;
+}
+
+.btn-vacation-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+}
+
+.btn-vacation-secondary {
+    background: var(--vacation-secondary);
+    color: white;
+    border: none;
+    border-radius: 1rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-vacation-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+}
+
+/* Estatísticas com gradientes específicos */
+.stat-pending {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.stat-approved {
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.stat-vacation {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+.stat-expiring {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+/* Efeitos de hover para datas */
+.date-value {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    color: #1d4ed8;
+    transition: all 0.3s ease;
+}
+
+.date-value:hover {
+    color: #3b82f6;
+    transform: scale(1.05);
+}
+
+/* Lista de solicitações com animação */
+.request-list-item {
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.request-list-item:hover {
+    border-left-color: #3b82f6;
+    background-color: rgba(59, 130, 246, 0.05);
+    transform: translateX(5px);
+}
+
+/* Lista de períodos com animação */
+.period-list-item {
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.period-list-item:hover {
+    border-left-color: #ef4444;
+    background-color: rgba(239, 68, 68, 0.05);
+    transform: translateX(5px);
+}
+
+/* Status badges com gradientes */
+.status-pending {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.status-approved {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.status-ongoing {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.status-rejected {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Efeito glassmorphism para gestão de férias */
+.vacation-glass {
+    background: rgba(59, 130, 246, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    box-shadow: 0 8px 32px 0 rgba(59, 130, 246, 0.1);
+}
+
+/* Responsividade específica */
+@media (max-width: 768px) {
+    .vacation-card {
+        margin-bottom: 1rem;
+        border-radius: 1rem;
+    }
+    
+    .btn-vacation-primary,
+    .btn-vacation-secondary {
+        width: 100%;
+        justify-content: center;
+        margin-bottom: 0.5rem;
+    }
+    
+    .vacation-main-icon {
+        width: 60px;
+        height: 60px;
+    }
+}
+
+/* Estados de loading para gestão de férias */
+.vacation-loading {
+    background: linear-gradient(90deg, #eff6ff 25%, #dbeafe 50%, #eff6ff 75%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+/* Melhorias na acessibilidade */
+@media (prefers-reduced-motion: reduce) {
+    .vacation-icon-beach,
+    .vacation-icon-calendar,
+    .vacation-icon-request {
+        animation: none;
+    }
+}
+
+/* Efeitos especiais para períodos de férias */
+.vacation-period-highlight {
+    position: relative;
+    display: inline-block;
+}
+
+.vacation-period-highlight::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--vacation-primary);
+    transition: width 0.3s ease;
+}
+
+.vacation-period-highlight:hover::after {
+    width: 100%;
+}
+
+/* Tooltip específico para gestão de férias */
+.vacation-tooltip {
+    position: relative;
+}
+
+.vacation-tooltip::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(59, 130, 246, 0.9);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.vacation-tooltip:hover::before {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(-5px);
+}
+
+/* Indicadores de urgência */
+.urgency-high {
+    position: relative;
+}
+
+.urgency-high::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    border: 2px solid white;
+    animation: pulse 2s infinite;
+}
+
+/* Calendário de férias */
+.vacation-calendar-day {
+    position: relative;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.vacation-calendar-day.has-vacation {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(29, 78, 216, 0.1));
+    border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.vacation-calendar-day:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+}
+
+/* Animações de entrada suave para toda a página */
+.vacation-page-container {
+    animation: vacationPageLoad 0.8s ease-out;
+}
+
+@keyframes vacationPageLoad {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Melhorias nos contadores */
+.vacation-counter {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-weight: 700;
+    color: #1e40af;
+    transition: all 0.3s ease;
+}
+
+.vacation-counter:hover {
+    color: #3b82f6;
+    transform: scale(1.1);
+}
+
+/* Efeitos especiais para botões de ação */
+.vacation-action-btn {
+    position: relative;
+    overflow: hidden;
+    transform: translateZ(0);
+}
+
+.vacation-action-btn:active {
+    transform: translateY(1px);
+}
+
+/* Melhorias no contraste para modo escuro (futuro) */
+@media (prefers-color-scheme: dark) {
+    .vacation-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(59, 130, 246, 0.2);
+    }
+    
+    .text-gray-900 {
+        color: #f9fafb;
+    }
+    
+    .text-gray-600 {
+        color: #d1d5db;
+    }
+    
+    .text-gray-500 {
+        color: #9ca3af;
+    }
+}

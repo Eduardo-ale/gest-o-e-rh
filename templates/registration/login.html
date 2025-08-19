@@ -1,0 +1,153 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema de Gestão de RH</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- React e ReactDOM para componentes React -->
+    <script src="https://unpkg.com/react@17/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .login-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        .login-body {
+            padding: 2rem;
+        }
+        .btn-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .form-control {
+            border-radius: 25px;
+            padding: 12px 20px;
+            border: 2px solid #e9ecef;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .password-toggle {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .password-toggle:hover {
+            transform: scale(1.1);
+            opacity: 1 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-4">
+                <div class="login-card">
+                    <div class="login-header">
+                        <i class="fas fa-users fa-3x mb-3"></i>
+                        <h3>Sistema de Gestão de RH</h3>
+                        <p class="mb-0">Faça login para continuar</p>
+                    </div>
+                    <div class="login-body">
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }}">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="id_username" class="form-label">
+                                    <i class="fas fa-user"></i> Usuário
+                                </label>
+                                <input type="text" class="form-control" id="id_username" name="username" required>
+                            </div>
+                            <div class="mb-4 position-relative">
+                                <label for="id_password" class="form-label">
+                                    <i class="fas fa-lock"></i> Senha
+                                </label>
+                                <input type="password" class="form-control" id="id_password" name="password" required style="padding-right: 50px;">
+                                <button type="button" 
+                                        onclick="togglePasswordRegistration()"
+                                        class="btn position-absolute top-50 end-0 translate-middle-y me-2 p-1 border-0 bg-transparent"
+                                        style="z-index: 10; margin-top: 12px;">
+                                    <img src="{% static 'olhos senha.gif' %}" alt="Mostrar/Ocultar senha" class="opacity-75 password-toggle" style="width: 20px; height: 20px;" id="toggleIconRegistration">
+                                </button>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-login w-100">
+                                <i class="fas fa-sign-in-alt"></i> Entrar
+                            </button>
+                        </form>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="text-center">
+                            <h6 class="text-muted mb-3">Usuários de Teste:</h6>
+                            <div class="row text-sm">
+                                <div class="col-12 mb-2">
+                                    <strong>Admin:</strong> admin / admin123
+                                </div>
+                                <div class="col-12 mb-2">
+                                    <strong>RH:</strong> rh_user / rh123
+                                </div>
+                                <div class="col-12">
+                                    <strong>Funcionário:</strong> funcionario / func123
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Toggle password visibility (mantido para compatibilidade)
+        function togglePasswordRegistration() {
+            const passwordField = document.getElementById('id_password');
+            const toggleIcon = document.getElementById('toggleIconRegistration');
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.style.opacity = '0.5';
+                toggleIcon.title = 'Ocultar senha';
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.style.opacity = '0.75';
+                toggleIcon.title = 'Mostrar senha';
+            }
+        }
+    </script>
+    
+    <!-- Componentes React para a página de login -->
+    <script type="text/babel" src="{% static 'js/login-react-components.js' %}"></script>
+</body>
+</html>

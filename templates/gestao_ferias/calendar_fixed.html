@@ -1,0 +1,522 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Calendário de Férias - Sistema de RH{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/calendar-modern.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section Moderno -->
+<div class="calendar-hero">
+    <div class="hero-background">
+        <div class="hero-pattern"></div>
+        <div class="hero-gradient"></div>
+    </div>
+    
+    <div class="hero-content">
+        <div class="hero-header">
+            <div class="hero-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div class="hero-text">
+                <h1 class="hero-title">Calendário de Férias</h1>
+                <p class="hero-subtitle">Gerencie e visualize as férias da equipe com interface moderna</p>
+            </div>
+        </div>
+        
+        <!-- Estatísticas no Hero -->
+        <div class="hero-stats">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ stats.total_vacations|default:0 }}</div>
+                    <div class="stat-label">Total de Férias</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon active">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ stats.current_vacations|default:0 }}</div>
+                    <div class="stat-label">Em Andamento</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon upcoming">
+                    <i class="fas fa-calendar-plus"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ stats.upcoming_vacations|default:0 }}</div>
+                    <div class="stat-label">Próximas</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon team">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ stats.employees_on_vacation|default:0 }}</div>
+                    <div class="stat-label">Funcionários</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="main-container">
+    <!-- Controles de Navegação e Filtros -->
+    <div class="controls-panel">
+        <div class="controls-header">
+            <div class="navigation-controls">
+                {% if view_type == 'month' %}
+                <a href="?year={{ prev_year }}&month={{ prev_month }}&view=month{% if current_department %}&department={{ current_department }}{% endif %}" 
+                   class="nav-btn prev" title="Mês anterior">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% elif view_type == 'year' %}
+                <a href="?year={{ year|add:'-1' }}&view=year{% if current_department %}&department={{ current_department }}{% endif %}" 
+                   class="nav-btn prev" title="Ano anterior">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% endif %}
+                
+                <div class="period-display">
+                    {% if view_type == 'month' %}
+                    <div class="current-period">{{ month_name }} {{ year }}</div>
+                    <div class="period-type">Visualização Mensal</div>
+                    {% elif view_type == 'year' %}
+                    <div class="current-period">{{ year }}</div>
+                    <div class="period-type">Visualização Anual</div>
+                    {% else %}
+                    <div class="current-period">Próximos 6 Meses</div>
+                    <div class="period-type">Visualização em Lista</div>
+                    {% endif %}
+                </div>
+                
+                {% if view_type == 'month' %}
+                <a href="?year={{ next_year }}&month={{ next_month }}&view=month{% if current_department %}&department={{ current_department }}{% endif %}" 
+                   class="nav-btn next" title="Próximo mês">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% elif view_type == 'year' %}
+                <a href="?year={{ year|add:'1' }}&view=year{% if current_department %}&department={{ current_department }}{% endif %}" 
+                   class="nav-btn next" title="Próximo ano">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="controls-filters">
+            <div class="filter-group">
+                <label class="filter-label">
+                    <i class="fas fa-building"></i>
+                    Departamento
+                </label>
+                <div class="select-wrapper">
+                    <select class="filter-select" onchange="filterByDepartment(this.value)">
+                        <option value="">Todos os Departamentos</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept }}" {% if current_department == dept %}selected{% endif %}>{{ dept }}</option>
+                        {% endfor %}
+                    </select>
+                    <i class="fas fa-chevron-down select-arrow"></i>
+                </div>
+            </div>
+
+            <div class="view-toggle">
+                <a href="?view=month&year={{ year }}&month={{ month }}{% if current_department %}&department={{ current_department }}{% endif %}" 
+                   class="view-btn {% if view_type == 'month' %}active{% endif %}">
+                    <i class="fas fa-calendar"></i>
+                    <span>Mês</span>
+                </a>
+                <a href="?view=year&year={{ year }}{% if current_department %}&department={{ current_department }}{% endif %}" 
+                   class="view-btn {% if view_type == 'year' %}active{% endif %}">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Ano</span>
+                </a>
+                <a href="?view=list{% if current_department %}&department={{ current_department }}{% endif %}" 
+                   class="view-btn {% if view_type == 'list' %}active{% endif %}">
+                    <i class="fas fa-list"></i>
+                    <span>Lista</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal do Calendário -->
+    <div class="calendar-content">
+        {% if view_type == 'month' and calendar %}
+            <!-- Visualização Mensal -->
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <div class="calendar-title">
+                        <i class="fas fa-calendar"></i>
+                        Calendário Mensal
+                    </div>
+                </div>
+                
+                <div class="calendar-grid">
+                    <div class="calendar-weekdays">
+                        <div class="weekday">Dom</div>
+                        <div class="weekday">Seg</div>
+                        <div class="weekday">Ter</div>
+                        <div class="weekday">Qua</div>
+                        <div class="weekday">Qui</div>
+                        <div class="weekday">Sex</div>
+                        <div class="weekday">Sáb</div>
+                    </div>
+                    
+                    <div class="calendar-days">
+                        {% for week in calendar %}
+                            {% for day in week %}
+                                {% if day != 0 %}
+                                <div class="calendar-day {% if day == today.day and month == today.month and year == today.year %}today{% endif %}">
+                                    <div class="day-number">{{ day }}</div>
+                                    <div class="day-events">
+                                        {% with current_date=year|stringformat:"s"|add:"-"|add:month|stringformat:"02d"|add:"-"|add:day|stringformat:"02d" %}
+                                        {% for date_str, vacations in vacation_by_date.items %}
+                                            {% if date_str|date:"Y-m-d" == current_date %}
+                                                {% for vacation in vacations %}
+                                                <div class="vacation-event status-{{ vacation.status_key }}" 
+                                                     onclick="showVacationDetails('{{ vacation.id }}')"
+                                                     title="{{ vacation.employee_name }} - {{ vacation.start_date|date:'d/m' }} a {{ vacation.end_date|date:'d/m' }}">
+                                                    <div class="event-dot"></div>
+                                                    <span class="event-text">{{ vacation.employee_name|truncatechars:12 }}</span>
+                                                </div>
+                                                {% endfor %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% endwith %}
+                                    </div>
+                                </div>
+                                {% else %}
+                                <div class="calendar-day empty"></div>
+                                {% endif %}
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        {% elif view_type == 'year' %}
+            <!-- Visualização Anual -->
+            <div class="year-view">
+                <div class="year-header">
+                    <h2>Férias em {{ year }}</h2>
+                    <p>Visualização completa do ano</p>
+                </div>
+                
+                {% regroup vacation_requests by start_date.month as monthly_vacations %}
+                {% for month_group in monthly_vacations %}
+                <div class="month-section">
+                    <div class="month-header">
+                        <h3>
+                            {% if month_group.grouper == 1 %}Janeiro
+                            {% elif month_group.grouper == 2 %}Fevereiro
+                            {% elif month_group.grouper == 3 %}Março
+                            {% elif month_group.grouper == 4 %}Abril
+                            {% elif month_group.grouper == 5 %}Maio
+                            {% elif month_group.grouper == 6 %}Junho
+                            {% elif month_group.grouper == 7 %}Julho
+                            {% elif month_group.grouper == 8 %}Agosto
+                            {% elif month_group.grouper == 9 %}Setembro
+                            {% elif month_group.grouper == 10 %}Outubro
+                            {% elif month_group.grouper == 11 %}Novembro
+                            {% elif month_group.grouper == 12 %}Dezembro
+                            {% else %}Mês {{ month_group.grouper }}{% endif %}
+                        </h3>
+                        <span class="month-count">{{ month_group.list|length }} férias</span>
+                    </div>
+                    
+                    <div class="vacation-grid">
+                        {% for vacation in month_group.list %}
+                        <div class="vacation-card">
+                            <div class="card-header">
+                                <div class="employee-info">
+                                    <div class="employee-avatar">
+                                        {{ vacation.employee_name|first|upper }}
+                                    </div>
+                                    <div class="employee-details">
+                                        <h4>{{ vacation.employee_name }}</h4>
+                                        <p>{{ vacation.employee_department }}</p>
+                                    </div>
+                                </div>
+                                <div class="status-badge status-{{ vacation.status_key }}">
+                                    {{ vacation.status }}
+                                </div>
+                            </div>
+                            
+                            <div class="card-content">
+                                <div class="date-range">
+                                    <div class="date-item">
+                                        <i class="fas fa-play"></i>
+                                        <span>{{ vacation.start_date|date:"d/m/Y" }}</span>
+                                    </div>
+                                    <div class="date-separator"></div>
+                                    <div class="date-item">
+                                        <i class="fas fa-stop"></i>
+                                        <span>{{ vacation.end_date|date:"d/m/Y" }}</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="duration-info">
+                                    <i class="fas fa-clock"></i>
+                                    <span>{{ vacation.duration }} dias</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-calendar-times"></i>
+                    </div>
+                    <h3>Nenhuma féria encontrada</h3>
+                    <p>Não há férias programadas para {{ year }}.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+        {% else %}
+            <!-- Visualização em Lista -->
+            <div class="list-view">
+                <div class="list-header">
+                    <h2>Lista de Férias</h2>
+                    <p>Próximas férias programadas</p>
+                </div>
+                
+                {% if vacation_requests %}
+                <div class="vacation-list">
+                    {% for vacation in vacation_requests %}
+                    <div class="vacation-item">
+                        <div class="item-left">
+                            <div class="employee-avatar large">
+                                {{ vacation.employee_name|first|upper }}
+                            </div>
+                            <div class="employee-info">
+                                <h4>{{ vacation.employee_name }}</h4>
+                                <p>{{ vacation.employee_department }} - {{ vacation.employee_code }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="item-center">
+                            <div class="date-info">
+                                <div class="date-label">Período</div>
+                                <div class="date-range">
+                                    {{ vacation.start_date|date:"d/m/Y" }} - {{ vacation.end_date|date:"d/m/Y" }}
+                                </div>
+                            </div>
+                            <div class="duration-badge">
+                                {{ vacation.duration }} dias
+                            </div>
+                        </div>
+                        
+                        <div class="item-right">
+                            <div class="status-badge status-{{ vacation.status_key }}">
+                                {{ vacation.status }}
+                            </div>
+                            {% if vacation.is_upcoming %}
+                            <div class="countdown">
+                                <i class="fas fa-hourglass-half"></i>
+                                {{ vacation.days_until_start }} dias
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-calendar-times"></i>
+                    </div>
+                    <h3>Nenhuma féria encontrada</h3>
+                    <p>Não há férias programadas para o período selecionado.</p>
+                </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal para detalhes da féria -->
+<div class="modal fade" id="vacationModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-calendar-alt"></i>
+                    Detalhes das Férias
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="vacationModalBody">
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Carregando...</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i>
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/calendar-modern.js' %}"></script>
+<script>
+// Função para filtrar por departamento
+function filterByDepartment(department) {
+    const url = new URL(window.location);
+    if (department) {
+        url.searchParams.set('department', department);
+    } else {
+        url.searchParams.delete('department');
+    }
+    window.location.href = url.toString();
+}
+
+// Função para mostrar detalhes da féria
+function showVacationDetails(vacationId) {
+    const modal = new bootstrap.Modal(document.getElementById('vacationModal'));
+    const modalBody = document.getElementById('vacationModalBody');
+    
+    // Mostrar loading
+    modalBody.innerHTML = `
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <span>Carregando detalhes...</span>
+        </div>
+    `;
+    
+    modal.show();
+    
+    // Buscar dados da féria
+    fetch(`/ferias/solicitacoes/${vacationId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                modalBody.innerHTML = `
+                    <div class="vacation-details">
+                        <div class="detail-header">
+                            <div class="employee-avatar large">
+                                ${data.data.employee.name.charAt(0).toUpperCase()}
+                            </div>
+                            <div class="employee-info">
+                                <h4>${data.data.employee.name}</h4>
+                                <p>${data.data.employee.department} - ${data.data.employee.position}</p>
+                            </div>
+                            <div class="status-badge status-${data.data.status_key}">
+                                ${data.data.status}
+                            </div>
+                        </div>
+                        
+                        <div class="detail-content">
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <div class="info-label">
+                                        <i class="fas fa-calendar-plus"></i>
+                                        Data de Início
+                                    </div>
+                                    <div class="info-value">${data.data.period.start_date}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">
+                                        <i class="fas fa-calendar-minus"></i>
+                                        Data de Fim
+                                    </div>
+                                    <div class="info-value">${data.data.period.end_date}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">
+                                        <i class="fas fa-clock"></i>
+                                        Duração
+                                    </div>
+                                    <div class="info-value">${data.data.period.days_requested} dias</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">
+                                        <i class="fas fa-calendar-check"></i>
+                                        Data da Solicitação
+                                    </div>
+                                    <div class="info-value">${data.data.request_date}</div>
+                                </div>
+                            </div>
+                            
+                            ${data.data.observations ? `
+                                <div class="observations">
+                                    <div class="info-label">
+                                        <i class="fas fa-comment"></i>
+                                        Observações
+                                    </div>
+                                    <div class="info-value">${data.data.observations}</div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            } else {
+                modalBody.innerHTML = `
+                    <div class="error-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h4>Erro ao carregar detalhes</h4>
+                        <p>Não foi possível carregar os detalhes desta féria.</p>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            modalBody.innerHTML = `
+                <div class="error-state">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4>Erro de conexão</h4>
+                    <p>Verifique sua conexão e tente novamente.</p>
+                </div>
+            `;
+        });
+}
+
+// Inicialização
+document.addEventListener('DOMContentLoaded', function() {
+    // Adicionar animações aos elementos
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animate-in');
+            }
+        });
+    }, observerOptions);
+    
+    // Observar elementos para animação
+    document.querySelectorAll('.vacation-card, .vacation-item, .stat-card').forEach(el => {
+        observer.observe(el);
+    });
+});
+</script>
+{% endblock %}

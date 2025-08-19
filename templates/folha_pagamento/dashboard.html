@@ -1,0 +1,493 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Folha de Pagamento - Sistema de RH{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/folha-modern.css' %}">
+<style>
+    /* Estilos específicos da página */
+    .page-container {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        min-height: 100vh;
+    }
+    
+    .payroll-gradient-bg {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .payroll-gradient-bg::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="money-pattern" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23money-pattern)"/></svg>');
+        opacity: 0.3;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+    
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+    
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .feature-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+    }
+    
+    /* Estilos para o ícone principal */
+    .payroll-main-icon {
+        background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.15) 100%);
+        backdrop-filter: blur(15px);
+        border: 2px solid rgba(255,255,255,0.3);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+    
+    .payroll-main-icon::before {
+        content: '';
+        position: absolute;
+        inset: -2px;
+        background: linear-gradient(45deg, rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+        border-radius: inherit;
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .payroll-main-icon:hover::before {
+        opacity: 1;
+    }
+    
+    .payroll-main-icon:hover {
+        transform: scale(1.08);
+        box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+    }
+    
+    .payroll-icon {
+        filter: brightness(1.1) contrast(1.1) saturate(1.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        animation: money-float 4s ease-in-out infinite;
+    }
+    
+    .payroll-icon:hover {
+        filter: brightness(1.3) contrast(1.2) saturate(1.2);
+        transform: scale(1.1) rotate(-5deg);
+    }
+    
+    @keyframes money-float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-5px) rotate(2deg); }
+    }
+</style>
+{% endblock %}
+
+{% block page_header %}
+<div class="payroll-gradient-bg shadow-lg">
+    <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <div class="md:flex md:items-center md:justify-between">
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center">
+                    <div class="bg-white bg-opacity-20 rounded-full p-4 mr-4 w-20 h-20 flex items-center justify-center payroll-main-icon">
+                        <img src="{% static 'dollar.png' %}?v=12345" alt="Dollar Icon" class="payroll-icon w-12 h-12 object-contain">
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold text-white sm:text-4xl payroll-main-title">
+                            Folha de Pagamento
+                        </h1>
+                        <p class="mt-2 text-lg text-white text-opacity-90">
+                            Gerencie cálculos, períodos e holerites de forma inteligente
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-6 flex space-x-3 md:mt-0 md:ml-4">
+                <a href="{% url 'folha_pagamento:periods' %}" class="btn-payroll-primary flex items-center">
+                    <i class="fas fa-calendar mr-2"></i>Períodos
+                </a>
+                <a href="{% url 'folha_pagamento:payslips' %}" class="btn-payroll-secondary flex items-center">
+                    <i class="fas fa-file-invoice mr-2"></i>Holerites
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+<div class="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8">
+    <!-- Estatísticas Modernas -->
+    <div class="stats-grid fade-in-up">
+        <div class="payroll-card border-l-4 border-green-500">
+            <div class="p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Períodos Ativos</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2 counter" data-target="{{ stats.active_periods|default:0 }}">0</p>
+                        <div class="flex items-center mt-2">
+                            <span class="text-green-500 text-sm font-medium">Ativos</span>
+                            <span class="text-gray-500 text-sm ml-2">em processamento</span>
+                        </div>
+                    </div>
+                    <div class="stat-money rounded-full p-4 float-animation flex items-center justify-center">
+                        <i class="fas fa-calendar-check text-white text-2xl payroll-icon-money"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="payroll-card border-l-4 border-blue-500">
+            <div class="p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Cálculos Este Mês</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2 counter" data-target="{{ stats.calculations_this_month|default:0 }}">0</p>
+                        <div class="flex items-center mt-2">
+                            <span class="text-blue-500 text-sm font-medium">Processados</span>
+                            <span class="text-gray-500 text-sm ml-2">este período</span>
+                        </div>
+                    </div>
+                    <div class="stat-calculator rounded-full p-4 float-animation flex items-center justify-center" style="animation-delay: 0.5s;">
+                        <i class="fas fa-calculator text-white text-2xl payroll-icon-calculator"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="payroll-card border-l-4 border-purple-500">
+            <div class="p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Holerites Gerados</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2 counter" data-target="{{ stats.total_payslips|default:0 }}">0</p>
+                        <div class="flex items-center mt-2">
+                            <span class="text-purple-500 text-sm font-medium">Disponíveis</span>
+                            <span class="text-gray-500 text-sm ml-2">para download</span>
+                        </div>
+                    </div>
+                    <div class="stat-payslip rounded-full p-4 float-animation flex items-center justify-center" style="animation-delay: 1s;">
+                        <i class="fas fa-file-invoice text-white text-2xl payroll-icon-payslip"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="payroll-card border-l-4 border-yellow-500">
+            <div class="p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600 uppercase tracking-wider">Cálculos Pendentes</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2 counter" data-target="{{ stats.pending_calculations|default:0 }}">0</p>
+                        <div class="flex items-center mt-2">
+                            <span class="text-yellow-500 text-sm font-medium">Aguardando</span>
+                            <span class="text-gray-500 text-sm ml-2">processamento</span>
+                        </div>
+                    </div>
+                    <div class="stat-pending rounded-full p-4 float-animation flex items-center justify-center" style="animation-delay: 1.5s;">
+                        <i class="fas fa-hourglass-half text-white text-2xl pulse-animation"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Funcionalidades Principais -->
+    <div class="mb-10">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Funcionalidades do Sistema</h2>
+            <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                Gerencie todo o ciclo de folha de pagamento com ferramentas modernas e precisas
+            </p>
+        </div>
+        
+        <div class="feature-grid">
+            <!-- Períodos de Pagamento -->
+            <div class="payroll-card slide-in-right">
+                <div class="p-8">
+                    <div class="flex items-center mb-6">
+                        <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-xl p-3 mr-4 float-animation">
+                            <i class="fas fa-calendar-alt text-white text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900">Períodos de Pagamento</h3>
+                            <p class="text-gray-600">Gestão completa de períodos</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        Configure e gerencie períodos de folha de pagamento com controle total sobre datas, 
+                        status e processamento automático de cálculos.
+                    </p>
+                    <div class="flex items-center justify-between">
+                        <a href="{% url 'folha_pagamento:periods' %}" 
+                           class="btn-payroll-primary px-6 py-3 rounded-lg font-medium shadow-lg">
+                            <i class="fas fa-calendar mr-2"></i>Gerenciar Períodos
+                        </a>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold text-green-600 counter" data-target="{{ stats.active_periods|default:0 }}">0</p>
+                            <p class="text-sm text-gray-500">ativos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cálculos de Folha -->
+            <div class="payroll-card slide-in-right" style="animation-delay: 0.2s;">
+                <div class="p-8">
+                    <div class="flex items-center mb-6">
+                        <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl p-3 mr-4 float-animation" style="animation-delay: 0.5s;">
+                            <i class="fas fa-calculator text-white text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900">Cálculos de Folha</h3>
+                            <p class="text-gray-600">Processamento automático</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        Execute cálculos precisos de folha de pagamento com base em regras configuráveis, 
+                        incluindo descontos, benefícios e impostos.
+                    </p>
+                    <div class="flex items-center justify-between">
+                        <a href="{% url 'folha_pagamento:calculations' %}" 
+                           class="btn-payroll-secondary px-6 py-3 rounded-lg font-medium shadow-lg">
+                            <i class="fas fa-calculator mr-2"></i>Ver Cálculos
+                        </a>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold text-blue-600 counter" data-target="{{ stats.calculations_this_month|default:0 }}">0</p>
+                            <p class="text-sm text-gray-500">este mês</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Holerites -->
+            <div class="payroll-card slide-in-right" style="animation-delay: 0.4s;">
+                <div class="p-8">
+                    <div class="flex items-center mb-6">
+                        <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl p-3 mr-4 float-animation" style="animation-delay: 1s;">
+                            <i class="fas fa-file-invoice text-white text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900">Holerites Digitais</h3>
+                            <p class="text-gray-600">Geração automática</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        Gere holerites digitais automaticamente com layout profissional, 
+                        incluindo todos os detalhes de vencimentos e descontos.
+                    </p>
+                    <div class="flex items-center justify-between">
+                        <a href="{% url 'folha_pagamento:payslips' %}" 
+                           class="btn-payroll-primary px-6 py-3 rounded-lg font-medium shadow-lg">
+                            <i class="fas fa-file-invoice mr-2"></i>Ver Holerites
+                        </a>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold text-purple-600 counter" data-target="{{ stats.total_payslips|default:0 }}">0</p>
+                            <p class="text-sm text-gray-500">gerados</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Relatórios Financeiros -->
+            <div class="payroll-card slide-in-right" style="animation-delay: 0.6s;">
+                <div class="p-8">
+                    <div class="flex items-center mb-6">
+                        <div class="bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl p-3 mr-4 float-animation" style="animation-delay: 1.5s;">
+                            <i class="fas fa-chart-line text-white text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900">Relatórios Financeiros</h3>
+                            <p class="text-gray-600">Analytics detalhados</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        Visualize relatórios detalhados de custos, análises de folha de pagamento 
+                        e dashboards financeiros com métricas importantes.
+                    </p>
+                    <div class="flex items-center justify-between">
+                        <a href="{% url 'folha_pagamento:financial_reports' %}" 
+                           class="btn-payroll-secondary px-6 py-3 rounded-lg font-medium shadow-lg">
+                            <i class="fas fa-chart-line mr-2"></i>Ver Relatórios
+                        </a>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold text-orange-600 counter" data-target="100">100%</p>
+                            <p class="text-sm text-gray-500">precisão</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Períodos Recentes -->
+        <div class="payroll-card slide-in-right">
+            <div class="px-6 py-5 border-b border-gray-200">
+                <h3 class="text-lg leading-6 font-bold text-gray-900 flex items-center">
+                    <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-2 mr-3">
+                        <i class="fas fa-calendar text-white"></i>
+                    </div>
+                    Períodos Recentes
+                </h3>
+                <p class="mt-1 text-sm text-gray-600">
+                    Últimos períodos de folha de pagamento
+                </p>
+            </div>
+            <ul class="divide-y divide-gray-200">
+                {% for period in recent_periods %}
+                <li class="px-6 py-4 period-list-item">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-sm font-medium text-gray-900">
+                                {{ period.name }}
+                            </div>
+                            <div class="text-sm text-gray-500">
+                                {{ period.start_date|date:"d/m/Y" }} - {{ period.end_date|date:"d/m/Y" }}
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="{% if period.is_active %}status-active{% else %}status-finished{% endif %}">
+                                {% if period.is_active %}Ativo{% else %}Finalizado{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </li>
+                {% empty %}
+                <li class="px-6 py-4 text-center text-gray-500">
+                    <i class="fas fa-info-circle mr-2"></i>Nenhum período encontrado
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Cálculos Recentes -->
+        <div class="payroll-card slide-in-right" style="animation-delay: 0.2s;">
+            <div class="px-6 py-5 border-b border-gray-200">
+                <h3 class="text-lg leading-6 font-bold text-gray-900 flex items-center">
+                    <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-2 mr-3">
+                        <i class="fas fa-calculator text-white"></i>
+                    </div>
+                    Cálculos Recentes
+                </h3>
+                <p class="mt-1 text-sm text-gray-600">
+                    Últimos cálculos processados
+                </p>
+            </div>
+            <ul class="divide-y divide-gray-200">
+                {% for calculation in recent_calculations %}
+                <li class="px-6 py-4 calculation-list-item">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-sm font-medium text-gray-900">
+                                {{ calculation.employee.first_name }} {{ calculation.employee.last_name }}
+                            </div>
+                            <div class="text-sm text-gray-500">
+                                {{ calculation.period.name }}
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm font-medium money-value currency-highlight" data-target="{{ calculation.net_amount|default:0 }}">
+                                R$ {{ calculation.net_amount|floatformat:2|default:"0,00" }}
+                            </div>
+                            <div class="text-sm text-gray-500">
+                                {{ calculation.created_at|date:"d/m/Y" }}
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                {% empty %}
+                <li class="px-6 py-4 text-center text-gray-500">
+                    <i class="fas fa-info-circle mr-2"></i>Nenhum cálculo encontrado
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Status do Sistema -->
+    <div class="payroll-card overflow-hidden fade-in-up" style="animation-delay: 1s;">
+        <div class="bg-gradient-to-r from-green-500 to-emerald-600 px-6 py-4 relative">
+            <div class="flex items-center">
+                <div class="bg-white bg-opacity-20 rounded-full p-2 mr-3 status-indicator">
+                    <i class="fas fa-info-circle text-white text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Status do Sistema</h3>
+                    <p class="text-white text-opacity-90 text-sm">Informações sobre o módulo de folha de pagamento</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-3 flex items-center">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        Funcionalidades Disponíveis
+                    </h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-center text-green-600 transition-all duration-200 hover:translate-x-2">
+                            <i class="fas fa-check-circle mr-3"></i>
+                            <span class="text-gray-700">Cálculos automáticos</span>
+                        </li>
+                        <li class="flex items-center text-green-600 transition-all duration-200 hover:translate-x-2">
+                            <i class="fas fa-check-circle mr-3"></i>
+                            <span class="text-gray-700">Geração de holerites</span>
+                        </li>
+                        <li class="flex items-center text-green-600 transition-all duration-200 hover:translate-x-2">
+                            <i class="fas fa-check-circle mr-3"></i>
+                            <span class="text-gray-700">Relatórios financeiros</span>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-3 flex items-center">
+                        <i class="fas fa-clock text-yellow-500 mr-2"></i>
+                        Em Desenvolvimento
+                    </h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-center text-yellow-600 transition-all duration-200 hover:translate-x-2">
+                            <i class="fas fa-clock mr-3 pulse-animation"></i>
+                            <span class="text-gray-700">Integração bancária</span>
+                        </li>
+                        <li class="flex items-center text-yellow-600 transition-all duration-200 hover:translate-x-2">
+                            <i class="fas fa-clock mr-3 pulse-animation"></i>
+                            <span class="text-gray-700">eSocial automático</span>
+                        </li>
+                        <li class="flex items-center text-yellow-600 transition-all duration-200 hover:translate-x-2">
+                            <i class="fas fa-clock mr-3 pulse-animation"></i>
+                            <span class="text-gray-700">Dashboard avançado</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+{% block extra_js %}
+<script src="{% static 'js/folha-dashboard.js' %}"></script>
+{% endblock %}
+{% endblock %}

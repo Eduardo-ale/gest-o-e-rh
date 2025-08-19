@@ -1,0 +1,637 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Relatório de Documentos - Sistema de RH{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admissao-modern.css' %}">
+<style>
+    .report-page {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+    
+    .gradient-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .gradient-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+    
+    .modern-card {
+        background: white;
+        border-radius: 1.5rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        overflow: hidden;
+    }
+    
+    .modern-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 1.5rem;
+        padding: 2rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(45deg, var(--card-color), transparent);
+        opacity: 0.1;
+        border-radius: 50%;
+        transform: translate(30px, -30px);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .stat-card.primary { 
+        border-left-color: #3b82f6; 
+        --card-color: #3b82f6;
+    }
+    .stat-card.warning { 
+        border-left-color: #f59e0b; 
+        --card-color: #f59e0b;
+    }
+    .stat-card.success { 
+        border-left-color: #10b981; 
+        --card-color: #10b981;
+    }
+    .stat-card.danger { 
+        border-left-color: #ef4444; 
+        --card-color: #ef4444;
+    }
+    
+    .icon-container {
+        width: 70px;
+        height: 70px;
+        border-radius: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .document-item {
+        padding: 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        transition: all 0.3s ease;
+        border-radius: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .document-item:hover {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        transform: translateX(5px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .document-item:last-child {
+        border-bottom: none;
+    }
+    
+    .progress-bar-custom {
+        height: 12px;
+        background: #e5e7eb;
+        border-radius: 6px;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .progress-fill-custom {
+        height: 100%;
+        background: linear-gradient(90deg, #10b981, #34d399);
+        border-radius: 6px;
+        transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+    
+    .progress-fill-custom::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        animation: shimmer 2s infinite;
+    }
+    
+    @keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+    
+    .badge-custom {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    .badge-danger {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #dc2626;
+        border: 1px solid #f87171;
+    }
+    
+    .badge-warning {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        color: #d97706;
+        border: 1px solid #f59e0b;
+    }
+    
+    .badge-success {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #059669;
+        border: 1px solid #10b981;
+    }
+    
+    .filter-section {
+        background: white;
+        border-radius: 1.5rem;
+        padding: 2rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        margin-bottom: 3rem;
+    }
+    
+    .btn-modern {
+        padding: 0.75rem 2rem;
+        border-radius: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-modern::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: left 0.5s;
+    }
+    
+    .btn-modern:hover::before {
+        left: 100%;
+    }
+    
+    .btn-modern:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+    
+    .action-card {
+        background: white;
+        border-radius: 1.5rem;
+        padding: 2rem;
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid #e5e7eb;
+        display: block;
+    }
+    
+    .action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        text-decoration: none;
+        color: inherit;
+        border-color: var(--hover-color);
+    }
+    
+    .counter {
+        font-size: 3rem;
+        font-weight: 800;
+        line-height: 1;
+        background: linear-gradient(135deg, var(--card-color), var(--card-color-light, var(--card-color)));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        
+        .stat-card {
+            padding: 1.5rem;
+        }
+        
+        .counter {
+            font-size: 2.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block page_header %}
+<div class="gradient-header shadow-lg">
+    <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <div class="md:flex md:items-center md:justify-between">
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center">
+                    <div class="bg-white bg-opacity-20 rounded-full p-4 mr-4 w-20 h-20 flex items-center justify-center backdrop-filter backdrop-blur-sm">
+                        <i class="fas fa-file-chart-line text-white text-3xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold text-white sm:text-4xl">
+                            Relatório de Documentos
+                        </h1>
+                        <p class="mt-2 text-lg text-white text-opacity-90">
+                            Acompanhe o status dos documentos de admissão em tempo real
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-6 flex space-x-3 md:mt-0 md:ml-4">
+                <button onclick="exportReport()" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-6 py-3 rounded-lg text-sm font-medium transition-all duration-200 backdrop-filter backdrop-blur-sm border border-white border-opacity-30">
+                    <i class="fas fa-download mr-2"></i>Exportar PDF
+                </button>
+                <button onclick="printReport()" class="bg-white hover:bg-gray-50 text-gray-900 px-6 py-3 rounded-lg text-sm font-medium shadow-lg transition-all duration-200 transform hover:scale-105">
+                    <i class="fas fa-print mr-2"></i>Imprimir
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="report-page">
+<div class="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8">
+    
+    <!-- Filtros -->
+    <div class="filter-section">
+        <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
+            <i class="fas fa-filter text-blue-500 mr-3"></i>
+            Filtros Avançados
+        </h3>
+        
+        <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+            <div>
+                <label for="department" class="block text-sm font-semibold text-gray-700 mb-2">Departamento</label>
+                <select name="department" id="department" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                    <option value="">Todos os departamentos</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept }}" {% if dept == selected_department %}selected{% endif %}>
+                        {{ dept }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <button type="submit" class="btn-modern bg-gradient-to-r from-blue-500 to-blue-600 text-white w-full">
+                    <i class="fas fa-search mr-2"></i>Filtrar Dados
+                </button>
+            </div>
+            
+            {% if selected_department %}
+            <div>
+                <a href="{% url 'admissao:documents_report' %}" class="btn-modern bg-gradient-to-r from-gray-500 to-gray-600 text-white w-full text-center inline-block">
+                    <i class="fas fa-times mr-2"></i>Limpar Filtros
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Estatísticas Principais -->
+    <div class="stats-grid">
+        <div class="stat-card primary">
+            <div class="icon-container bg-gradient-to-br from-blue-400 to-blue-600 text-white">
+                <i class="fas fa-users text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-semibold text-gray-600 uppercase tracking-wider mb-2">Total de Processos</p>
+                <p class="counter" style="--card-color: #3b82f6; --card-color-light: #60a5fa;">{{ report.total_processes }}</p>
+                <div class="flex items-center mt-3">
+                    <span class="text-blue-500 text-sm font-semibold">Ativos no sistema</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card warning">
+            <div class="icon-container bg-gradient-to-br from-yellow-400 to-yellow-600 text-white">
+                <i class="fas fa-exclamation-triangle text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-semibold text-gray-600 uppercase tracking-wider mb-2">Com Documentos Pendentes</p>
+                <p class="counter" style="--card-color: #f59e0b; --card-color-light: #fbbf24;">{{ report.processes_with_missing_docs }}</p>
+                <div class="flex items-center mt-3">
+                    <span class="text-yellow-500 text-sm font-semibold">Requer atenção</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card success">
+            <div class="icon-container bg-gradient-to-br from-green-400 to-green-600 text-white">
+                <i class="fas fa-check-circle text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-semibold text-gray-600 uppercase tracking-wider mb-2">Taxa de Conclusão</p>
+                <p class="counter" style="--card-color: #10b981; --card-color-light: #34d399;">{{ report.completion_rate }}%</p>
+                <div class="flex items-center mt-3">
+                    <span class="text-green-500 text-sm font-semibold">Meta: 85%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card danger">
+            <div class="icon-container bg-gradient-to-br from-red-400 to-red-600 text-white">
+                <i class="fas fa-file-times text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-sm font-semibold text-gray-600 uppercase tracking-wider mb-2">Documentos Faltantes</p>
+                <p class="counter" style="--card-color: #ef4444; --card-color-light: #f87171;">
+                    {% if report.missing_documents %}
+                        {% for doc in report.missing_documents %}{{ doc.missing_count }}{% if not forloop.last %} + {% endif %}{% endfor %}
+                    {% else %}
+                        0
+                    {% endif %}
+                </p>
+                <div class="flex items-center mt-3">
+                    <span class="text-red-500 text-sm font-semibold">Total pendente</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Relatório Detalhado -->
+    <div class="modern-card">
+        <div class="p-8">
+            <h3 class="text-2xl font-bold text-gray-900 mb-8 flex items-center">
+                <i class="fas fa-chart-bar text-purple-500 mr-3"></i>
+                Análise Detalhada de Documentos
+            </h3>
+            
+            {% if report.missing_documents %}
+                <div class="space-y-6">
+                    {% for doc in report.missing_documents %}
+                    <div class="document-item">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-xl flex items-center justify-center mr-4">
+                                    <i class="fas fa-file-alt text-white text-lg"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-lg font-bold text-gray-900">{{ doc.document_type }}</h4>
+                                    <p class="text-sm text-gray-600">Documento obrigatório para admissão</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                {% if doc.missing_count > 5 %}
+                                    <span class="badge-custom badge-danger">
+                                        <i class="fas fa-exclamation-circle mr-2"></i>
+                                        Crítico
+                                    </span>
+                                {% elif doc.missing_count > 2 %}
+                                    <span class="badge-custom badge-warning">
+                                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                                        Atenção
+                                    </span>
+                                {% else %}
+                                    <span class="badge-custom badge-success">
+                                        <i class="fas fa-check mr-2"></i>
+                                        Normal
+                                    </span>
+                                {% endif %}
+                                <div class="text-right">
+                                    <div class="text-2xl font-bold text-gray-900">{{ doc.missing_count }}</div>
+                                    <div class="text-sm text-gray-500">faltante{{ doc.missing_count|pluralize:"s" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-bar-custom mb-4">
+                            <div class="progress-fill-custom" data-progress="{% if doc.missing_count > 10 %}100{% else %}{{ doc.missing_count|add:0|mul:10 }}{% endif %}"></div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-700 font-medium">
+                                {{ doc.missing_count }} processo{{ doc.missing_count|pluralize:"s" }} pendente{{ doc.missing_count|pluralize:"s" }}
+                            </span>
+                            <span class="flex items-center">
+                                {% if doc.missing_count > 5 %}
+                                    <i class="fas fa-arrow-up text-red-500 mr-2"></i>
+                                    <span class="text-red-600 font-semibold">Alta prioridade</span>
+                                {% elif doc.missing_count > 2 %}
+                                    <i class="fas fa-arrow-right text-yellow-500 mr-2"></i>
+                                    <span class="text-yellow-600 font-semibold">Média prioridade</span>
+                                {% else %}
+                                    <i class="fas fa-arrow-down text-green-500 mr-2"></i>
+                                    <span class="text-green-600 font-semibold">Baixa prioridade</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-16">
+                    <div class="w-24 h-24 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-check-circle text-white text-4xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Excelente Trabalho!</h3>
+                    <p class="text-lg text-gray-600 mb-2">Todos os documentos estão em ordem.</p>
+                    <p class="text-sm text-gray-500">Não há documentos pendentes no momento.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Ações Rápidas -->
+    <div class="mt-8">
+        <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+            <i class="fas fa-bolt text-yellow-500 mr-3"></i>
+            Ações Rápidas
+        </h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <a href="{% url 'admissao:checklist' %}" class="action-card" style="--hover-color: #3b82f6;">
+                <div class="flex items-center mb-4">
+                    <div class="w-14 h-14 bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-tasks text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold text-gray-900">Gerenciar Checklists</h4>
+                        <p class="text-sm text-gray-600">Controle de documentos</p>
+                    </div>
+                </div>
+                <p class="text-gray-700">Visualize e gerencie todos os checklists de documentos dos processos de admissão.</p>
+            </a>
+            
+            <a href="{% url 'admissao:processos_list' %}" class="action-card" style="--hover-color: #10b981;">
+                <div class="flex items-center mb-4">
+                    <div class="w-14 h-14 bg-gradient-to-br from-green-400 to-green-600 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-list text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold text-gray-900">Ver Todos os Processos</h4>
+                        <p class="text-sm text-gray-600">Gestão completa</p>
+                    </div>
+                </div>
+                <p class="text-gray-700">Acesse a lista completa de processos de admissão e seus respectivos status.</p>
+            </a>
+            
+            <a href="{% url 'admissao:dashboard' %}" class="action-card" style="--hover-color: #8b5cf6;">
+                <div class="flex items-center mb-4">
+                    <div class="w-14 h-14 bg-gradient-to-br from-purple-400 to-purple-600 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-chart-line text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold text-gray-900">Dashboard Principal</h4>
+                        <p class="text-sm text-gray-600">Visão geral</p>
+                    </div>
+                </div>
+                <p class="text-gray-700">Retorne ao dashboard principal para uma visão geral de todas as atividades.</p>
+            </a>
+        </div>
+    </div>
+
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animação das barras de progresso
+    const progressBars = document.querySelectorAll('.progress-fill-custom');
+    progressBars.forEach((bar, index) => {
+        const width = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => {
+            bar.style.width = width;
+        }, 300 + (index * 200));
+    });
+    
+    // Animação dos contadores
+    const counters = document.querySelectorAll('.counter');
+    counters.forEach(counter => {
+        const target = parseInt(counter.textContent);
+        if (isNaN(target)) return;
+        
+        let current = 0;
+        const increment = target / 60;
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                counter.textContent = target + (counter.textContent.includes('%') ? '%' : '');
+                clearInterval(timer);
+            } else {
+                counter.textContent = Math.floor(current) + (counter.textContent.includes('%') ? '%' : '');
+            }
+        }, 25);
+    });
+    
+    // Efeito de hover nos cards
+    const cards = document.querySelectorAll('.stat-card, .modern-card, .action-card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+    
+    // Intersection Observer para animações
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    // Observar elementos para animação
+    document.querySelectorAll('.document-item').forEach((el, index) => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(30px)';
+        el.style.transitionDelay = `${index * 100}ms`;
+        observer.observe(el);
+    });
+});
+
+function exportReport() {
+    // Implementar exportação para PDF
+    alert('Funcionalidade de exportação será implementada em breve!');
+}
+
+function printReport() {
+    window.print();
+}
+
+// Atualização automática a cada 5 minutos
+setInterval(function() {
+    if (navigator.onLine) {
+        const currentUrl = new URL(window.location);
+        fetch(currentUrl.pathname + currentUrl.search)
+            .then(response => response.text())
+            .then(html => {
+                // Atualizar apenas os dados, não a página inteira
+                console.log('Dados atualizados automaticamente');
+            })
+            .catch(error => {
+                console.log('Erro ao atualizar dados:', error);
+            });
+    }
+}, 300000);
+</script>
+{% endblock %}

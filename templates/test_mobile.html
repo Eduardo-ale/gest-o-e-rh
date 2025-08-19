@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}Teste Mobile - Sistema de RH{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/responsive.css">
+<style>
+    .device-frame {
+        max-width: 375px;
+        margin: 0 auto;
+        border: 2px solid #333;
+        border-radius: 20px;
+        padding: 20px 10px;
+        background: #000;
+    }
+    
+    .device-screen {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        min-height: 600px;
+    }
+    
+    .test-section {
+        padding: 1rem;
+        margin: 1rem 0;
+        border: 1px dashed #ccc;
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-responsive">
+    <div class="text-center mb-8">
+        <h1 class="heading-responsive font-bold text-gray-900 mb-4">
+            <i class="fas fa-mobile-alt mr-2 text-primary-600"></i>
+            Teste de Responsividade - Mobile
+        </h1>
+        <p class="text-gray-600">Visualização otimizada para dispositivos móveis (375px)</p>
+    </div>
+
+    <div class="device-frame">
+        <div class="device-screen">
+            <!-- Header Mobile -->
+            <div class="bg-primary-600 text-white p-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i class="fas fa-users text-xl mr-2"></i>
+                        <span class="font-bold">RH</span>
+                    </div>
+                    <button class="p-2">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Cards Mobile -->
+            <div class="test-section">
+                <h3 class="font-semibold mb-3">Cards de Estatísticas</h3>
+                <div class="space-y-3">
+                    <div class="bg-white p-4 rounded-lg shadow border-l-4 border-blue-500">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-users text-blue-600"></i>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-gray-900">150</div>
+                                <div class="text-sm text-gray-600">Funcionários</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-4 rounded-lg shadow border-l-4 border-green-500">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-clock text-green-600"></i>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-gray-900">89</div>
+                                <div class="text-sm text-gray-600">Registros Hoje</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Mobile -->
+            <div class="test-section">
+                <h3 class="font-semibold mb-3">Formulário Mobile</h3>
+                <form class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+                        <input type="text" class="input-enhanced" placeholder="Digite o nome completo">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" class="input-enhanced" placeholder="email@exemplo.com">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Departamento</label>
+                        <select class="input-enhanced">
+                            <option>Selecione...</option>
+                            <option>RH</option>
+                            <option>TI</option>
+                            <option>Financeiro</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-responsive btn-primary">
+                        <i class="fas fa-save mr-2"></i>
+                        Salvar
+                    </button>
+                </form>
+            </div>
+
+            <!-- Table Mobile -->
+            <div class="test-section">
+                <h3 class="font-semibold mb-3">Tabela Mobile</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Cargo</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>João Silva</td>
+                                <td>Desenvolvedor</td>
+                                <td><span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Ativo</span></td>
+                            </tr>
+                            <tr>
+                                <td>Maria Santos</td>
+                                <td>Designer</td>
+                                <td><span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Ativo</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Navigation Mobile -->
+            <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200">
+                <div class="grid grid-cols-5 gap-1 p-2">
+                    <a href="#" class="mobile-nav-item active">
+                        <i class="fas fa-home"></i>
+                        <span>Início</span>
+                    </a>
+                    <a href="#" class="mobile-nav-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Ponto</span>
+                    </a>
+                    <a href="#" class="mobile-nav-item">
+                        <i class="fas fa-umbrella-beach"></i>
+                        <span>Férias</span>
+                    </a>
+                    <a href="#" class="mobile-nav-item">
+                        <i class="fas fa-money-bill"></i>
+                        <span>Folha</span>
+                    </a>
+                    <a href="#" class="mobile-nav-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Relatórios</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Controls -->
+    <div class="mt-8 text-center">
+        <div class="inline-flex rounded-md shadow-sm" role="group">
+            <a href="{% url 'test_mobile' %}" class="px-4 py-2 text-sm font-medium text-white bg-primary-600 border border-primary-600 rounded-l-lg">
+                Mobile
+            </a>
+            <a href="{% url 'test_tablet' %}" class="px-4 py-2 text-sm font-medium text-gray-900 bg-white border-t border-b border-gray-200 hover:bg-gray-100">
+                Tablet
+            </a>
+            <a href="{% url 'test_desktop' %}" class="px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-r-lg hover:bg-gray-100">
+                Desktop
+            </a>
+        </div>
+    </div>
+
+    <!-- Test Results -->
+    <div class="mt-8 bg-white rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold mb-4">Resultados do Teste Mobile</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="test-result">
+                <h3 class="font-medium text-green-600 mb-2">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    Funcionalidades Testadas
+                </h3>
+                <ul class="text-sm text-gray-600 space-y-1">
+                    <li>✓ Layout responsivo para 375px</li>
+                    <li>✓ Navegação mobile com bottom tabs</li>
+                    <li>✓ Cards de estatísticas empilhados</li>
+                    <li>✓ Formulários com inputs full-width</li>
+                    <li>✓ Tabelas com scroll horizontal</li>
+                    <li>✓ Botões otimizados para touch</li>
+                </ul>
+            </div>
+            <div class="test-result">
+                <h3 class="font-medium text-blue-600 mb-2">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    Especificações
+                </h3>
+                <ul class="text-sm text-gray-600 space-y-1">
+                    <li>• Largura: 375px (iPhone X/11/12)</li>
+                    <li>• Altura mínima: 600px</li>
+                    <li>• Touch targets: mín. 44px</li>
+                    <li>• Fonte mínima: 16px</li>
+                    <li>• Navegação: Bottom tabs</li>
+                    <li>• Scroll: Vertical principal</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Simular interações mobile
+    const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+    
+    mobileNavItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Remove active class from all items
+            mobileNavItems.forEach(nav => nav.classList.remove('active'));
+            
+            // Add active class to clicked item
+            this.classList.add('active');
+            
+            // Show feedback
+            const feedback = document.createElement('div');
+            feedback.className = 'fixed top-4 left-4 right-4 bg-primary-600 text-white p-3 rounded-lg z-50';
+            feedback.textContent = `Navegação para: ${this.querySelector('span').textContent}`;
+            document.body.appendChild(feedback);
+            
+            setTimeout(() => {
+                feedback.remove();
+            }, 2000);
+        });
+    });
+    
+    // Test touch interactions
+    let touchStartY = 0;
+    let touchEndY = 0;
+    
+    document.addEventListener('touchstart', function(e) {
+        touchStartY = e.changedTouches[0].screenY;
+    });
+    
+    document.addEventListener('touchend', function(e) {
+        touchEndY = e.changedTouches[0].screenY;
+        handleSwipe();
+    });
+    
+    function handleSwipe() {
+        const swipeThreshold = 50;
+        const diff = touchStartY - touchEndY;
+        
+        if (Math.abs(diff) > swipeThreshold) {
+            const direction = diff > 0 ? 'up' : 'down';
+            console.log(`Swipe detected: ${direction}`);
+        }
+    }
+});
+</script>
+{% endblock %}

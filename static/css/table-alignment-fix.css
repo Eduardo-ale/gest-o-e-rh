@@ -1,0 +1,291 @@
+/* Correção de Alinhamento de Tabela - Solução Completa */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 600px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.custom-table {
+    width: 100%;
+    table-layout: fixed; /* CRÍTICO: força larguras fixas */
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+}
+
+/* Definição de larguras fixas para cada coluna */
+.custom-table th:nth-child(1),
+.custom-table td:nth-child(1) { width: 18%; min-width: 140px; } /* Funcionário */
+
+.custom-table th:nth-child(2),
+.custom-table td:nth-child(2) { width: 22%; min-width: 180px; } /* Período */
+
+.custom-table th:nth-child(3),
+.custom-table td:nth-child(3) { width: 12%; min-width: 80px; } /* Dias */
+
+.custom-table th:nth-child(4),
+.custom-table td:nth-child(4) { width: 12%; min-width: 90px; } /* Tipo */
+
+.custom-table th:nth-child(5),
+.custom-table td:nth-child(5) { width: 14%; min-width: 100px; } /* Status */
+
+.custom-table th:nth-child(6),
+.custom-table td:nth-child(6) { width: 16%; min-width: 130px; } /* Solicitado em */
+
+.custom-table th:nth-child(7),
+.custom-table td:nth-child(7) { width: 6%; min-width: 80px; } /* Ações */
+
+/* Cabeçalho da tabela */
+.custom-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #f8f9fa;
+}
+
+.custom-table th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-weight: 600;
+    text-align: left;
+    padding: 12px 8px;
+    border-bottom: 2px solid #5a67d8;
+    border-right: 1px solid rgba(255,255,255,0.2);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.custom-table th:last-child {
+    border-right: none;
+    text-align: center;
+}
+
+/* Corpo da tabela */
+.custom-table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.custom-table tbody tr:hover {
+    background-color: #f8f9ff;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.custom-table tbody tr:nth-child(even) {
+    background-color: #fafbfc;
+}
+
+.custom-table td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #e9ecef;
+    border-right: 1px solid #f1f3f4;
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #2d3748;
+    font-size: 13px;
+}
+
+.custom-table td:last-child {
+    border-right: none;
+    text-align: center;
+}
+
+/* Status badges */
+.status {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.status.aprovado {
+    background: linear-gradient(135deg, #48bb78, #38a169);
+    color: white;
+}
+
+.status.pendente {
+    background: linear-gradient(135deg, #ed8936, #dd6b20);
+    color: white;
+}
+
+.status.rejeitada {
+    background: linear-gradient(135deg, #f56565, #e53e3e);
+    color: white;
+}
+
+/* Botões de ação */
+.acoes {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    align-items: center;
+}
+
+.acoes button {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-view {
+    background: linear-gradient(135deg, #4299e1, #3182ce);
+    color: white;
+}
+
+.btn-approve {
+    background: linear-gradient(135deg, #48bb78, #38a169);
+    color: white;
+}
+
+.btn-reject {
+    background: linear-gradient(135deg, #f56565, #e53e3e);
+    color: white;
+}
+
+.acoes button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .table-container {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+    }
+    
+    .custom-table {
+        font-size: 12px;
+    }
+    
+    .custom-table th,
+    .custom-table td {
+        padding: 8px 4px;
+    }
+    
+    .custom-table th {
+        font-size: 11px;
+    }
+    
+    .acoes button {
+        width: 24px;
+        height: 24px;
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .custom-table th:nth-child(1),
+    .custom-table td:nth-child(1) { min-width: 120px; }
+    
+    .custom-table th:nth-child(2),
+    .custom-table td:nth-child(2) { min-width: 160px; }
+    
+    .custom-table th:nth-child(6),
+    .custom-table td:nth-child(6) { min-width: 110px; }
+}
+
+/* CSS crítico para DataTables com scroll */
+.dataTables_scrollHead table, 
+.dataTables_scrollBody table {
+    width: 100% !important;
+    table-layout: fixed !important;
+}
+
+.dataTables_scrollHead th, 
+.dataTables_scrollBody td {
+    box-sizing: border-box !important;
+    white-space: nowrap;
+}
+
+/* Força sincronização entre cabeçalho e corpo */
+.dataTables_wrapper .dataTables_scroll {
+    overflow-x: auto !important;
+}
+
+.dataTables_wrapper .dataTables_scrollHead,
+.dataTables_wrapper .dataTables_scrollBody {
+    overflow: visible !important;
+}
+
+/* Garante que o cabeçalho fixo mantenha as larguras */
+.fixedHeader-floating {
+    table-layout: fixed !important;
+}
+
+.fixedHeader-floating th {
+    box-sizing: border-box !important;
+}
+
+/* Scrollbar personalizada */
+.table-container::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 4px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #5a67d8, #6b46c1);
+}
+
+/* Loading state */
+.table-loading {
+    position: relative;
+}
+
+.table-loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255,255,255,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+/* Empty state */
+.table-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: #718096;
+    font-style: italic;
+}

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contracheque - {{ employee.full_name }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+        }
+        
+        .header .period {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin: 0;
+        }
+        
+        .company-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .company-info h2 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: #2c3e50;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .info-section {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        
+        .info-section h3 {
+            margin: 0 0 15px 0;
+            font-size: 14px;
+            color: #2c3e50;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 5px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        .info-value {
+            color: #6c757d;
+        }
+        
+        .calculation-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .calculation-table th {
+            background-color: #343a40;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        
+        .calculation-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #dee2e6;
+            text-align: center;
+        }
+        
+        .calculation-table td:first-child {
+            text-align: left;
+            font-weight: 500;
+        }
+        
+        .calculation-table .earnings {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .calculation-table .deductions {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .totals-row {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        
+        .net-amount-row {
+            background-color: #28a745;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .additional-info {
+            background-color: #e9ecef;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 30px;
+        }
+        
+        .additional-info h3 {
+            margin: 0 0 15px 0;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+        
+        .additional-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            text-align: center;
+            font-size: 10px;
+            color: #6c757d;
+        }
+        
+        .currency {
+            font-family: 'Courier New', monospace;
+        }
+        
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CONTRACHEQUE</h1>
+        <p class="period">{{ period.name }}</p>
+    </div>
+    
+    <div class="company-info">
+        <h2>{{ company_name|default:"Sistema de RH" }}</h2>
+        <div class="info-row">
+            <span>Período: {{ period.start_date|date:"d/m/Y" }} a {{ period.end_date|date:"d/m/Y" }}</span>
+            <span>Pagamento: {{ period.payment_date|date:"d/m/Y"|default:"Não definida" }}</span>
+        </div>
+    </div>
+    
+    <div class="info-grid">
+        <div class="info-section">
+            <h3>Dados do Funcionário</h3>
+            <div class="info-row">
+                <span class="info-label">Nome:</span>
+                <span class="info-value">{{ employee.full_name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Código:</span>
+                <span class="info-value">{{ employee.employee_code }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">CPF:</span>
+                <span class="info-value">{{ employee.cpf|default:"Não informado" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Cargo:</span>
+                <span class="info-value">{{ employee.position }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Departamento:</span>
+                <span class="info-value">{{ employee.department }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Admissão:</span>
+                <span class="info-value">{{ employee.hire_date|date:"d/m/Y" }}</span>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h3>Informações do Período</h3>
+            <div class="info-row">
+                <span class="info-label">Mês/Ano:</span>
+                <span class="info-value">{{ period.reference_month|stringformat:"02d" }}/{{ period.reference_year }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Horas Trabalhadas:</span>
+                <span class="info-value">{{ calculation.worked_hours }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Horas Extras:</span>
+                <span class="info-value">{{ calculation.overtime_hours }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Salário Base:</span>
+                <span class="info-value currency">R$ {{ calculation.base_salary|floatformat:2 }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Status:</span>
+                <span class="info-value">{{ calculation.get_status_display }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <table class="calculation-table">
+        <thead>
+            <tr>
+                <th>Descrição</th>
+                <th>Referência</th>
+                <th>Vencimentos</th>
+                <th>Descontos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Salário Base</td>
+                <td class="currency">{{ calculation.worked_hours }} horas</td>
+                <td class="currency earnings">R$ {{ calculation.base_salary|floatformat:2 }}</td>
+                <td class="currency">-</td>
+            </tr>
+            
+            {% if calculation.overtime_hours > 0 %}
+            <tr>
+                <td>Horas Extras ({{ calculation.overtime_hours }}h)</td>
+                <td class="currency">50% adicional</td>
+                <td class="currency earnings">R$ {% widthratio calculation.overtime_hours 1 calculation.base_salary|div:calculation.worked_hours|mul:1.5|floatformat:2 %}</td>
+                <td class="currency">-</td>
+            </tr>
+            {% endif %}
+            
+            <tr class="totals-row">
+                <td><strong>TOTAL BRUTO</strong></td>
+                <td>-</td>
+                <td class="currency earnings"><strong>R$ {{ calculation.gross_amount|floatformat:2 }}</strong></td>
+                <td class="currency">-</td>
+            </tr>
+            
+            {% if calculation.inss_amount > 0 %}
+            <tr>
+                <td>INSS</td>
+                <td class="currency">R$ {{ calculation.gross_amount|floatformat:2 }}</td>
+                <td class="currency">-</td>
+                <td class="currency deductions">R$ {{ calculation.inss_amount|floatformat:2 }}</td>
+            </tr>
+            {% endif %}
+            
+            {% if calculation.irrf_amount > 0 %}
+            <tr>
+                <td>IRRF</td>
+                <td class="currency">Base de cálculo</td>
+                <td class="currency">-</td>
+                <td class="currency deductions">R$ {{ calculation.irrf_amount|floatformat:2 }}</td>
+            </tr>
+            {% endif %}
+            
+            <tr class="totals-row">
+                <td><strong>TOTAL DESCONTOS</strong></td>
+                <td>-</td>
+                <td class="currency">-</td>
+                <td class="currency deductions"><strong>R$ {{ calculation.total_deductions|floatformat:2 }}</strong></td>
+            </tr>
+            
+            <tr class="net-amount-row">
+                <td><strong>VALOR LÍQUIDO</strong></td>
+                <td>-</td>
+                <td>-</td>
+                <td class="currency"><strong>R$ {{ calculation.net_amount|floatformat:2 }}</strong></td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <div class="additional-info">
+        <h3>Informações Adicionais</h3>
+        <div class="additional-grid">
+            <div>
+                <div class="info-row">
+                    <span class="info-label">FGTS (8%):</span>
+                    <span class="info-value currency">R$ {{ calculation.fgts_amount|floatformat:2 }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Base FGTS:</span>
+                    <span class="info-value currency">R$ {{ calculation.gross_amount|floatformat:2 }}</span>
+                </div>
+            </div>
+            <div>
+                {% if calculation.calculated_at %}
+                <div class="info-row">
+                    <span class="info-label">Calculado em:</span>
+                    <span class="info-value">{{ calculation.calculated_at|date:"d/m/Y H:i" }}</span>
+                </div>
+                {% endif %}
+                {% if calculation.calculated_by %}
+                <div class="info-row">
+                    <span class="info-label">Calculado por:</span>
+                    <span class="info-value">{{ calculation.calculated_by.get_full_name|default:calculation.calculated_by.username }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Contracheque gerado pelo Sistema de RH em {{ generated_at|date:"d/m/Y \à\s H:i" }}</p>
+        <p>Este documento é válido como comprovante de rendimentos.</p>
+    </div>
+</body>
+</html>

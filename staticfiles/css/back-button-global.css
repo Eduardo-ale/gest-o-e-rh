@@ -1,0 +1,134 @@
+/* Estilos globais para o botão de voltar */
+
+/* Garantir que o botão não interfira com outros elementos */
+.back-button-container {
+    position: fixed !important;
+    top: 100px !important;
+    right: 20px !important;
+    z-index: 9999 !important;
+    pointer-events: auto;
+}
+
+/* Ajustes para diferentes tipos de layout */
+.back-button-container .modern-back-button {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Garantir visibilidade em diferentes backgrounds */
+.back-button-container .modern-back-button {
+    background: rgba(255, 255, 255, 0.95) !important;
+}
+
+.back-button-container .modern-back-button:hover {
+    background: rgba(255, 255, 255, 1) !important;
+    transform: translateY(-3px) !important;
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Responsivo aprimorado */
+@media (max-width: 1024px) {
+    .back-button-container {
+        top: 90px !important;
+        right: 15px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .back-button-container {
+        position: fixed !important;
+        bottom: 90px !important;
+        right: 15px !important;
+        top: auto !important;
+    }
+    
+    .back-button-container .modern-back-button {
+        min-width: 90px !important;
+        padding: 10px 14px !important;
+        font-size: 13px !important;
+    }
+    
+    .back-button-container .modern-back-button .bg-green-400 {
+        height: 36px !important;
+        width: 36px !important;
+    }
+    
+    .back-button-container .modern-back-button svg {
+        height: 18px !important;
+        width: 18px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .back-button-container {
+        bottom: 80px !important;
+        right: 10px !important;
+    }
+    
+    .back-button-container .modern-back-button {
+        min-width: 80px !important;
+        padding: 8px 12px !important;
+        font-size: 12px !important;
+    }
+    
+    .back-button-container .modern-back-button .bg-green-400 {
+        height: 32px !important;
+        width: 32px !important;
+    }
+    
+    .back-button-container .modern-back-button svg {
+        height: 16px !important;
+        width: 16px !important;
+    }
+}
+
+/* Evitar conflitos com modais e overlays */
+.modal-open .back-button-container,
+.overlay-open .back-button-container {
+    z-index: 10050 !important;
+}
+
+/* Animações suaves */
+.back-button-container {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Estados de hover e focus aprimorados */
+.back-button-container .modern-back-button:focus {
+    outline: none !important;
+    ring: 2px solid #3b82f6 !important;
+    ring-offset: 2px !important;
+}
+
+.back-button-container .modern-back-button:active {
+    transform: translateY(-1px) !important;
+}
+
+/* Garantir que funcione com diferentes temas */
+.dark .back-button-container .modern-back-button {
+    background: rgba(31, 41, 55, 0.95) !important;
+    color: white !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.dark .back-button-container .modern-back-button:hover {
+    background: rgba(31, 41, 55, 1) !important;
+}
+
+/* Ajustes para páginas com header fixo */
+.has-fixed-header .back-button-container {
+    top: 120px !important;
+}
+
+/* Ajustes para páginas com sidebar */
+.has-sidebar .back-button-container {
+    right: 30px !important;
+}
+
+@media (max-width: 768px) {
+    .has-sidebar .back-button-container {
+        right: 15px !important;
+    }
+}

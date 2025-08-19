@@ -1,0 +1,517 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ processo.full_name }} - Processo de Admissão{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admissao-modern.css' %}">
+<style>
+    .detail-card {
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border-radius: 15px;
+        margin-bottom: 2rem;
+    }
+    
+    .status-timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+    
+    .status-timeline::before {
+        content: '';
+        position: absolute;
+        left: 0.5rem;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #e9ecef;
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 2rem;
+    }
+    
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -0.75rem;
+        top: 0.5rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: #6c757d;
+    }
+    
+    .timeline-item.active::before {
+        background: #28a745;
+    }
+    
+    .timeline-item.current::before {
+        background: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.3);
+    }
+    
+    .document-item {
+        padding: 1rem;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .document-item:hover {
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .document-item.completed {
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+    }
+    
+    .document-item.pending {
+        background-color: #fff3cd;
+        border-color: #ffeaa7;
+    }
+    
+    .progress-ring {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto;
+    }
+    
+    .progress-ring circle {
+        fill: none;
+        stroke-width: 8;
+        stroke-linecap: round;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+    }
+    
+    .progress-ring .background {
+        stroke: #e9ecef;
+    }
+    
+    .progress-ring .progress {
+        stroke: #28a745;
+        stroke-dasharray: 283;
+        stroke-dashoffset: 283;
+        transition: stroke-dashoffset 1s ease-in-out;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .info-item {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 10px;
+        border-left: 4px solid #007bff;
+    }
+    
+    .info-item label {
+        font-weight: 600;
+        color: #495057;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .info-item .value {
+        color: #212529;
+        font-size: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'admissao:dashboard' %}">Admissão</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'admissao:processos_list' %}">Processos</a></li>
+                    <li class="breadcrumb-item active">{{ processo.employee_code }}</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-user-tie text-primary me-2"></i>
+                {{ processo.full_name }}
+            </h1>
+            <p class="text-muted mb-0">{{ processo.position }} - {{ processo.department }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge bg-{{ status_color }} fs-6 px-3 py-2">
+                {{ status_name }}
+            </span>
+            <div class="dropdown">
+                <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-cog me-1"></i>
+                    Ações
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#" onclick="updateStatus('validacao')">
+                        <i class="fas fa-check me-2"></i>Mover para Validação
+                    </a></li>
+                    <li><a class="dropdown-item" href="#" onclick="updateStatus('contrato_gerado')">
+                        <i class="fas fa-file-contract me-2"></i>Gerar Contrato
+                    </a></li>
+                    <li><a class="dropdown-item" href="#" onclick="updateStatus('finalizado')">
+                        <i class="fas fa-check-double me-2"></i>Finalizar Processo
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="#" onclick="updateStatus('cancelado')">
+                        <i class="fas fa-times me-2"></i>Cancelar Processo
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Coluna Principal -->
+        <div class="col-lg-8">
+            <!-- Informações Pessoais -->
+            <div class="card detail-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user me-2"></i>
+                        Informações Pessoais
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Nome Completo</label>
+                            <div class="value">{{ processo.full_name }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>CPF</label>
+                            <div class="value">{{ processo.cpf }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>PIS</label>
+                            <div class="value">{{ processo.pis }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Data de Nascimento</label>
+                            <div class="value">{{ processo.birth_date|date:"d/m/Y" }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Email</label>
+                            <div class="value">{{ processo.email }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Telefone</label>
+                            <div class="value">{{ processo.phone }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informações Contratuais -->
+            <div class="card detail-card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-briefcase me-2"></i>
+                        Informações Contratuais
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Código do Funcionário</label>
+                            <div class="value">{{ processo.employee_code }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Cargo</label>
+                            <div class="value">{{ processo.position }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Departamento</label>
+                            <div class="value">{{ processo.department }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Data de Admissão</label>
+                            <div class="value">{{ processo.hire_date|date:"d/m/Y" }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Salário Base</label>
+                            <div class="value">R$ {{ processo.base_salary|floatformat:2 }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Jornada de Trabalho</label>
+                            <div class="value">{{ processo.work_schedule }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Checklist de Documentos -->
+            <div class="card detail-card" id="documentos">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clipboard-check me-2"></i>
+                        Checklist de Documentos
+                        <span class="badge bg-primary ms-2">{{ progresso_documentos }}% Completo</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for doc in documentos %}
+                        <div class="col-md-6 mb-3">
+                            <div class="document-item {% if doc.status %}completed{% else %}pending{% endif %}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ doc.nome }}</strong>
+                                        {% if doc.obrigatorio %}
+                                        <span class="badge bg-danger ms-2">Obrigatório</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary ms-2">Opcional</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" 
+                                               id="doc_{{ doc.field }}" 
+                                               {% if doc.status %}checked{% endif %}
+                                               onchange="updateDocumentStatus('{{ doc.field }}', this.checked)">
+                                        <label class="form-check-label" for="doc_{{ doc.field }}">
+                                            {% if doc.status %}
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            {% else %}
+                                            <i class="fas fa-clock text-warning"></i>
+                                            {% endif %}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if documentos_faltantes %}
+                    <div class="alert alert-warning mt-3">
+                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Documentos Faltantes:</h6>
+                        <ul class="mb-0">
+                            {% for doc in documentos_faltantes %}
+                            <li>{{ doc }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Progresso Geral -->
+            <div class="card detail-card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Progresso Geral
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="progress-ring">
+                        <svg width="120" height="120">
+                            <circle class="background" cx="60" cy="60" r="45"></circle>
+                            <circle class="progress" cx="60" cy="60" r="45" 
+                                    style="stroke-dashoffset: {{ progresso_geral|add:0|mul:-2.83|add:283 }}"></circle>
+                        </svg>
+                        <div class="position-absolute top-50 start-50 translate-middle">
+                            <h3 class="mb-0">{{ progresso_geral }}%</h3>
+                            <small class="text-muted">Completo</small>
+                        </div>
+                    </div>
+                    <p class="mt-3 mb-0">Status atual: <strong>{{ status_name }}</strong></p>
+                </div>
+            </div>
+
+            <!-- Timeline do Processo -->
+            <div class="card detail-card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-timeline me-2"></i>
+                        Timeline do Processo
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="status-timeline">
+                        <div class="timeline-item {% if processo.status == 'iniciado' %}current{% elif progresso_geral > 10 %}active{% endif %}">
+                            <h6>Processo Iniciado</h6>
+                            <small class="text-muted">{{ processo.created_at|date:"d/m/Y H:i" }}</small>
+                        </div>
+                        <div class="timeline-item {% if processo.status == 'documentos_pendentes' %}current{% elif progresso_geral > 30 %}active{% endif %}">
+                            <h6>Coleta de Documentos</h6>
+                            <small class="text-muted">{{ progresso_documentos }}% dos documentos coletados</small>
+                        </div>
+                        <div class="timeline-item {% if processo.status == 'validacao' %}current{% elif progresso_geral > 60 %}active{% endif %}">
+                            <h6>Validação</h6>
+                            <small class="text-muted">Análise e aprovação</small>
+                        </div>
+                        <div class="timeline-item {% if processo.status == 'contrato_gerado' %}current{% elif progresso_geral > 80 %}active{% endif %}">
+                            <h6>Contrato Gerado</h6>
+                            <small class="text-muted">Aguardando assinatura</small>
+                        </div>
+                        <div class="timeline-item {% if processo.status == 'finalizado' %}current active{% endif %}">
+                            <h6>Processo Finalizado</h6>
+                            <small class="text-muted">
+                                {% if processo.completed_at %}
+                                {{ processo.completed_at|date:"d/m/Y H:i" }}
+                                {% else %}
+                                Pendente
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informações Adicionais -->
+            <div class="card detail-card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Informações Adicionais
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="fw-bold">Criado por:</label>
+                        <div>{{ processo.created_by.get_full_name|default:processo.created_by.username }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fw-bold">Data de Criação:</label>
+                        <div>{{ processo.created_at|date:"d/m/Y H:i" }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fw-bold">Última Atualização:</label>
+                        <div>{{ processo.updated_at|date:"d/m/Y H:i" }}</div>
+                    </div>
+                    {% if processo.notes %}
+                    <div class="mb-3">
+                        <label class="fw-bold">Observações:</label>
+                        <div class="text-muted">{{ processo.notes }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function updateDocumentStatus(field, status) {
+        fetch(`{% url 'admissao:update_documento_status' processo.id %}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({
+                field: field,
+                status: status
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Atualizar progresso
+                const progressBadge = document.querySelector('.card-header .badge');
+                progressBadge.textContent = data.completion_percentage + '% Completo';
+                
+                // Atualizar item do documento
+                const docItem = document.getElementById('doc_' + field).closest('.document-item');
+                if (status) {
+                    docItem.classList.remove('pending');
+                    docItem.classList.add('completed');
+                    docItem.querySelector('i').className = 'fas fa-check-circle text-success';
+                } else {
+                    docItem.classList.remove('completed');
+                    docItem.classList.add('pending');
+                    docItem.querySelector('i').className = 'fas fa-clock text-warning';
+                }
+                
+                // Mostrar notificação
+                showNotification('Documento atualizado com sucesso!', 'success');
+            } else {
+                showNotification('Erro ao atualizar documento: ' + data.error, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Erro ao atualizar documento', 'error');
+        });
+    }
+    
+    function updateStatus(newStatus) {
+        if (!confirm('Tem certeza que deseja alterar o status do processo?')) {
+            return;
+        }
+        
+        fetch(`{% url 'admissao:update_processo_status' processo.id %}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({
+                status: newStatus
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Status atualizado com sucesso!', 'success');
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            } else {
+                showNotification('Erro ao atualizar status: ' + data.error, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Erro ao atualizar status', 'error');
+        });
+    }
+    
+    function showNotification(message, type) {
+        const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+        const notification = document.createElement('div');
+        notification.className = `alert ${alertClass} alert-dismissible fade show position-fixed`;
+        notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+        notification.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 5000);
+    }
+    
+    // Adicionar token CSRF para requisições AJAX
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!document.querySelector('[name=csrfmiddlewaretoken]')) {
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = 'csrfmiddlewaretoken';
+            csrfToken.value = '{{ csrf_token }}';
+            document.body.appendChild(csrfToken);
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Gerencial - Sistema RH{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'css/reports-professional.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header Section -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1 class="dashboard-title">
+                    📊 Dashboard Gerencial
+                </h1>
+                <p class="dashboard-subtitle">Análise completa dos indicadores de RH</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Cards Section -->
+    <div class="kpi-section">
+        <div class="kpi-grid">
+            <!-- Absenteísmo -->
+            <div class="kpi-card absenteismo">
+                <div class="kpi-content">
+                    <h3>Absenteísmo</h3>
+                    <div class="kpi-value">
+                        {% if dados_dashboard.periodo_atual.indicadores.absenteismo.percentual %}
+                            {{ dados_dashboard.periodo_atual.indicadores.absenteismo.percentual }}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </div>
+                    <div class="kpi-change">
+                        <span class="change-label">
+                            {% if dados_dashboard.periodo_atual.indicadores.absenteismo.horas_perdidas %}
+                                {{ dados_dashboard.periodo_atual.indicadores.absenteismo.horas_perdidas }}h perdidas
+                            {% else %}
+                                0h perdidas
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Turnover -->
+            <div class="kpi-card turnover">
+                <div class="kpi-content">
+                    <h3>Turnover</h3>
+                    <div class="kpi-value">
+                        {% if dados_dashboard.periodo_atual.indicadores.turnover.percentual %}
+                            {{ dados_dashboard.periodo_atual.indicadores.turnover.percentual }}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </div>
+                    <div class="kpi-change">
+                        <span class="change-label">
+                            {{ dados_dashboard.periodo_atual.indicadores.turnover.admissoes|default:0 }} admissões | 
+                            {{ dados_dashboard.periodo_atual.indicadores.turnover.demissoes|default:0 }} saídas
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Produtividade -->
+            <div class="kpi-card produtividade">
+                <div class="kpi-content">
+                    <h3>Produtividade</h3>
+                    <div class="kpi-value">
+                        {% if dados_dashboard.periodo_atual.indicadores.produtividade.produtividade_media %}
+                            {{ dados_dashboard.periodo_atual.indicadores.produtividade.produtividade_media }}h
+                        {% else %}
+                            0h
+                        {% endif %}
+                    </div>
+                    <div class="kpi-change">
+                        <span class="change-label">Média por funcionário</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custo da Folha -->
+            <div class="kpi-card custo-folha">
+                <div class="kpi-content">
+                    <h3>Custo da Folha</h3>
+                    <div class="kpi-value">
+                        {% if dados_dashboard.periodo_atual.indicadores.custo_folha.custo_total_bruto %}
+                            R$ {{ dados_dashboard.periodo_atual.indicadores.custo_folha.custo_total_bruto|floatformat:0 }}
+                        {% else %}
+                            R$ 0
+                        {% endif %}
+                    </div>
+                    <div class="kpi-change">
+                        <span class="change-label">
+                            {% if dados_dashboard.periodo_atual.indicadores.custo_folha.custo_medio_funcionario %}
+                                R$ {{ dados_dashboard.periodo_atual.indicadores.custo_folha.custo_medio_funcionario|floatformat:0 }} por funcionário
+                            {% else %}
+                                R$ 0 por funcionário
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informações de Debug -->
+    <div class="debug-info" style="margin: 2rem; padding: 1rem; background: #f0f0f0; border-radius: 8px;">
+        <h3>Informações do Sistema</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div>
+                <strong>Usuário:</strong> {{ user.username|default:"Não logado" }}
+            </div>
+            <div>
+                <strong>Data:</strong> {{ hoje }}
+            </div>
+            <div>
+                <strong>Departamentos:</strong> {{ departamentos|length }} encontrados
+            </div>
+            <div>
+                <strong>Relatórios Salvos:</strong> {{ relatorios_salvos|length }}
+            </div>
+        </div>
+        
+        {% if erro %}
+        <div style="color: red; margin-top: 1rem; padding: 0.5rem; background: #ffe6e6; border-radius: 4px;">
+            <strong>⚠️ Erro:</strong> {{ erro }}
+        </div>
+        {% endif %}
+        
+        <div style="margin-top: 1rem;">
+            <strong>Status dos Indicadores:</strong>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; margin-top: 0.5rem;">
+                <div style="background: white; padding: 0.5rem; border-radius: 4px; text-align: center;">
+                    <div style="font-size: 0.8rem; color: #666;">Absenteísmo</div>
+                    <div style="font-weight: bold; color: #ef4444;">{{ dados_dashboard.periodo_atual.indicadores.absenteismo.percentual|default:0 }}%</div>
+                </div>
+                <div style="background: white; padding: 0.5rem; border-radius: 4px; text-align: center;">
+                    <div style="font-size: 0.8rem; color: #666;">Turnover</div>
+                    <div style="font-weight: bold; color: #3b82f6;">{{ dados_dashboard.periodo_atual.indicadores.turnover.percentual|default:0 }}%</div>
+                </div>
+                <div style="background: white; padding: 0.5rem; border-radius: 4px; text-align: center;">
+                    <div style="font-size: 0.8rem; color: #666;">Produtividade</div>
+                    <div style="font-weight: bold; color: #10b981;">{{ dados_dashboard.periodo_atual.indicadores.produtividade.produtividade_media|default:0 }}h</div>
+                </div>
+                <div style="background: white; padding: 0.5rem; border-radius: 4px; text-align: center;">
+                    <div style="font-size: 0.8rem; color: #666;">Custo Total</div>
+                    <div style="font-weight: bold; color: #8b5cf6;">R$ {{ dados_dashboard.periodo_atual.indicadores.custo_folha.custo_total_bruto|default:0|floatformat:0 }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botões de Teste -->
+    <div style="margin: 2rem; text-align: center;">
+        <button onclick="testarAPI()" style="padding: 0.5rem 1rem; margin: 0.5rem; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            Testar API
+        </button>
+        <button onclick="location.reload()" style="padding: 0.5rem 1rem; margin: 0.5rem; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            Recarregar Página
+        </button>
+    </div>
+</div>
+
+<script>
+function testarAPI() {
+    console.log('Testando API...');
+    
+    fetch('/relatorios/api/indicadores/?data_inicio=2024-01-01&data_fim=2024-01-31&indicadores=absenteismo,turnover')
+        .then(response => {
+            console.log('Status:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Dados:', data);
+            alert('API funcionou! Verifique o console para detalhes.');
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+            alert('Erro na API: ' + error.message);
+        });
+}
+
+// Log de inicialização
+console.log('Dashboard carregado com sucesso!');
+console.log('Usuário:', '{{ user.username|default:"Não logado" }}');
+console.log('Data:', '{{ hoje }}');
+console.log('Departamentos:', {{ departamentos|length }});
+console.log('Relatórios salvos:', {{ relatorios_salvos|length }});
+</script>
+{% endblock %}

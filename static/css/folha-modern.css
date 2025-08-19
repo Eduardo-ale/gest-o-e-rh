@@ -1,0 +1,571 @@
+/* Estilos modernos para o módulo de folha de pagamento */
+
+/* Variáveis CSS específicas para folha de pagamento */
+:root {
+    --payroll-primary: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    --payroll-secondary: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    --payroll-accent: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    --payroll-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    --payroll-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.1), 0 4px 6px -2px rgba(16, 185, 129, 0.05);
+    --payroll-shadow-hover: 0 25px 50px -12px rgba(16, 185, 129, 0.25);
+}
+
+/* Animações específicas para folha de pagamento */
+@keyframes money-float {
+    0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+    }
+    25% {
+        transform: translateY(-8px) rotate(1deg);
+    }
+    50% {
+        transform: translateY(-12px) rotate(0deg);
+    }
+    75% {
+        transform: translateY(-8px) rotate(-1deg);
+    }
+}
+
+@keyframes calculator-pulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+    }
+}
+
+@keyframes payslip-slide {
+    0% {
+        transform: translateX(-20px);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Classes específicas para folha de pagamento */
+.payroll-card {
+    background: white;
+    border-radius: 1.5rem;
+    box-shadow: var(--payroll-shadow);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(16, 185, 129, 0.1);
+}
+
+.payroll-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--payroll-primary);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.payroll-card:hover::before {
+    transform: scaleX(1);
+}
+
+.payroll-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--payroll-shadow-hover);
+    border-color: rgba(16, 185, 129, 0.2);
+}
+
+/* Ícones animados para folha de pagamento */
+.payroll-icon-money {
+    animation: money-float 4s ease-in-out infinite;
+    filter: brightness(1.2) contrast(1.1);
+}
+
+.payroll-icon-calculator {
+    animation: calculator-pulse 3s ease-in-out infinite;
+}
+
+.payroll-icon-payslip {
+    animation: payslip-slide 0.6s ease-out;
+}
+
+/* Container do ícone principal */
+.payroll-main-icon {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(5, 150, 105, 0.15) 100%);
+    backdrop-filter: blur(15px);
+    border: 2px solid rgba(16, 185, 129, 0.3);
+    box-shadow: 0 8px 32px rgba(16, 185, 129, 0.2);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.payroll-main-icon::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(45deg, rgba(16, 185, 129, 0.3), rgba(5, 150, 105, 0.1));
+    border-radius: inherit;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.payroll-main-icon:hover::before {
+    opacity: 1;
+}
+
+.payroll-main-icon:hover {
+    transform: scale(1.08);
+    box-shadow: 0 15px 45px rgba(16, 185, 129, 0.3);
+}
+
+/* Botões específicos para folha de pagamento */
+.btn-payroll-primary {
+    background: var(--payroll-primary);
+    color: white;
+    border: none;
+    border-radius: 1rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-payroll-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-payroll-primary:hover::before {
+    left: 100%;
+}
+
+.btn-payroll-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+}
+
+.btn-payroll-secondary {
+    background: var(--payroll-secondary);
+    color: white;
+    border: none;
+    border-radius: 1rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-payroll-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+}
+
+/* Estatísticas com gradientes específicos */
+.stat-money {
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.stat-calculator {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+.stat-payslip {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+}
+
+.stat-pending {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+/* Efeitos de hover para valores monetários */
+.money-value {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    color: #059669;
+    transition: all 0.3s ease;
+}
+
+.money-value:hover {
+    color: #10b981;
+    transform: scale(1.05);
+}
+
+/* Lista de períodos com animação */
+.period-list-item {
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.period-list-item:hover {
+    border-left-color: #10b981;
+    background-color: rgba(16, 185, 129, 0.05);
+    transform: translateX(5px);
+}
+
+/* Lista de cálculos com animação */
+.calculation-list-item {
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.calculation-list-item:hover {
+    border-left-color: #3b82f6;
+    background-color: rgba(59, 130, 246, 0.05);
+    transform: translateX(5px);
+}
+
+/* Status badges com gradientes */
+.status-active {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.status-finished {
+    background: linear-gradient(135deg, #6b7280, #4b5563);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Efeito glassmorphism para folha de pagamento */
+.payroll-glass {
+    background: rgba(16, 185, 129, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    box-shadow: 0 8px 32px 0 rgba(16, 185, 129, 0.1);
+}
+
+/* Responsividade específica */
+@media (max-width: 768px) {
+    .payroll-card {
+        margin-bottom: 1rem;
+        border-radius: 1rem;
+    }
+    
+    .btn-payroll-primary,
+    .btn-payroll-secondary {
+        width: 100%;
+        justify-content: center;
+        margin-bottom: 0.5rem;
+    }
+    
+    .payroll-main-icon {
+        width: 60px;
+        height: 60px;
+    }
+}
+
+/* Estados de loading para folha de pagamento */
+.payroll-loading {
+    background: linear-gradient(90deg, #f0f9ff 25%, #e0f2fe 50%, #f0f9ff 75%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+/* Melhorias na acessibilidade */
+@media (prefers-reduced-motion: reduce) {
+    .payroll-icon-money,
+    .payroll-icon-calculator,
+    .payroll-icon-payslip {
+        animation: none;
+    }
+}
+
+/* Efeitos especiais para valores */
+.currency-highlight {
+    position: relative;
+    display: inline-block;
+}
+
+.currency-highlight::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--payroll-primary);
+    transition: width 0.3s ease;
+}
+
+.currency-highlight:hover::after {
+    width: 100%;
+}
+
+/* Tooltip específico para folha de pagamento */
+.payroll-tooltip {
+    position: relative;
+}
+
+.payroll-tooltip::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(16, 185, 129, 0.9);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.payroll-tooltip:hover::before {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(-5px);
+}
+
+/* Animações adicionais para melhorar a experiência */
+@keyframes pulse-animation {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.pulse-animation {
+    animation: pulse-animation 2s ease-in-out infinite;
+}
+
+/* Efeito de brilho nos cards */
+.payroll-card::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(16, 185, 129, 0.1), transparent);
+    transform: rotate(45deg);
+    transition: all 0.6s ease;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.payroll-card:hover::after {
+    opacity: 1;
+    animation: shine 1.5s ease-in-out;
+}
+
+@keyframes shine {
+    0% {
+        transform: translateX(-100%) translateY(-100%) rotate(45deg);
+    }
+    100% {
+        transform: translateX(100%) translateY(100%) rotate(45deg);
+    }
+}
+
+/* Melhorias nos botões com efeito de onda */
+.btn-payroll-primary,
+.btn-payroll-secondary {
+    position: relative;
+    overflow: hidden;
+    transform: translateZ(0);
+}
+
+.btn-payroll-primary:active,
+.btn-payroll-secondary:active {
+    transform: translateY(1px);
+}
+
+/* Efeito de loading nos valores */
+.loading-value {
+    background: linear-gradient(90deg, #f0f9ff 25%, #e0f2fe 50%, #f0f9ff 75%);
+    background-size: 200% 100%;
+    animation: loading-shimmer 1.5s infinite;
+    border-radius: 4px;
+    height: 1.5rem;
+    width: 60%;
+}
+
+@keyframes loading-shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+/* Melhorias na responsividade */
+@media (max-width: 640px) {
+    .payroll-main-icon {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .payroll-icon {
+        width: 2rem;
+        height: 2rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .feature-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .payroll-card {
+        padding: 1rem;
+    }
+}
+
+/* Estados de foco melhorados para acessibilidade */
+.payroll-card:focus-within {
+    outline: 2px solid #10b981;
+    outline-offset: 2px;
+}
+
+.btn-payroll-primary:focus,
+.btn-payroll-secondary:focus {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+/* Animação de entrada suave para toda a página */
+.page-container {
+    animation: pageLoad 0.8s ease-out;
+}
+
+@keyframes pageLoad {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Melhorias nos tooltips */
+.payroll-tooltip::after {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: rgba(16, 185, 129, 0.9);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.payroll-tooltip:hover::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(-2px);
+}
+
+/* Efeitos especiais para valores monetários */
+.money-value {
+    position: relative;
+    display: inline-block;
+}
+
+.money-value::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #10b981, #059669);
+    transition: width 0.3s ease;
+}
+
+.money-value:hover::before {
+    width: 100%;
+}
+
+/* Indicadores de status animados */
+.status-active {
+    position: relative;
+    overflow: hidden;
+}
+
+.status-active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: statusShine 2s infinite;
+}
+
+@keyframes statusShine {
+    0% {
+        left: -100%;
+    }
+    100% {
+        left: 100%;
+    }
+}
+
+/* Melhorias no contraste para modo escuro (futuro) */
+@media (prefers-color-scheme: dark) {
+    .payroll-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(16, 185, 129, 0.2);
+    }
+    
+    .text-gray-900 {
+        color: #f9fafb;
+    }
+    
+    .text-gray-600 {
+        color: #d1d5db;
+    }
+    
+    .text-gray-500 {
+        color: #9ca3af;
+    }
+}

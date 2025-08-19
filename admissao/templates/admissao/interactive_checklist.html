@@ -1,0 +1,532 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checklist Interativo - {{ checklist.hiring_process.employee_name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+    .checklist-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .progress-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .progress-circle {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: conic-gradient(#4CAF50 0deg, #4CAF50 {{ checklist.overall_completion }}%, #e0e0e0 {{ checklist.overall_completion }}%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        position: relative;
+    }
+    
+    .progress-circle::before {
+        content: '';
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: white;
+        position: absolute;
+    }
+    
+    .progress-text {
+        position: relative;
+        z-index: 1;
+        font-size: 24px;
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .category-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        margin-bottom: 25px;
+        overflow: hidden;
+        transition: transform 0.3s ease;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .category-header {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .category-title {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-size: 18px;
+        font-weight: 600;
+    }
+    
+    .category-stats {
+        display: flex;
+        gap: 15px;
+        font-size: 14px;
+    }
+    
+    .stat-item {
+        background: rgba(255,255,255,0.2);
+        padding: 5px 10px;
+        border-radius: 20px;
+    }
+    
+    .documents-grid {
+        padding: 25px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+    }
+    
+    .document-item {
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 20px;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    
+    .document-item.completed {
+        border-color: #4CAF50;
+        background: #f8fff8;
+    }
+    
+    .document-item.required {
+        border-left: 4px solid #ff9800;
+    }
+    
+    .document-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    
+    .document-label {
+        font-weight: 600;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .required-badge {
+        background: #ff9800;
+        color: white;
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 10px;
+        text-transform: uppercase;
+    }
+    
+    .document-toggle {
+        position: relative;
+        width: 60px;
+        height: 30px;
+        background: #ccc;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+    
+    .document-toggle.active {
+        background: #4CAF50;
+    }
+    
+    .document-toggle::before {
+        content: '';
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: white;
+        top: 2px;
+        left: 2px;
+        transition: transform 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    
+    .document-toggle.active::before {
+        transform: translateX(30px);
+    }
+    
+    .document-description {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+    
+    .document-tips {
+        background: #e3f2fd;
+        border-left: 4px solid #2196F3;
+        padding: 10px;
+        font-size: 12px;
+        color: #1976D2;
+        border-radius: 0 5px 5px 0;
+    }
+    
+    .action-buttons {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .fab-button {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: none;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .fab-button:hover {
+        transform: scale(1.1);
+    }
+    
+    .fab-save {
+        background: #4CAF50;
+    }
+    
+    .fab-print {
+        background: #2196F3;
+    }
+    
+    .missing-docs-alert {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .missing-docs-list {
+        list-style: none;
+        padding: 0;
+        margin: 10px 0 0 0;
+    }
+    
+    .missing-docs-list li {
+        padding: 5px 0;
+        border-bottom: 1px solid #ffeaa7;
+    }
+    
+    .missing-docs-list li:last-child {
+        border-bottom: none;
+    }
+    
+    @media (max-width: 768px) {
+        .documents-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .category-stats {
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .action-buttons {
+            bottom: 20px;
+            right: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checklist-container">
+    <!-- Header com progresso geral -->
+    <div class="progress-header">
+        <div class="progress-circle">
+            <div class="progress-text">{{ checklist.overall_completion }}%</div>
+        </div>
+        <h1>{{ checklist.hiring_process.employee_name }}</h1>
+        <p>Código: {{ checklist.hiring_process.employee_code }} | Status: {{ checklist.hiring_process.status|title }}</p>
+        <p>Última atualização: {{ checklist.last_updated|date:"d/m/Y H:i" }}</p>
+    </div>
+    
+    <!-- Alerta de documentos faltantes -->
+    {% if checklist.missing_documents %}
+    <div class="missing-docs-alert">
+        <h4><i class="fas fa-exclamation-triangle"></i> Documentos Pendentes</h4>
+        <p>Os seguintes documentos ainda precisam ser coletados:</p>
+        <ul class="missing-docs-list">
+            {% for doc in checklist.missing_documents %}
+            <li><i class="fas fa-times text-danger"></i> {{ doc }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    
+    <!-- Categorias de documentos -->
+    {% for category_key, category in checklist.categories.items %}
+    <div class="category-card">
+        <div class="category-header">
+            <div class="category-title">
+                <i class="{{ category.icon }}"></i>
+                <span>{{ category.title }}</span>
+            </div>
+            <div class="category-stats">
+                <div class="stat-item">
+                    <i class="fas fa-check-circle"></i>
+                    {{ category.stats.completed }}/{{ category.stats.total }}
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-percentage"></i>
+                    {{ category.stats.completion_percentage }}%
+                </div>
+                {% if category.stats.required > 0 %}
+                <div class="stat-item">
+                    <i class="fas fa-star"></i>
+                    {{ category.stats.completed_required }}/{{ category.stats.required }} obrigatórios
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="documents-grid">
+            {% for doc_key, document in category.documents.items %}
+            <div class="document-item {% if document.status %}completed{% endif %} {% if document.required %}required{% endif %}">
+                <div class="document-header">
+                    <div class="document-label">
+                        {% if document.status %}
+                            <i class="fas fa-check-circle text-success"></i>
+                        {% else %}
+                            <i class="fas fa-circle text-muted"></i>
+                        {% endif %}
+                        {{ document.label }}
+                        {% if document.required %}
+                            <span class="required-badge">Obrigatório</span>
+                        {% endif %}
+                    </div>
+                    <div class="document-toggle {% if document.status %}active{% endif %}" 
+                         data-document="{{ doc_key }}" 
+                         data-checklist="{{ checklist.checklist_id }}">
+                    </div>
+                </div>
+                
+                <div class="document-description">
+                    {{ document.description }}
+                </div>
+                
+                <div class="document-tips">
+                    <i class="fas fa-lightbulb"></i> {{ document.tips }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Botões de ação flutuantes -->
+<div class="action-buttons">
+    <button class="fab-button fab-save" onclick="saveAllChanges()" title="Salvar alterações">
+        <i class="fas fa-save"></i>
+    </button>
+    <button class="fab-button fab-print" onclick="printChecklist()" title="Imprimir checklist">
+        <i class="fas fa-print"></i>
+    </button>
+</div>
+
+<!-- Modal de confirmação -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Alteração</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="confirmButton">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const toggles = document.querySelectorAll('.document-toggle');
+    const pendingChanges = new Set();
+    
+    toggles.forEach(toggle => {
+        toggle.addEventListener('click', function() {
+            const documentField = this.dataset.document;
+            const checklistId = this.dataset.checklist;
+            const currentStatus = this.classList.contains('active');
+            const newStatus = !currentStatus;
+            
+            // Mostrar modal de confirmação
+            const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+            const message = newStatus ? 
+                `Marcar documento "${documentField}" como coletado?` : 
+                `Marcar documento "${documentField}" como não coletado?`;
+            
+            document.getElementById('confirmMessage').textContent = message;
+            
+            document.getElementById('confirmButton').onclick = function() {
+                updateDocumentStatus(checklistId, documentField, newStatus, toggle);
+                modal.hide();
+            };
+            
+            modal.show();
+        });
+    });
+    
+    function updateDocumentStatus(checklistId, documentField, status, toggleElement) {
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        fetch(`/admissao/api/document-checklists/${checklistId}/update_document/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({
+                document_field: documentField,
+                status: status
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success !== false) {
+                // Atualizar interface
+                toggleElement.classList.toggle('active', status);
+                
+                // Atualizar item do documento
+                const documentItem = toggleElement.closest('.document-item');
+                documentItem.classList.toggle('completed', status);
+                
+                // Atualizar ícone
+                const icon = documentItem.querySelector('.document-label i');
+                if (status) {
+                    icon.className = 'fas fa-check-circle text-success';
+                } else {
+                    icon.className = 'fas fa-circle text-muted';
+                }
+                
+                // Atualizar progresso geral
+                updateOverallProgress();
+                
+                // Mostrar notificação
+                showNotification(status ? 'Documento marcado como coletado' : 'Documento desmarcado', 'success');
+            } else {
+                showNotification('Erro ao atualizar documento: ' + data.error, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+            showNotification('Erro de conexão', 'error');
+        });
+    }
+    
+    function updateOverallProgress() {
+        // Recalcular progresso geral
+        const totalDocs = document.querySelectorAll('.document-toggle').length;
+        const completedDocs = document.querySelectorAll('.document-toggle.active').length;
+        const percentage = Math.round((completedDocs / totalDocs) * 100);
+        
+        // Atualizar círculo de progresso
+        const progressCircle = document.querySelector('.progress-circle');
+        const progressText = document.querySelector('.progress-text');
+        
+        progressCircle.style.background = `conic-gradient(#4CAF50 0deg, #4CAF50 ${percentage * 3.6}deg, #e0e0e0 ${percentage * 3.6}deg)`;
+        progressText.textContent = percentage + '%';
+        
+        // Atualizar estatísticas das categorias
+        updateCategoryStats();
+    }
+    
+    function updateCategoryStats() {
+        const categories = document.querySelectorAll('.category-card');
+        
+        categories.forEach(category => {
+            const toggles = category.querySelectorAll('.document-toggle');
+            const activeToggles = category.querySelectorAll('.document-toggle.active');
+            const requiredToggles = category.querySelectorAll('.document-item.required .document-toggle');
+            const activeRequiredToggles = category.querySelectorAll('.document-item.required .document-toggle.active');
+            
+            const stats = category.querySelector('.category-stats');
+            const statItems = stats.querySelectorAll('.stat-item');
+            
+            // Atualizar contadores
+            statItems[0].innerHTML = `<i class="fas fa-check-circle"></i> ${activeToggles.length}/${toggles.length}`;
+            statItems[1].innerHTML = `<i class="fas fa-percentage"></i> ${Math.round((activeToggles.length / toggles.length) * 100)}%`;
+            
+            if (statItems[2] && requiredToggles.length > 0) {
+                statItems[2].innerHTML = `<i class="fas fa-star"></i> ${activeRequiredToggles.length}/${requiredToggles.length} obrigatórios`;
+            }
+        });
+    }
+    
+    function showNotification(message, type) {
+        // Criar notificação toast
+        const toast = document.createElement('div');
+        toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} position-fixed`;
+        toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+        toast.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas fa-${type === 'success' ? 'check' : 'exclamation-triangle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close ms-auto" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        // Remover após 5 segundos
+        setTimeout(() => {
+            if (toast.parentElement) {
+                toast.remove();
+            }
+        }, 5000);
+    }
+    
+    // Função global para salvar todas as alterações
+    window.saveAllChanges = function() {
+        showNotification('Todas as alterações foram salvas automaticamente', 'success');
+    };
+    
+    // Função global para imprimir checklist
+    window.printChecklist = function() {
+        window.print();
+    };
+});
+</script>
+
+<!-- Token CSRF para requisições AJAX -->
+{% csrf_token %}
+{% endblock %}

@@ -1,0 +1,291 @@
+/**
+ * Estilos CSS para os botões de ação modernos
+ * Inclui animações, gradientes e efeitos visuais avançados
+ */
+
+/* Estilos base para botões modernos */
+.modern-refresh-btn,
+.modern-logout-btn {
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* Animações personalizadas */
+@keyframes pulse-glow {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+    }
+    50% {
+        box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+    }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+    20%, 40%, 60%, 80% { transform: translateX(2px); }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+}
+
+@keyframes gradient-shift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Botão de atualizar - Estilo moderno */
+.modern-refresh-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background-size: 200% 200%;
+    animation: gradient-shift 3s ease infinite;
+    border: none;
+    box-shadow: 
+        0 4px 15px 0 rgba(102, 126, 234, 0.4),
+        0 2px 4px 0 rgba(102, 126, 234, 0.2);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modern-refresh-btn:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 
+        0 8px 25px 0 rgba(102, 126, 234, 0.5),
+        0 4px 8px 0 rgba(102, 126, 234, 0.3);
+    animation: pulse-glow 2s infinite, gradient-shift 3s ease infinite;
+}
+
+.modern-refresh-btn:active {
+    transform: translateY(0) scale(1.02);
+    transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modern-refresh-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    animation: none;
+}
+
+/* Botão de logout - Estilo moderno */
+.modern-logout-btn {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+    background-size: 200% 200%;
+    animation: gradient-shift 4s ease infinite;
+    border: none;
+    box-shadow: 
+        0 4px 15px 0 rgba(255, 107, 107, 0.4),
+        0 2px 4px 0 rgba(255, 107, 107, 0.2);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modern-logout-btn:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 
+        0 8px 25px 0 rgba(255, 107, 107, 0.5),
+        0 4px 8px 0 rgba(255, 107, 107, 0.3);
+    animation: float 2s ease-in-out infinite, gradient-shift 4s ease infinite;
+}
+
+.modern-logout-btn:active {
+    transform: translateY(0) scale(1.02);
+    transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modern-logout-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    animation: none;
+}
+
+/* Efeitos de ícones */
+.modern-refresh-btn i,
+.modern-logout-btn i {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.modern-refresh-btn:hover i {
+    transform: rotate(180deg) scale(1.1);
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+.modern-logout-btn:hover i {
+    transform: translateX(3px) scale(1.1);
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+/* Barra de ações */
+.action-buttons-bar {
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 
+        0 8px 32px 0 rgba(31, 38, 135, 0.37),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.5);
+}
+
+/* Responsividade */
+@media (max-width: 640px) {
+    .modern-refresh-btn,
+    .modern-logout-btn {
+        padding: 0.75rem 1.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .action-buttons-bar {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    .action-buttons-bar .modern-refresh-btn,
+    .action-buttons-bar .modern-logout-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Modo escuro */
+@media (prefers-color-scheme: dark) {
+    .action-buttons-bar {
+        background: rgba(17, 24, 39, 0.95);
+        border: 1px solid rgba(75, 85, 99, 0.2);
+    }
+    
+    .modern-refresh-btn,
+    .modern-logout-btn {
+        box-shadow: 
+            0 4px 15px 0 rgba(0, 0, 0, 0.4),
+            0 2px 4px 0 rgba(0, 0, 0, 0.2);
+    }
+    
+    .modern-refresh-btn:hover,
+    .modern-logout-btn:hover {
+        box-shadow: 
+            0 8px 25px 0 rgba(0, 0, 0, 0.5),
+            0 4px 8px 0 rgba(0, 0, 0, 0.3);
+    }
+}
+
+/* Animações de entrada */
+@keyframes slideInFromRight {
+    0% {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideInFromLeft {
+    0% {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.modern-refresh-btn {
+    animation: slideInFromLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modern-logout-btn {
+    animation: slideInFromRight 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Estados de loading */
+.modern-refresh-btn.loading,
+.modern-logout-btn.loading {
+    pointer-events: none;
+    position: relative;
+}
+
+.modern-refresh-btn.loading::after,
+.modern-logout-btn.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid transparent;
+    border-top: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Efeitos de partículas (opcional) */
+.modern-refresh-btn::before,
+.modern-logout-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+    );
+    transition: left 0.5s;
+}
+
+.modern-refresh-btn:hover::before,
+.modern-logout-btn:hover::before {
+    left: 100%;
+}
+
+/* Melhorias de acessibilidade */
+.modern-refresh-btn:focus,
+.modern-logout-btn:focus {
+    outline: none;
+    ring: 2px;
+    ring-offset: 2px;
+    ring-color: rgba(59, 130, 246, 0.5);
+}
+
+/* Suporte para motion reduzido */
+@media (prefers-reduced-motion: reduce) {
+    .modern-refresh-btn,
+    .modern-logout-btn {
+        animation: none;
+        transition: none;
+    }
+    
+    .modern-refresh-btn:hover,
+    .modern-logout-btn:hover {
+        transform: none;
+        animation: none;
+    }
+    
+    .modern-refresh-btn i,
+    .modern-logout-btn i {
+        transition: none;
+    }
+    
+    .modern-refresh-btn:hover i,
+    .modern-logout-btn:hover i {
+        transform: none;
+    }
+}

@@ -1,0 +1,270 @@
+/* Estilos específicos para o sistema de bater ponto */
+
+/* Animações personalizadas */
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes bounceIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+    70% {
+        transform: scale(0.9);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes ripple {
+    0% {
+        transform: scale(0);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+/* Relógio digital */
+.digital-clock {
+    font-family: 'Courier New', monospace;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    animation: slideInUp 0.8s ease-out;
+}
+
+/* Botão de bater ponto com efeitos avançados */
+.punch-button {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+}
+
+.punch-button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.punch-button:active::before {
+    width: 300px;
+    height: 300px;
+    animation: ripple 0.6s ease-out;
+}
+
+/* Estados do botão */
+.punch-button.success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    animation: bounceIn 0.6s ease-out;
+}
+
+.punch-button.error {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+    20%, 40%, 60%, 80% { transform: translateX(10px); }
+}
+
+/* Cards de registro com animações */
+.record-card {
+    animation: slideInUp 0.5s ease-out;
+    position: relative;
+    overflow: hidden;
+}
+
+.record-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: left 0.5s;
+}
+
+.record-card:hover::before {
+    left: 100%;
+}
+
+/* Indicadores de status com cores específicas */
+.status-entrada {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.status-saida-almoco {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+}
+
+.status-volta-almoco {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: white;
+}
+
+.status-saida {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+}
+
+.status-extra {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    color: white;
+}
+
+/* Indicador de localização */
+.location-indicator {
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+}
+
+.location-indicator.pulse {
+    animation: pulse 2s infinite;
+}
+
+/* Toast notifications */
+.toast {
+    animation: slideInRight 0.3s ease-out;
+    backdrop-filter: blur(10px);
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Modal com efeitos */
+.modal-content {
+    animation: bounceIn 0.5s ease-out;
+    backdrop-filter: blur(10px);
+}
+
+/* Responsividade aprimorada */
+@media (max-width: 768px) {
+    .digital-clock {
+        font-size: 3rem;
+    }
+    
+    .punch-button {
+        padding: 1rem 2rem;
+        font-size: 1rem;
+    }
+    
+    .record-card {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .digital-clock {
+        font-size: 2.5rem;
+    }
+    
+    .clock-container {
+        padding: 1.5rem;
+    }
+}
+
+/* Estados de carregamento */
+.loading-skeleton {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Efeitos de hover melhorados */
+.hover-lift {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* Indicadores de progresso */
+.progress-ring {
+    transition: stroke-dashoffset 0.35s;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+}
+
+/* Acessibilidade */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Estados de foco melhorados */
+.punch-button:focus {
+    outline: none;
+    ring: 4px;
+    ring-color: rgba(16, 185, 129, 0.3);
+    ring-offset: 2px;
+}
+
+/* Gradientes personalizados */
+.gradient-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.gradient-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.gradient-info {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.gradient-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+.gradient-purple {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+}

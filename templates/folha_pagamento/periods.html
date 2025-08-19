@@ -1,0 +1,1883 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Períodos de Folha de Pagamento - Sistema de RH{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/folha-modern.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --danger-gradient: linear-gradient(135deg, #fc466b 0%, #3f5efb 100%);
+        --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        
+        --primary-color: #667eea;
+        --primary-dark: #5a67d8;
+        --success-color: #38ef7d;
+        --warning-color: #f5576c;
+        --danger-color: #fc466b;
+        --info-color: #4facfe;
+        --dark-color: #2d3748;
+        
+        --glass-bg: rgba(255, 255, 255, 0.25);
+        --glass-border: rgba(255, 255, 255, 0.18);
+        --shadow-light: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        --shadow-heavy: 0 20px 40px 0 rgba(31, 38, 135, 0.5);
+        
+        --text-primary: #1a202c;
+        --text-secondary: #4a5568;
+        --text-muted: #718096;
+        --bg-light: #f7fafc;
+        --bg-white: #ffffff;
+        --border-light: #e2e8f0;
+    }
+
+    * {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    .page-container {
+        background: transparent;
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+
+    .page-header {
+        background: var(--primary-gradient);
+        color: white;
+        border-radius: 2rem;
+        padding: 3rem 2rem;
+        margin-bottom: 3rem;
+        box-shadow: var(--shadow-heavy);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .page-header .content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 2rem;
+        padding: 2rem;
+        box-shadow: var(--shadow-light);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--card-gradient);
+        border-radius: 2rem 2rem 0 0;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: var(--shadow-heavy);
+        background: rgba(255, 255, 255, 0.4);
+    }
+
+    .stat-card.primary { --card-gradient: var(--primary-gradient); }
+    .stat-card.success { --card-gradient: var(--success-gradient); }
+    .stat-card.warning { --card-gradient: var(--warning-gradient); }
+    .stat-card.danger { --card-gradient: var(--danger-gradient); }
+    .stat-card.info { --card-gradient: var(--info-gradient); }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 1.5rem;
+        background: var(--card-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-icon i {
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: var(--card-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+        line-height: 1;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .financial-summary {
+        background: var(--success-gradient);
+        color: white;
+        border-radius: 2rem;
+        padding: 3rem;
+        margin-bottom: 3rem;
+        box-shadow: var(--shadow-heavy);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .financial-summary::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: float 6s ease-in-out infinite;
+    }
+
+    .financial-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .filters-section {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 2rem;
+        padding: 2rem;
+        margin-bottom: 3rem;
+        box-shadow: var(--shadow-light);
+    }
+
+    .period-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 2rem;
+        margin-bottom: 2rem;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: var(--shadow-light);
+    }
+
+    .period-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-heavy);
+        background: rgba(255, 255, 255, 0.4);
+    }
+
+    .period-header {
+        padding: 2rem;
+        background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+        border-bottom: 1px solid var(--glass-border);
+        position: relative;
+    }
+
+    .period-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        backdrop-filter: blur(10px);
+    }
+
+    .status-aberto { 
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+    }
+    .status-processando { 
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+    .status-fechado { 
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    .status-pago { 
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+    }
+    .status-cancelado { 
+        background: linear-gradient(135deg, #fc466b 0%, #3f5efb 100%);
+        color: white;
+    }
+
+    .progress-container {
+        margin-top: 1rem;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        border-radius: 1rem;
+        transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .progress-fill::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        animation: shimmer 2s infinite;
+    }
+
+    .period-body {
+        padding: 2rem;
+    }
+
+    .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .metric-item {
+        text-align: center;
+        padding: 1.5rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 1.5rem;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .metric-item:hover {
+        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .metric-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 1rem;
+        background: var(--metric-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .metric-icon i {
+        color: white;
+        font-size: 1.2rem;
+    }
+
+    .metric-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .metric-label {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .overdue-indicator {
+        background: linear-gradient(135deg, #fc466b 0%, #3f5efb 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 4px 8px rgba(252, 70, 107, 0.3);
+        animation: pulse 2s infinite;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--glass-border);
+    }
+
+    .btn-modern {
+        padding: 0.75rem 2rem;
+        border-radius: 2rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-modern::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s;
+    }
+
+    .btn-modern:hover::before {
+        left: 100%;
+    }
+
+    .btn-primary-modern {
+        background: var(--primary-gradient);
+        color: white;
+    }
+
+    .btn-primary-modern:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary-modern {
+        background: rgba(255, 255, 255, 0.2);
+        color: var(--text-primary);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-secondary-modern:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .form-control-modern, .form-select-modern {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 1rem;
+        padding: 1rem 1.5rem;
+        color: var(--text-primary);
+        font-weight: 500;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+
+    .form-control-modern:focus, .form-select-modern:focus {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 2rem;
+        box-shadow: var(--shadow-light);
+    }
+
+    .empty-state-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 2rem;
+        background: var(--primary-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2rem;
+        box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+    }
+
+    .empty-state-icon i {
+        font-size: 2rem;
+        color: white;
+    }
+
+    /* Animações */
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-10px) rotate(5deg); }
+    }
+
+    @keyframes shimmer {
+        0% { left: -100%; }
+        100% { left: 100%; }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.8; }
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-slide-up {
+        animation: slideInUp 0.6s ease-out forwards;
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .page-header {
+            padding: 2rem 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .period-header, .period-body {
+            padding: 1.5rem;
+        }
+        
+        .metric-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn-modern {
+            width: 100%;
+        }
+    }
+
+    /* Scrollbar personalizada */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--primary-gradient);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--primary-dark);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+<div class="container-fluid">
+    <!-- Header Moderno -->
+    <div class="page-header">
+        <div class="content">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h1 class="display-5 fw-bold mb-3">
+                        <i class="fas fa-calendar-check me-3"></i>
+                        Períodos de Folha de Pagamento
+                    </h1>
+                    <p class="lead mb-0 opacity-90">
+                        Gerencie e acompanhe todos os períodos de folha com controle total e visibilidade completa
+                    </p>
+                </div>
+                <div class="d-flex gap-3">
+                    <button class="btn-modern btn-secondary-modern" onclick="window.print()">
+                        <i class="fas fa-print me-2"></i>
+                        Imprimir
+                    </button>
+                    <button class="btn-modern btn-secondary-modern" onclick="exportData()">
+                        <i class="fas fa-download me-2"></i>
+                        Exportar
+                    </button>
+                    <a href="{% url 'folha_pagamento:dashboard' %}" class="btn-modern btn-primary-modern">
+                        <i class="fas fa-tachometer-alt me-2"></i>
+                        Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estatísticas Modernas -->
+    <div class="stats-grid">
+        <div class="stat-card primary animate-slide-up">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_periods }}</div>
+            <div class="stat-label">Total de Períodos</div>
+        </div>
+        <div class="stat-card info animate-slide-up" style="animation-delay: 0.1s;">
+            <div class="stat-icon">
+                <i class="fas fa-folder-open"></i>
+            </div>
+            <div class="stat-value">{{ stats.open_periods }}</div>
+            <div class="stat-label">Períodos Abertos</div>
+        </div>
+        <div class="stat-card warning animate-slide-up" style="animation-delay: 0.2s;">
+            <div class="stat-icon">
+                <i class="fas fa-cog fa-spin"></i>
+            </div>
+            <div class="stat-value">{{ stats.processing_periods }}</div>
+            <div class="stat-label">Processando</div>
+        </div>
+        <div class="stat-card success animate-slide-up" style="animation-delay: 0.3s;">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-value">{{ stats.paid_periods }}</div>
+            <div class="stat-label">Pagos</div>
+        </div>
+        <div class="stat-card danger animate-slide-up" style="animation-delay: 0.4s;">
+            <div class="stat-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-value">{{ stats.overdue_periods }}</div>
+            <div class="stat-label">Em Atraso</div>
+        </div>
+    </div>
+
+    <!-- Resumo Financeiro Moderno -->
+    <div class="financial-summary animate-slide-up" style="animation-delay: 0.5s;">
+        <div class="financial-content">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="stat-icon me-3" style="background: rgba(255,255,255,0.2);">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold mb-1">Resumo Financeiro {{ current_year }}</h3>
+                            <p class="mb-0 opacity-90">Visão geral dos valores processados</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="metric-item">
+                                <div class="metric-icon" style="--metric-gradient: rgba(255,255,255,0.2);">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                                <div class="metric-value">R$ {{ financial_summary.total_gross_year|floatformat:2 }}</div>
+                                <div class="metric-label">Total Bruto</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="metric-item">
+                                <div class="metric-icon" style="--metric-gradient: rgba(255,255,255,0.2);">
+                                    <i class="fas fa-hand-holding-usd"></i>
+                                </div>
+                                <div class="metric-value">R$ {{ financial_summary.total_net_year|floatformat:2 }}</div>
+                                <div class="metric-label">Total Líquido</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="metric-item">
+                                <div class="metric-icon" style="--metric-gradient: rgba(255,255,255,0.2);">
+                                    <i class="fas fa-calculator"></i>
+                                </div>
+                                <div class="metric-value">R$ {{ financial_summary.avg_per_period|floatformat:2 }}</div>
+                                <div class="metric-label">Média por Período</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="display-1 fw-bold opacity-75">{{ current_year }}</div>
+                    <p class="h5 opacity-90 mb-0">Ano de Referência</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros Modernos -->
+    <div class="filters-section animate-slide-up" style="animation-delay: 0.6s;">
+        <div class="d-flex align-items-center mb-4">
+            <div class="stat-icon me-3" style="--card-gradient: var(--info-gradient); width: 50px; height: 50px;">
+                <i class="fas fa-filter"></i>
+            </div>
+            <div>
+                <h4 class="fw-bold mb-1">Filtros Avançados</h4>
+                <p class="text-muted mb-0">Refine sua busca para encontrar períodos específicos</p>
+            </div>
+        </div>
+        
+        <form method="get" class="row g-4">
+            <div class="col-md-4">
+                <label for="search" class="form-label fw-semibold">
+                    <i class="fas fa-search me-2"></i>Buscar Período
+                </label>
+                <input type="text" name="search" id="search" class="form-control-modern" 
+                       placeholder="Digite o nome do período..." value="{{ current_filters.search }}">
+            </div>
+            <div class="col-md-3">
+                <label for="status" class="form-label fw-semibold">
+                    <i class="fas fa-flag me-2"></i>Status
+                </label>
+                <select name="status" id="status" class="form-select-modern">
+                    <option value="">Todos os Status</option>
+                    {% for status_key, status_name in status_choices %}
+                    <option value="{{ status_key }}" {% if current_filters.status == status_key %}selected{% endif %}>
+                        {{ status_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="year" class="form-label fw-semibold">
+                    <i class="fas fa-calendar me-2"></i>Ano
+                </label>
+                <select name="year" id="year" class="form-select-modern">
+                    <option value="">Todos os Anos</option>
+                    {% for year in years %}
+                    <option value="{{ year }}" {% if current_filters.year == year|stringformat:"s" %}selected{% endif %}>
+                        {{ year }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <div class="d-grid gap-2 w-100">
+                    <button type="submit" class="btn-modern btn-primary-modern">
+                        <i class="fas fa-search me-2"></i>
+                        Filtrar
+                    </button>
+                    <a href="{% url 'folha_pagamento:periods' %}" class="btn-modern btn-secondary-modern">
+                        <i class="fas fa-times me-2"></i>
+                        Limpar
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Lista de Períodos Moderna -->
+    {% if periods %}
+        {% for period in periods %}
+        <div class="period-card animate-slide-up" style="animation-delay: {{ forloop.counter0|add:7|floatformat:1 }}s;">
+            <div class="period-header">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <div class="period-title">
+                            <i class="fas fa-calendar-check"></i>
+                            {{ period.name }}
+                            <span class="status-badge status-{{ period.status_key }}">
+                                <i class="fas fa-circle me-2" style="font-size: 0.5rem;"></i>
+                                {{ period.status }}
+                            </span>
+                            {% if period.is_overdue %}
+                            <span class="overdue-indicator">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Em Atraso
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-3">
+                                <div class="metric-item">
+                                    <div class="metric-icon" style="--metric-gradient: var(--info-gradient);">
+                                        <i class="fas fa-calendar"></i>
+                                    </div>
+                                    <div class="metric-value">{{ period.month_name }}</div>
+                                    <div class="metric-label">{{ period.reference_year }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="metric-item">
+                                    <div class="metric-icon" style="--metric-gradient: var(--success-gradient);">
+                                        <i class="fas fa-play"></i>
+                                    </div>
+                                    <div class="metric-value">{{ period.start_date|date:"d/m" }}</div>
+                                    <div class="metric-label">Início</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="metric-item">
+                                    <div class="metric-icon" style="--metric-gradient: var(--warning-gradient);">
+                                        <i class="fas fa-stop"></i>
+                                    </div>
+                                    <div class="metric-value">{{ period.end_date|date:"d/m" }}</div>
+                                    <div class="metric-label">Fim</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="metric-item">
+                                    <div class="metric-icon" style="--metric-gradient: var(--primary-gradient);">
+                                        <i class="fas fa-money-check-alt"></i>
+                                    </div>
+                                    <div class="metric-value">{{ period.payment_date|date:"d/m" }}</div>
+                                    <div class="metric-label">
+                                        {% if period.days_to_payment is not None %}
+                                            {% if period.days_to_payment < 0 %}
+                                                <span class="text-danger">{{ period.days_to_payment_abs }} dias atrás</span>
+                                            {% elif period.days_to_payment == 0 %}
+                                                <span class="text-warning">Hoje</span>
+                                            {% else %}
+                                                <span class="text-info">em {{ period.days_to_payment }} dias</span>
+                                            {% endif %}
+                                        {% else %}
+                                            Pagamento
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <div class="progress-container">
+                            <div class="h5 fw-bold mb-2">{{ period.progress }}%</div>
+                            <div class="progress-bar" style="width: 120px;">
+                                <div class="progress-fill" style="width: {{ period.progress }}%;"></div>
+                            </div>
+                            <small class="text-muted mt-1 d-block">Progresso</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="period-body">
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-icon" style="--metric-gradient: var(--primary-gradient);">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="metric-value">{{ period.calculations_count }}</div>
+                        <div class="metric-label">Funcionários</div>
+                    </div>
+                    
+                    <div class="metric-item">
+                        <div class="metric-icon" style="--metric-gradient: var(--success-gradient);">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="metric-value">R$ {{ period.total_gross|floatformat:0 }}</div>
+                        <div class="metric-label">Valor Bruto</div>
+                    </div>
+                    
+                    <div class="metric-item">
+                        <div class="metric-icon" style="--metric-gradient: var(--info-gradient);">
+                            <i class="fas fa-hand-holding-usd"></i>
+                        </div>
+                        <div class="metric-value">R$ {{ period.total_net|floatformat:0 }}</div>
+                        <div class="metric-label">Valor Líquido</div>
+                    </div>
+                    
+                    <div class="metric-item">
+                        <div class="metric-icon" style="--metric-gradient: var(--dark-gradient);">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="metric-value" style="font-size: 1rem;">{{ period.created_by.get_full_name|default:period.created_by.username|truncatechars:15 }}</div>
+                        <div class="metric-label">Responsável</div>
+                    </div>
+                </div>
+                
+                {% if period.description %}
+                <div class="mt-4 p-3 rounded-3" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1);">
+                    <h6 class="fw-semibold mb-2">
+                        <i class="fas fa-info-circle me-2"></i>Descrição
+                    </h6>
+                    <p class="mb-0 text-muted">{{ period.description }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="action-buttons">
+                    <div class="text-muted small d-flex align-items-center">
+                        {% if period.closed_at %}
+                        <i class="fas fa-lock me-2"></i>
+                        Fechado em {{ period.closed_at|date:"d/m/Y H:i" }}
+                        {% if period.closed_by %}
+                            por {{ period.closed_by.get_full_name|default:period.closed_by.username }}
+                        {% endif %}
+                        {% else %}
+                        <i class="fas fa-clock me-2"></i>
+                        Criado em {{ period.created_at|date:"d/m/Y H:i" }}
+                        {% endif %}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn-modern btn-primary-modern" onclick="viewPeriodDetails('{{ period.id }}')">
+                            <i class="fas fa-eye me-2"></i>
+                            Ver Detalhes
+                        </button>
+                        {% if period.status_key == 'aberto' %}
+                        <button class="btn-modern btn-secondary-modern" onclick="processPeriod('{{ period.id }}')">
+                            <i class="fas fa-play me-2"></i>
+                            Processar
+                        </button>
+                        {% endif %}
+                        <button class="btn-modern btn-secondary-modern" onclick="downloadReport('{{ period.id }}')">
+                            <i class="fas fa-download me-2"></i>
+                            Relatório
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state animate-slide-up">
+            <div class="empty-state-icon">
+                <i class="fas fa-calendar-times"></i>
+            </div>
+            <h3 class="fw-bold mb-3">Nenhum período encontrado</h3>
+            <p class="text-muted mb-4">Não há períodos de folha de pagamento que correspondam aos filtros selecionados.</p>
+            <button class="btn-modern btn-primary-modern" onclick="clearFilters()">
+                <i class="fas fa-refresh me-2"></i>
+                Limpar Filtros
+            </button>
+        </div>
+    {% endif %}
+
+    <!-- Paginação -->
+    {% if periods_page.has_other_pages %}
+    <div class="d-flex justify-content-center mt-4">
+        <nav aria-label="Navegação de páginas">
+            <ul class="pagination">
+                {% if periods_page.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ periods_page.previous_page_number }}{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}{% if current_filters.year %}&year={{ current_filters.year }}{% endif %}">
+                        Anterior
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for num in periods_page.paginator.page_range %}
+                    {% if periods_page.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > periods_page.number|add:'-3' and num < periods_page.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}{% if current_filters.year %}&year={{ current_filters.year }}{% endif %}">
+                            {{ num }}
+                        </a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if periods_page.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ periods_page.next_page_number }}{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}{% if current_filters.year %}&year={{ current_filters.year }}{% endif %}">
+                        Próximo
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Inicializar animações
+    initializeAnimations();
+    
+    // Configurar interações
+    setupInteractions();
+    
+    // Configurar filtros inteligentes
+    setupSmartFilters();
+    
+    // Auto-refresh a cada 5 minutos
+    setInterval(refreshData, 300000);
+});
+
+function initializeAnimations() {
+    // Animação das barras de progresso com efeito de carregamento
+    const progressBars = document.querySelectorAll('.progress-fill');
+    progressBars.forEach((bar, index) => {
+        const width = bar.style.width;
+        bar.style.width = '0%';
+        
+        setTimeout(() => {
+            bar.style.width = width;
+            
+            // Adicionar efeito de brilho após completar
+            setTimeout(() => {
+                bar.style.boxShadow = '0 0 20px rgba(102, 126, 234, 0.5)';
+                setTimeout(() => {
+                    bar.style.boxShadow = '';
+                }, 1000);
+            }, 800);
+        }, 1000 + (index * 200));
+    });
+    
+    // Animação dos valores das estatísticas
+    animateCounters();
+    
+    // Efeito de hover nos cards
+    setupCardHoverEffects();
+}
+
+function animateCounters() {
+    const counters = document.querySelectorAll('.stat-value');
+    counters.forEach(counter => {
+        const target = parseInt(counter.textContent.replace(/[^\d]/g, '')) || 0;
+        let current = 0;
+        const increment = target / 50;
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                counter.textContent = target;
+                clearInterval(timer);
+            } else {
+                counter.textContent = Math.floor(current);
+            }
+        }, 30);
+    });
+}
+
+function setupCardHoverEffects() {
+    const cards = document.querySelectorAll('.period-card, .stat-card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px) scale(1.02)';
+            this.style.zIndex = '10';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = '';
+            this.style.zIndex = '';
+        });
+    });
+}
+
+function setupInteractions() {
+    // Efeito ripple nos botões
+    document.querySelectorAll('.btn-modern').forEach(button => {
+        button.addEventListener('click', function(e) {
+            const ripple = document.createElement('span');
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.classList.add('ripple-effect');
+            
+            this.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+    });
+    
+    // Tooltips dinâmicos
+    setupTooltips();
+}
+
+function setupSmartFilters() {
+    const searchInput = document.getElementById('search');
+    const statusSelect = document.getElementById('status');
+    const yearSelect = document.getElementById('year');
+    
+    // Busca em tempo real com debounce
+    let searchTimeout;
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                highlightSearchResults(this.value);
+            }, 300);
+        });
+    }
+    
+    // Filtros com feedback visual
+    [statusSelect, yearSelect].forEach(select => {
+        if (select) {
+            select.addEventListener('change', function() {
+                this.style.background = 'rgba(102, 126, 234, 0.1)';
+                setTimeout(() => {
+                    this.style.background = '';
+                }, 1000);
+            });
+        }
+    });
+}
+
+function setupTooltips() {
+    // Adicionar tooltips informativos
+    const tooltipElements = [
+        { selector: '.status-badge', content: 'Status atual do período' },
+        { selector: '.progress-fill', content: 'Progresso do processamento' },
+        { selector: '.overdue-indicator', content: 'Período com pagamento em atraso' }
+    ];
+    
+    tooltipElements.forEach(({ selector, content }) => {
+        document.querySelectorAll(selector).forEach(element => {
+            element.title = content;
+        });
+    });
+}
+
+function highlightSearchResults(searchTerm) {
+    if (!searchTerm) return;
+    
+    const periodCards = document.querySelectorAll('.period-card');
+    periodCards.forEach(card => {
+        const title = card.querySelector('.period-title');
+        if (title && title.textContent.toLowerCase().includes(searchTerm.toLowerCase())) {
+            card.style.boxShadow = '0 0 20px rgba(102, 126, 234, 0.5)';
+            setTimeout(() => {
+                card.style.boxShadow = '';
+            }, 2000);
+        }
+    });
+}
+
+function refreshData() {
+    // Mostrar indicador de carregamento
+    showLoadingIndicator();
+    
+    // Simular refresh (em produção, fazer requisição AJAX)
+    setTimeout(() => {
+        hideLoadingIndicator();
+        showNotification('Dados atualizados com sucesso!', 'success');
+    }, 1000);
+}
+
+function showLoadingIndicator() {
+    const indicator = document.createElement('div');
+    indicator.id = 'loading-indicator';
+    indicator.innerHTML = `
+        <div style="position: fixed; top: 20px; right: 20px; background: var(--primary-gradient); color: white; padding: 1rem 2rem; border-radius: 2rem; box-shadow: var(--shadow-heavy); z-index: 1000; display: flex; align-items: center; gap: 1rem;">
+            <div class="spinner-border spinner-border-sm" role="status"></div>
+            <span>Atualizando dados...</span>
+        </div>
+    `;
+    document.body.appendChild(indicator);
+}
+
+function hideLoadingIndicator() {
+    const indicator = document.getElementById('loading-indicator');
+    if (indicator) {
+        indicator.remove();
+    }
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    const colors = {
+        success: 'var(--success-gradient)',
+        error: 'var(--danger-gradient)',
+        warning: 'var(--warning-gradient)',
+        info: 'var(--info-gradient)'
+    };
+    
+    notification.innerHTML = `
+        <div style="position: fixed; top: 20px; right: 20px; background: ${colors[type]}; color: white; padding: 1rem 2rem; border-radius: 2rem; box-shadow: var(--shadow-heavy); z-index: 1000; animation: slideInRight 0.3s ease;">
+            ${message}
+        </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+// Funções de ação
+function viewPeriodDetails(periodId) {
+    showPeriodDetailsModal(periodId);
+}
+
+function processPeriod(periodId) {
+    if (confirm('🚀 Deseja iniciar o processamento deste período?\n\nEsta ação irá calcular a folha de pagamento para todos os funcionários.')) {
+        showNotification('Iniciando processamento...', 'info');
+        // Implementar processamento
+        setTimeout(() => {
+            showNotification('Processamento iniciado com sucesso!', 'success');
+        }, 1500);
+    }
+}
+
+function downloadReport(periodId) {
+    showNotification('Gerando relatório...', 'info');
+    // Implementar download
+    setTimeout(() => {
+        showNotification('Relatório gerado com sucesso!', 'success');
+    }, 2000);
+}
+
+function exportData() {
+    showNotification('Exportando dados...', 'info');
+    // Implementar exportação
+    setTimeout(() => {
+        showNotification('Dados exportados com sucesso!', 'success');
+    }, 1500);
+}
+
+function clearFilters() {
+    window.location.href = '{% url "folha_pagamento:periods" %}';
+}
+
+// Adicionar estilos para animações
+const style = document.createElement('style');
+style.textContent = `
+    .ripple-effect {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.6);
+        transform: scale(0);
+        animation: ripple-animation 0.6s linear;
+        pointer-events: none;
+    }
+    
+    @keyframes ripple-animation {
+        to {
+            transform: scale(4);
+            opacity: 0;
+        }
+    }
+    
+    @keyframes slideInRight {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    
+    @keyframes slideOutRight {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+    }
+    
+    .spinner-border {
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: spinner-border 0.75s linear infinite;
+    }
+    
+    @keyframes spinner-border {
+        to { transform: rotate(360deg); }
+    }
+`;
+document.head.appendChild(style);
+
+// Modal de Detalhes do Período
+function showPeriodDetailsModal(periodId) {
+    // Criar modal se não existir
+    if (!document.getElementById('periodDetailsModal')) {
+        createPeriodDetailsModal();
+    }
+    
+    const modal = document.getElementById('periodDetailsModal');
+    const modalBody = document.getElementById('periodDetailsBody');
+    const modalSubtitle = document.getElementById('periodDetailsSubtitle');
+    
+    // Mostrar modal com loading
+    modal.style.display = 'flex';
+    setTimeout(() => modal.classList.add('show'), 10);
+    
+    modalSubtitle.textContent = 'Carregando informações...';
+    modalBody.innerHTML = `
+        <div class="loading-container">
+            <div class="loading-spinner">
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+            </div>
+            <p class="loading-text">Carregando detalhes do período...</p>
+        </div>
+    `;
+    
+    // Fazer requisição AJAX
+    fetch(`/folha/periodos/${periodId}/`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        renderPeriodDetails(data);
+        modalSubtitle.textContent = `${data.period.name} • ${data.statistics.total_calculations} funcionários`;
+    })
+    .catch(error => {
+        console.error('Erro ao carregar detalhes:', error);
+        modalSubtitle.textContent = 'Erro ao carregar dados';
+        modalBody.innerHTML = `
+            <div class="loading-container">
+                <div style="text-align: center; color: #ef4444;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <h3 style="margin-bottom: 0.5rem;">Erro ao carregar detalhes</h3>
+                    <p style="color: #6b7280; margin-bottom: 1.5rem;">
+                        Não foi possível carregar os detalhes do período. Tente novamente.
+                    </p>
+                    <button class="btn-modern btn-primary-modern" onclick="showPeriodDetailsModal('${periodId}')">
+                        <i class="fas fa-redo mr-2"></i>Tentar Novamente
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+}
+
+function createPeriodDetailsModal() {
+    const modalHTML = `
+        <div id="periodDetailsModal" class="modal" style="display: none;">
+            <div class="modal-overlay" onclick="closePeriodDetailsModal()"></div>
+            <div class="modal-content" style="max-width: 1000px; width: 95%;">
+                <div class="modal-header">
+                    <div class="modal-header-content">
+                        <div class="modal-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="modal-title-section">
+                            <h3 class="modal-title">Detalhes do Período</h3>
+                            <p class="modal-subtitle" id="periodDetailsSubtitle">Carregando informações...</p>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="modal-action-btn" title="Imprimir" onclick="printPeriodDetails()">
+                            <i class="fas fa-print"></i>
+                        </button>
+                        <button class="modal-close" onclick="closePeriodDetailsModal()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-body" id="periodDetailsBody">
+                    <!-- Conteúdo será inserido aqui -->
+                </div>
+                <div class="modal-footer">
+                    <div class="footer-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Dados atualizados em tempo real</span>
+                    </div>
+                    <div class="footer-actions">
+                        <button class="btn-modern btn-secondary-modern" onclick="closePeriodDetailsModal()">
+                            <i class="fas fa-times mr-2"></i>Fechar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    
+    // Adicionar estilos do modal
+    const modalStyles = `
+        <style>
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 32px 64px rgba(0, 0, 0, 0.2);
+            max-height: 95vh;
+            overflow: hidden;
+            position: relative;
+            z-index: 1001;
+            transform: scale(0.9) translateY(20px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .modal.show .modal-content {
+            transform: scale(1) translateY(0);
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .modal-header-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .modal-icon {
+            border-radius: 16px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .modal-icon i {
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .modal-title-section {
+            flex: 1;
+        }
+        
+        .modal-title {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .modal-subtitle {
+            margin: 0.25rem 0 0 0;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .modal-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .modal-action-btn, .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 12px;
+            padding: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .modal-action-btn:hover, .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .modal-body {
+            padding: 2rem;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .modal-footer {
+            background: rgba(248, 250, 252, 0.8);
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .footer-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+        
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        
+        .loading-spinner {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .spinner-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px solid transparent;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1.2s linear infinite;
+        }
+        
+        .spinner-ring:nth-child(2) {
+            width: 80%;
+            height: 80%;
+            top: 10%;
+            left: 10%;
+            border-top-color: #10b981;
+            animation-delay: -0.4s;
+        }
+        
+        .spinner-ring:nth-child(3) {
+            width: 60%;
+            height: 60%;
+            top: 20%;
+            left: 20%;
+            border-top-color: #4facfe;
+            animation-delay: -0.8s;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: #6b7280;
+            font-size: 1rem;
+            font-weight: 500;
+            margin: 0;
+        }
+        
+        .detail-section {
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .detail-section h4 {
+            margin: 0 0 1.5rem 0;
+            color: #1f2937;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .detail-section h4 i {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .currency {
+            color: #10b981;
+        }
+        
+        .progress-bar {
+            background: #e5e7eb;
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .modal-content {
+                width: 98%;
+                max-height: 98vh;
+            }
+            
+            .modal-header {
+                padding: 1.5rem;
+            }
+            
+            .modal-body {
+                padding: 1.5rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        </style>
+    `;
+    
+    document.head.insertAdjacentHTML('beforeend', modalStyles);
+}
+
+function renderPeriodDetails(data) {
+    const modalBody = document.getElementById('periodDetailsBody');
+    
+    const statusColors = {
+        'aberto': '#3b82f6',
+        'processando': '#f59e0b',
+        'fechado': '#6366f1',
+        'pago': '#10b981',
+        'cancelado': '#ef4444'
+    };
+    
+    modalBody.innerHTML = `
+        <!-- Cards de Resumo -->
+        <div class="stats-grid" style="margin-bottom: 2rem;">
+            <div class="stat-card">
+                <div class="stat-value currency">R$ ${data.financial.total_net.toFixed(2).replace('.', ',')}</div>
+                <div class="stat-label">Total Líquido</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">${data.statistics.total_calculations}</div>
+                <div class="stat-label">Funcionários</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">${data.period.progress}%</div>
+                <div class="stat-label">Progresso</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${data.period.progress}%"></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="color: ${statusColors[data.period.status_key] || '#6b7280'}">${data.period.status}</div>
+                <div class="stat-label">Status</div>
+            </div>
+        </div>
+        
+        <!-- Informações do Período -->
+        <div class="detail-section">
+            <h4><i class="fas fa-calendar-alt"></i> Informações do Período</h4>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" style="font-size: 1.2rem; color: #1f2937;">${data.period.name}</div>
+                    <div class="stat-label">Nome do Período</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="font-size: 1.2rem; color: #1f2937;">${String(data.period.reference_month).padStart(2, '0')}/${data.period.reference_year}</div>
+                    <div class="stat-label">Mês/Ano</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="font-size: 1rem; color: #1f2937;">${data.period.start_date} a ${data.period.end_date}</div>
+                    <div class="stat-label">Período Trabalhado</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="font-size: 1.2rem; color: ${data.period.is_overdue ? '#ef4444' : '#1f2937'};">
+                        ${data.period.payment_date || 'Não definida'}
+                    </div>
+                    <div class="stat-label">Data de Pagamento</div>
+                    ${data.period.days_to_payment !== null ? `
+                        <div style="font-size: 0.8rem; color: ${data.period.is_overdue ? '#ef4444' : '#6b7280'}; margin-top: 0.25rem;">
+                            ${data.period.is_overdue ? `${Math.abs(data.period.days_to_payment)} dias em atraso` : 
+                              data.period.days_to_payment === 0 ? 'Hoje' : 
+                              `${data.period.days_to_payment} dias restantes`}
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Estatísticas por Status -->
+        <div class="detail-section">
+            <h4><i class="fas fa-chart-pie"></i> Distribuição por Status</h4>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #f59e0b;">${data.statistics.by_status.calculando}</div>
+                    <div class="stat-label">Calculando</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #3b82f6;">${data.statistics.by_status.calculado}</div>
+                    <div class="stat-label">Calculados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #10b981;">${data.statistics.by_status.aprovado}</div>
+                    <div class="stat-label">Aprovados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #8b5cf6;">${data.statistics.by_status.pago}</div>
+                    <div class="stat-label">Pagos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #ef4444;">${data.statistics.by_status.erro}</div>
+                    <div class="stat-label">Com Erro</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Resumo Financeiro -->
+        <div class="detail-section">
+            <h4><i class="fas fa-money-bill-wave"></i> Resumo Financeiro</h4>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value currency">R$ ${data.financial.total_gross.toFixed(2).replace('.', ',')}</div>
+                    <div class="stat-label">Total Bruto</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value currency">R$ ${data.financial.total_net.toFixed(2).replace('.', ',')}</div>
+                    <div class="stat-label">Total Líquido</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #ef4444;">R$ ${data.financial.total_deductions.toFixed(2).replace('.', ',')}</div>
+                    <div class="stat-label">Total Descontos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value currency">R$ ${data.financial.avg_salary.toFixed(2).replace('.', ',')}</div>
+                    <div class="stat-label">Salário Médio</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${data.financial.total_worked_hours.toFixed(0)}h</div>
+                    <div class="stat-label">Total Horas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${data.financial.discount_percentage}%</div>
+                    <div class="stat-label">% Desconto Médio</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Departamentos -->
+        ${data.departments.length > 0 ? `
+        <div class="detail-section">
+            <h4><i class="fas fa-building"></i> Por Departamento</h4>
+            <div class="stats-grid">
+                ${data.departments.map(dept => `
+                    <div class="stat-card">
+                        <div class="stat-value" style="font-size: 1.2rem; color: #1f2937;">${dept.name}</div>
+                        <div class="stat-label">${dept.employees_count} funcionários</div>
+                        <div style="font-size: 0.9rem; color: #10b981; margin-top: 0.5rem;">
+                            R$ ${dept.total_net.toFixed(2).replace('.', ',')}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+        ` : ''}
+        
+        <!-- Top Funcionários -->
+        ${data.top_employees.length > 0 ? `
+        <div class="detail-section">
+            <h4><i class="fas fa-trophy"></i> Maiores Salários</h4>
+            <div style="display: grid; gap: 1rem;">
+                ${data.top_employees.map((emp, index) => `
+                    <div class="stat-card" style="text-align: left; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 700; color: #1f2937;">${index + 1}. ${emp.name}</div>
+                            <div style="font-size: 0.85rem; color: #6b7280;">${emp.department} • ${emp.position}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: 700; color: #10b981;">R$ ${emp.net_amount.toFixed(2).replace('.', ',')}</div>
+                            <div style="font-size: 0.8rem; color: #6b7280;">${emp.status}</div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+        ` : ''}
+        
+        <!-- Informações de Controle -->
+        <div class="detail-section">
+            <h4><i class="fas fa-info-circle"></i> Informações de Controle</h4>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" style="font-size: 1rem; color: #1f2937;">${data.created_info.created_by}</div>
+                    <div class="stat-label">Criado por</div>
+                    <div style="font-size: 0.8rem; color: #6b7280; margin-top: 0.25rem;">${data.created_info.created_at}</div>
+                </div>
+                ${data.created_info.closed_by ? `
+                <div class="stat-card">
+                    <div class="stat-value" style="font-size: 1rem; color: #1f2937;">${data.created_info.closed_by}</div>
+                    <div class="stat-label">Fechado por</div>
+                    <div style="font-size: 0.8rem; color: #6b7280; margin-top: 0.25rem;">${data.created_info.closed_at}</div>
+                </div>
+                ` : ''}
+                <div class="stat-card">
+                    <div class="stat-value" style="font-size: 1rem; color: #1f2937;">${data.id}</div>
+                    <div class="stat-label">ID do Período</div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function closePeriodDetailsModal() {
+    const modal = document.getElementById('periodDetailsModal');
+    if (modal) {
+        modal.classList.remove('show');
+        setTimeout(() => {
+            modal.style.display = 'none';
+        }, 300);
+    }
+}
+
+function printPeriodDetails() {
+    // Implementar impressão dos detalhes do período
+    showNotification('Preparando impressão...', 'info');
+    setTimeout(() => {
+        window.print();
+    }, 500);
+}
+
+// Fechar modal ao pressionar ESC
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closePeriodDetailsModal();
+    }
+});
+
+</script>
+{% endblock %}

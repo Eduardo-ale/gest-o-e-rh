@@ -1,0 +1,310 @@
+<!-- Template com DataTables e Alinhamento Perfeito -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabela com DataTables Alinhada</title>
+    
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/fixedheader/3.4.0/css/fixedHeader.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- CSS personalizado -->
+    <link rel="stylesheet" href="{% load static %}{% static 'css/table-alignment-fix.css' %}">
+    
+    <style>
+        /* Sobrescreve estilos do DataTables para manter alinhamento */
+        .dataTables_wrapper .dataTables_scroll {
+            overflow-x: auto !important;
+        }
+        
+        .dataTables_wrapper .dataTables_scrollHead,
+        .dataTables_wrapper .dataTables_scrollBody {
+            overflow: visible !important;
+        }
+        
+        .dataTables_wrapper .dataTables_scrollHead table,
+        .dataTables_wrapper .dataTables_scrollBody table {
+            table-layout: fixed !important;
+        }
+        
+        /* Garante que o cabeçalho fixo mantenha as larguras */
+        .fixedHeader-floating {
+            table-layout: fixed !important;
+        }
+        
+        .fixedHeader-floating th {
+            box-sizing: border-box !important;
+        }
+        
+        /* Estilos para os controles do DataTables */
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter,
+        .dataTables_wrapper .dataTables_info,
+        .dataTables_wrapper .dataTables_paginate {
+            margin: 10px 0;
+        }
+        
+        .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 6px 12px;
+        }
+        
+        .dataTables_wrapper .dataTables_length select {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 4px 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Solicitações de Férias</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Filtros personalizados -->
+                        <div class="row mb-3 table-filters">
+                            <div class="col-md-3">
+                                <label for="statusFilter" class="form-label">Filtrar por Status:</label>
+                                <select id="statusFilter" class="form-select">
+                                    <option value="">Todos os Status</option>
+                                    <option value="aprovado">Aprovada</option>
+                                    <option value="pendente">Pendente</option>
+                                    <option value="rejeitada">Rejeitada</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="tipoFilter" class="form-label">Filtrar por Tipo:</label>
+                                <select id="tipoFilter" class="form-select">
+                                    <option value="">Todos os Tipos</option>
+                                    <option value="Individual">Individual</option>
+                                    <option value="Coletivo">Coletivo</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Tabela -->
+                        <div class="table-container">
+                            <table id="vacationTable" class="custom-table table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Funcionário</th>
+                                        <th>Período</th>
+                                        <th>Dias</th>
+                                        <th>Tipo</th>
+                                        <th>Status</th>
+                                        <th>Solicitado em</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Funcionário 4</td>
+                                        <td>18/12/2025 - 09/01/2026</td>
+                                        <td>22 DIAS</td>
+                                        <td>Individual</td>
+                                        <td class="status aprovado">APROVADA</td>
+                                        <td>08/08/2025 16:08</td>
+                                        <td class="acoes">
+                                            <button class="btn-view" title="Visualizar">👁</button>
+                                            <button class="btn-approve" title="Aprovar">✔</button>
+                                            <button class="btn-reject" title="Rejeitar">❌</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Funcionário 4</td>
+                                        <td>20/12/2025 - 20/01/2026</td>
+                                        <td>22 DIAS</td>
+                                        <td>Individual</td>
+                                        <td class="status pendente">PENDENTE</td>
+                                        <td>08/08/2025 16:08</td>
+                                        <td class="acoes">
+                                            <button class="btn-view" title="Visualizar">👁</button>
+                                            <button class="btn-approve" title="Aprovar">✔</button>
+                                            <button class="btn-reject" title="Rejeitar">❌</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Funcionário 2</td>
+                                        <td>22/01/2026 - 03/02/2026</td>
+                                        <td>12 DIAS</td>
+                                        <td>Individual</td>
+                                        <td class="status rejeitada">REJEITADA</td>
+                                        <td>08/08/2025 16:08</td>
+                                        <td class="acoes">
+                                            <button class="btn-view" title="Visualizar">👁</button>
+                                            <button class="btn-approve" title="Aprovar">✔</button>
+                                            <button class="btn-reject" title="Rejeitar">❌</button>
+                                        </td>
+                                    </tr>
+                                    <!-- Mais linhas aqui... -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/fixedheader/3.4.0/js/dataTables.fixedHeader.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Configuração do DataTables com alinhamento perfeito
+            const table = $('#vacationTable').DataTable({
+                // Configurações de layout
+                scrollX: true,
+                scrollY: '500px',
+                scrollCollapse: true,
+                fixedHeader: {
+                    header: true,
+                    headerOffset: 0
+                },
+                
+                // Configurações de colunas com larguras fixas
+                columnDefs: [
+                    { width: '18%', targets: 0, className: 'text-start' }, // Funcionário
+                    { width: '22%', targets: 1, className: 'text-start' }, // Período
+                    { width: '12%', targets: 2, className: 'text-center' }, // Dias
+                    { width: '12%', targets: 3, className: 'text-center' }, // Tipo
+                    { width: '14%', targets: 4, className: 'text-center' }, // Status
+                    { width: '16%', targets: 5, className: 'text-center' }, // Solicitado em
+                    { width: '6%', targets: 6, orderable: false, className: 'text-center' } // Ações
+                ],
+                
+                // Configurações de ordenação
+                order: [[5, 'desc']], // Ordena por data de solicitação
+                
+                // Configurações de paginação
+                pageLength: 25,
+                lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "Todos"]],
+                
+                // Configurações de idioma
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/pt-BR.json'
+                },
+                
+                // Configurações de responsividade
+                responsive: false, // Desabilitamos para usar nosso CSS customizado
+                
+                // CALLBACK CRÍTICO: Inicialização completa
+                initComplete: function() {
+                    const api = this.api();
+                    setTimeout(() => {
+                        api.columns.adjust();
+                        ensureTableAlignment();
+                    }, 200);
+                    
+                    // Garante alinhamento sempre que mudar o tamanho da tela
+                    $(window).off('resize.tableAlignment').on('resize.tableAlignment', function() {
+                        clearTimeout(window.resizeTimer);
+                        window.resizeTimer = setTimeout(function() {
+                            api.columns.adjust();
+                            ensureTableAlignment();
+                        }, 250);
+                    });
+                    
+                    // Se houver redimensionamento do DataTables responsivo
+                    api.on('responsive-resize', function() {
+                        setTimeout(ensureTableAlignment, 100);
+                    });
+                },
+                
+                // CALLBACK CRÍTICO: Após cada redesenho
+                drawCallback: function() {
+                    setTimeout(ensureTableAlignment, 50);
+                }
+            });
+            
+            // Filtros personalizados
+            $('#statusFilter').on('change', function() {
+                const val = this.value;
+                table.column(4).search(val ? '^' + val + '$' : '', true, false).draw();
+            });
+            
+            $('#tipoFilter').on('change', function() {
+                const val = this.value;
+                table.column(3).search(val ? '^' + val + '$' : '', true, false).draw();
+            });
+            
+            // Função CORRIGIDA para garantir alinhamento
+            function ensureTableAlignment() {
+                const $table = $('#vacationTable');
+                const $wrapper = $table.closest('.dataTables_wrapper');
+                
+                // Pega as células do cabeçalho e primeira linha do corpo
+                const headerCells = $wrapper.find('.dataTables_scrollHead thead th');
+                const firstRowCells = $wrapper.find('.dataTables_scrollBody tbody tr:first td');
+                
+                if (firstRowCells.length && headerCells.length) {
+                    headerCells.each(function(index) {
+                        const width = $(this).outerWidth();
+                        const targetCell = firstRowCells.eq(index);
+                        if (targetCell.length) {
+                            targetCell.css('width', width + 'px');
+                            // Aplica a largura para todas as células da coluna
+                            const columnCells = $wrapper.find('.dataTables_scrollBody tbody td:nth-child(' + (index + 1) + ')');
+                            columnCells.css('width', width + 'px');
+                        }
+                    });
+                }
+            }
+            
+            // Reajusta alinhamento no redimensionamento
+            $(window).on('resize', function() {
+                clearTimeout(window.resizeTimer);
+                window.resizeTimer = setTimeout(function() {
+                    table.columns.adjust();
+                    ensureTableAlignment();
+                }, 250);
+            });
+            
+            // Funcionalidade dos botões de ação
+            $('#vacationTable').on('click', '.btn-view', function() {
+                const row = table.row($(this).closest('tr')).data();
+                alert('Visualizar: ' + row[0]);
+            });
+            
+            $('#vacationTable').on('click', '.btn-approve', function() {
+                const $row = $(this).closest('tr');
+                const row = table.row($row).data();
+                
+                if (confirm('Aprovar solicitação de ' + row[0] + '?')) {
+                    const $statusCell = $row.find('.status');
+                    $statusCell.removeClass('pendente rejeitada').addClass('aprovado');
+                    $statusCell.text('APROVADA');
+                }
+            });
+            
+            $('#vacationTable').on('click', '.btn-reject', function() {
+                const $row = $(this).closest('tr');
+                const row = table.row($row).data();
+                
+                if (confirm('Rejeitar solicitação de ' + row[0] + '?')) {
+                    const $statusCell = $row.find('.status');
+                    $statusCell.removeClass('pendente aprovado').addClass('rejeitada');
+                    $statusCell.text('REJEITADA');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% block meta_description %}Sistema completo de gestão de RH{% endblock %}">
+    <meta name="theme-color" content="#3B82F6">
+    
+    <title>{% block title %}Sistema de RH{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a'
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Suprimir aviso do Tailwind CSS em desenvolvimento
+        if (typeof console !== 'undefined' && console.warn) {
+            const originalWarn = console.warn;
+            console.warn = function(...args) {
+                if (args[0] && args[0].includes && args[0].includes('cdn.tailwindcss.com should not be used in production')) {
+                    return; // Suprimir este aviso específico
+                }
+                originalWarn.apply(console, args);
+            };
+        }
+    </script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- React -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Back Button Global Styles -->
+    <link rel="stylesheet" href="{% static 'css/back-button-global.css' %}">
+    
+    <!-- Modern Action Buttons Styles -->
+    <link rel="stylesheet" href="{% static 'css/modern-action-buttons.css' %}">
+    
+    <!-- Header Action Buttons Styles -->
+    <link rel="stylesheet" href="{% static 'css/header-action-buttons.css' %}">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{% static 'manifest.json' %}"
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==">
+    
+    {% block extra_css %}{% endblock %}
+    
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* Loading animation */
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Smooth transitions */
+        * {
+            transition: all 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="h-full bg-gray-50 font-sans antialiased">
+    <div id="app" class="min-h-full flex flex-col">
+        <!-- Skip to main content for accessibility -->
+        <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary-600 text-white px-4 py-2 rounded-md z-50">
+            Pular para o conteúdo principal
+        </a>
+        
+        <!-- Header Navigation -->
+        <header class="bg-white shadow-sm border-b border-gray-200">
+            <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" role="navigation" aria-label="Navegação principal">
+                <div class="flex justify-between h-16">
+                    <!-- Logo and primary navigation -->
+                    <div class="flex">
+                        <div class="flex-shrink-0 flex items-center">
+                            <a href="/" class="flex items-center space-x-2 text-primary-600 hover:text-primary-700">
+                                <i class="fas fa-users text-2xl" aria-hidden="true"></i>
+                                <span class="font-bold text-xl hidden sm:block">Sistema de RH</span>
+                                <span class="font-bold text-xl sm:hidden">RH</span>
+                            </a>
+                        </div>
+                        
+                        <!-- Desktop navigation -->
+                        <div class="hidden md:ml-6 md:flex md:space-x-8">
+                            {% block nav_items %}
+                            <a href="{% url 'admissao:dashboard' %}" 
+                               class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 border-transparent">
+                                <i class="fas fa-user-plus mr-2" aria-hidden="true"></i>
+                                Admissão
+                            </a>
+                            <a href="{% url 'controle_ponto:dashboard' %}" 
+                               class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 border-transparent">
+                                <i class="fas fa-clock mr-2" aria-hidden="true"></i>
+                                Ponto
+                            </a>
+                            <a href="{% url 'folha_pagamento:dashboard' %}" 
+                               class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 border-transparent">
+                                <img src="{% static 'dollar.png' %}?v=12345" alt="Dollar" class="w-4 h-4 mr-2" style="filter: brightness(0) saturate(100%) invert(42%) sepia(7%) saturate(1166%) hue-rotate(177deg) brightness(94%) contrast(86%);">
+                                Folha
+                            </a>
+                            <a href="{% url 'gestao_ferias:dashboard' %}" 
+                               class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 border-transparent">
+                                <i class="fas fa-umbrella-beach mr-2" aria-hidden="true"></i>
+                                Férias
+                            </a>
+                            <a href="{% url 'relatorios_gerenciais:dashboard' %}" 
+                               class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 border-transparent">
+                                <i class="fas fa-chart-bar mr-2" aria-hidden="true"></i>
+                                Relatórios
+                            </a>
+                            {% endblock %}
+                        </div>
+                    </div>
+                    
+                    <!-- User menu and mobile menu button -->
+                    <div class="flex items-center">
+                        {% if user.is_authenticated %}
+                        <!-- User dropdown -->
+                        <div class="relative ml-3">
+                            <div>
+                                <button type="button" 
+                                        class="user-menu-button bg-white rounded-full flex text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500" 
+                                        id="user-menu-button" 
+                                        aria-expanded="false" 
+                                        aria-haspopup="true">
+                                    <span class="sr-only">Abrir menu do usuário</span>
+                                    <div class="h-8 w-8 rounded-full bg-primary-500 flex items-center justify-center">
+                                        <span class="text-white text-sm font-medium">
+                                            {{ user.get_full_name|default:user.username|first|upper }}
+                                        </span>
+                                    </div>
+                                </button>
+                            </div>
+                            
+                            <div class="user-menu-dropdown hidden origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:within:outline-none z-50" 
+                                 role="menu" 
+                                 aria-orientation="vertical" 
+                                 aria-labelledby="user-menu-button">
+                                <div class="py-1" role="none">
+                                    <div class="px-4 py-2 text-sm text-gray-700 border-b border-gray-100">
+                                        <div class="font-medium">{{ user.get_full_name|default:user.username }}</div>
+                                        <div class="text-gray-500">{{ user.email }}</div>
+                                    </div>
+                                    <a href="/admin/" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">
+                                        <i class="fas fa-cog mr-2" aria-hidden="true"></i>
+                                        Administração
+                                    </a>
+                                    <a href="/logout/" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">
+                                        <i class="fas fa-sign-out-alt mr-2" aria-hidden="true"></i>
+                                        Sair
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <a href="/login/" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                            Entrar
+                        </a>
+                        {% endif %}
+                        
+                        <!-- Mobile menu button -->
+                        <div class="md:hidden ml-2">
+                            <button type="button" 
+                                    class="mobile-menu-button bg-white inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500" 
+                                    aria-controls="mobile-menu" 
+                                    aria-expanded="false">
+                                <span class="sr-only">Abrir menu principal</span>
+                                <i class="fas fa-bars block h-6 w-6" aria-hidden="true"></i>
+                                <i class="fas fa-times hidden h-6 w-6" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mobile menu -->
+                <div class="mobile-menu hidden md:hidden" id="mobile-menu">
+                    <div class="pt-2 pb-3 space-y-1">
+                        <a href="{% url 'admissao:dashboard' %}" 
+                           class="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 hover:border-gray-300">
+                            <i class="fas fa-user-plus mr-2" aria-hidden="true"></i>
+                            Admissão
+                        </a>
+                        <a href="{% url 'controle_ponto:dashboard' %}" 
+                           class="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 hover:border-gray-300">
+                            <i class="fas fa-clock mr-2" aria-hidden="true"></i>
+                            Ponto
+                        </a>
+                        <a href="{% url 'folha_pagamento:dashboard' %}" 
+                           class="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 hover:border-gray-300">
+                            <img src="{% static 'dollar.png' %}?v=12345" alt="Dollar" class="w-4 h-4 mr-2 inline-block" style="filter: brightness(0) saturate(100%) invert(42%) sepia(7%) saturate(1166%) hue-rotate(177deg) brightness(94%) contrast(86%);">
+                            Folha
+                        </a>
+                        <a href="{% url 'gestao_ferias:dashboard' %}" 
+                           class="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 hover:border-gray-300">
+                            <i class="fas fa-umbrella-beach mr-2" aria-hidden="true"></i>
+                            Férias
+                        </a>
+                        <a href="{% url 'relatorios_gerenciais:dashboard' %}" 
+                           class="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 hover:border-gray-300">
+                            <i class="fas fa-chart-bar mr-2" aria-hidden="true"></i>
+                            Relatórios
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </header>
+        
+        <!-- Main Content -->
+        <main id="main-content" class="flex-1" role="main">
+            <!-- Botão de Voltar Universal (exceto na página inicial) -->
+            {% if request.path != '/' %}
+                {% include 'components/back_button.html' %}
+            {% endif %}
+            
+            <!-- Breadcrumb -->
+            {% block breadcrumb %}{% endblock %}
+            
+            <!-- Page Header -->
+            {% block page_header %}{% endblock %}
+            
+            <!-- Messages -->
+            {% if messages %}
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+                {% for message in messages %}
+                <div class="message-alert rounded-md p-4 mb-4 {% if message.tags == 'error' %}bg-red-50 border border-red-200{% elif message.tags == 'success' %}bg-green-50 border border-green-200{% elif message.tags == 'warning' %}bg-yellow-50 border border-yellow-200{% else %}bg-blue-50 border border-blue-200{% endif %}" 
+                     role="alert">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            {% if message.tags == 'error' %}
+                                <i class="fas fa-exclamation-triangle text-red-400" aria-hidden="true"></i>
+                            {% elif message.tags == 'success' %}
+                                <i class="fas fa-check-circle text-green-400" aria-hidden="true"></i>
+                            {% elif message.tags == 'warning' %}
+                                <i class="fas fa-exclamation-circle text-yellow-400" aria-hidden="true"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle text-blue-400" aria-hidden="true"></i>
+                            {% endif %}
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm font-medium {% if message.tags == 'error' %}text-red-800{% elif message.tags == 'success' %}text-green-800{% elif message.tags == 'warning' %}text-yellow-800{% else %}text-blue-800{% endif %}">
+                                {{ message }}
+                            </p>
+                        </div>
+                        <div class="ml-auto pl-3">
+                            <div class="-mx-1.5 -my-1.5">
+                                <button type="button" 
+                                        class="message-close inline-flex rounded-md p-1.5 {% if message.tags == 'error' %}text-red-500 hover:bg-red-100{% elif message.tags == 'success' %}text-green-500 hover:bg-green-100{% elif message.tags == 'warning' %}text-yellow-500 hover:bg-yellow-100{% else %}text-blue-500 hover:bg-blue-100{% endif %} focus:outline-none focus:ring-2 focus:ring-offset-2 {% if message.tags == 'error' %}focus:ring-red-500{% elif message.tags == 'success' %}focus:ring-green-500{% elif message.tags == 'warning' %}focus:ring-yellow-500{% else %}focus:ring-blue-500{% endif %}">
+                                    <span class="sr-only">Fechar</span>
+                                    <i class="fas fa-times h-5 w-5" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <!-- Content -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="bg-gray-700 mt-auto" role="contentinfo">
+            <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <!-- Logo e Título -->
+                    <div class="flex items-center justify-center mb-4">
+                        <img src="{% static 'sistema.gif' %}" alt="Sistema RH" class="w-8 h-8 mr-3">
+                        <h3 class="text-white text-xl font-semibold">Sistema de Gestão de RH</h3>
+                    </div>
+                    
+                    <!-- Versão -->
+                    <div class="text-gray-300 text-sm mb-4">
+                        v1.0.0
+                    </div>
+                    
+                    <!-- Descrição -->
+                    <div class="text-gray-400 text-sm mb-6 max-w-md mx-auto">
+                        Solução completa para gestão de recursos humanos
+                    </div>
+                    
+                    <!-- Badges de Informação -->
+                    <div class="flex flex-wrap justify-center items-center gap-4 text-sm">
+                        <!-- Copyright -->
+                        <div class="flex items-center bg-blue-600 text-white px-3 py-1 rounded-full">
+                            <i class="fas fa-calendar mr-2"></i>
+                            © 2025
+                        </div>
+                        
+                        <!-- Segurança -->
+                        <div class="flex items-center bg-blue-600 text-white px-3 py-1 rounded-full">
+                            <i class="fas fa-shield-alt mr-2"></i>
+                            Seguro & Confiável
+                        </div>
+                        
+                        <!-- Status Online -->
+                        <div class="flex items-center bg-green-600 text-white px-3 py-1 rounded-full">
+                            <div class="w-2 h-2 bg-white rounded-full mr-2 animate-pulse"></div>
+                            Sistema Online
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Loading overlay -->
+    <div id="loading-overlay" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3 text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-primary-100">
+                    <i class="fas fa-spinner loading-spinner text-primary-600 text-xl" aria-hidden="true"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mt-4">Carregando...</h3>
+                <div class="mt-2 px-7 py-3">
+                    <p class="text-sm text-gray-500">
+                        Aguarde enquanto processamos sua solicitação.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% block extra_js %}{% endblock %}
+    
+    <!-- Core JavaScript -->
+    <script src="{% static 'js/core.js' %}"></script>
+    <script src="{% static 'js/components.js' %}"></script>
+    <script src="{% static 'js/offline-timetracking.js' %}"></script>
+    <script src="{% static 'js/contextual-help.js' %}"></script>
+    
+    <!-- Modern Action Buttons -->
+    <script src="{% static 'js/modern-action-buttons.js' %}"></script>
+    
+    <!-- Header Action Buttons -->
+    <script src="{% static 'js/header-action-buttons.js' %}"></script>
+    
+    <!-- Load contextual help CSS -->
+    <link rel="stylesheet" href="{% static 'css/contextual-help.css' %}">
+    
+    <!-- Service Worker Registration - Temporariamente desabilitado -->
+    <script>
+        // Service Worker será habilitado após resolver problemas de configuração
+        console.log('Service Worker registration disabled for debugging');
+    </script>
+</body>
+</html>

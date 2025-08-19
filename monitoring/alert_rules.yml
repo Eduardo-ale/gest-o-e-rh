@@ -1,0 +1,83 @@
+# Regras de alerta para Sistema RH
+groups:
+  - name: sistema_rh_alerts
+    rules:
+      # Alta utilização de CPU
+      - alert: HighCPUUsage
+        expr: cpu_usage > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alto uso de CPU detectado"
+          description: "CPU usage is above 80% for more than 5 minutes"
+
+      # Alta utilização de memória
+      - alert: HighMemoryUsage
+        expr: memory_usage > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alto uso de memória detectado"
+          description: "Memory usage is above 85% for more than 5 minutes"
+
+      # Aplicação indisponível
+      - alert: ApplicationDown
+        expr: up{job="sistema-rh"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Sistema RH indisponível"
+          description: "Sistema RH application is down"
+
+      # Banco de dados indisponível
+      - alert: DatabaseDown
+        expr: up{job="postgres"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Banco de dados indisponível"
+          description: "PostgreSQL database is down"
+
+      # Redis indisponível
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis indisponível"
+          description: "Redis cache is down"
+
+      # Alto tempo de resposta
+      - alert: HighResponseTime
+        expr: django_http_requests_latency_seconds > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alto tempo de resposta"
+          description: "HTTP response time is above 2 seconds"
+
+      # Muitos erros 5xx
+      - alert: HighErrorRate
+        expr: rate(django_http_responses_total{status=~"5.."}[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Alta taxa de erros"
+          description: "High rate of 5xx errors detected"
+
+      # Espaço em disco baixo
+      - alert: LowDiskSpace
+        expr: disk_free_percent < 10
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Pouco espaço em disco"
+          description: "Disk space is below 10%"
